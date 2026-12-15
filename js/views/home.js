@@ -1,25 +1,53 @@
-import { h, icon, subjChip, statTile, emptyState, localDate, niceDate, pct, openOverlay, stagger, fmtDur } from '../ui.js';
+import { h, icon, subjChip, statTile, emptyState, localDate, niceDate, pct, openOverlay, stagger, fmtDur, toast } from '../ui.js';
 import * as store from '../store.js';
 import { getIndex, isOpen } from '../api.js';
-import { getConfig, examDate, texts, goalsFor, quoteFor, personalize, cheerFor, greetingFor } from '../config.js';
+import { getConfig, examDate, texts, goalsFor, quoteFor, personalize, cheerFor, greetingFor, angryFor } from '../config.js';
 import { session } from '../auth.js';
 import { todayTask } from '../tasks.js';
+import { dayLog } from '../daylog.js';
 
 const daysTo = iso => Math.max(0, Math.ceil((new Date(iso + 'T09:00:00') - new Date()) / 86400000));
 
-function weekStrip(days) {
-  const out = [];
-  const d = new Date(); d.setDate(d.getDate() - 6);
-  for (let i = 0; i < 7; i++) {
-    const done = days.has(localDate(d));
-    const isToday = i === 6;
-    out.push(h('div', { class: 'flex flex-col items-center gap-1.5 flex-1 pop-in', style: { '--i': i } },
-      h('span', { class: 'text-[0.65rem] font-bold muted' }, d.toLocaleDateString(undefined, { weekday: 'narrow' })),
-      h('span', { class: `w-8 h-8 rounded-full grid place-items-center text-xs font-extrabold ${done ? 'text-white shadow-lg' : isToday ? 'border-2 border-dashed text-brand-300' : 'bg-white/5 muted'}`, style: done ? { background: 'linear-gradient(135deg,#fb923c,#f43f5e)' } : isToday ? { borderColor: 'rgb(var(--b400) / .6)' } : null },
-        done ? icon('flame', 'w-4 h-4') : String(d.getDate()))));
-    d.setDate(d.getDate() + 1);
-  }
-  return h('div', { class: 'flex justify-between' }, out);
+// ---------- daily accountability: last 14 days (✓ did the day's task · 😠 missed it · grey no task / before start / future)
+const DAY_INFO = { done: ['✓', 'Done'], missed: ['😠', 'Missed: nothing done'], pending: ['', 'Today: not done yet'], none: ['', 'No task that day'], before: ['', 'Before your start'], future: ['', 'Coming up'] };
+function dayStrip(log) {
+  const today = localDate();
+  const cells = log.days.map((d, i) => {
+    const [mark, what] = DAY_INFO[d.status] || DAY_INFO.none;
+    const dt = new Date(d.date + 'T12:00:00');
+    const label = `${dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}: ${what}${d.title && (d.status === 'done' || d.status === 'missed') ? ` (${personalize(d.title, session())})` : ''}`;
+    return h('button', { type: 'button', class: 'day-col pop-in', style: { '--i': Math.min(i, 12) }, title: label, 'aria-label': label, onclick: () => toast(label, d.status === 'missed' ? 'bad' : d.status === 'done' ? 'ok' : '', 2600) },
+      h('span', { class: 'day-wd' }, d.date === today ? 'Today' : dt.toLocaleDateString(undefined, { weekday: 'narrow' })),
+      h('span', { class: `day-cell ${d.status}` }, mark || String(dt.getDate())));
+  });
+  return h('div', null,
+    h('div', { class: 'flex items-center justify-between gap-2 mb-2' },
+      h('span', { class: 'text-xs font-extrabold uppercase tracking-wider muted' }, 'Last 14 days'),
+      log.missed ? h('span', { class: 'chip bg-rose-500/15 text-rose-300' }, `😠 ${log.missed} missed`) : h('span', { class: 'chip bg-emerald-500/15 text-emerald-300' }, 'No missed days 💪')),
+    h('div', { class: 'day-grid' }, cells),
+    h('div', { class: 'flex items-center gap-3 flex-wrap mt-2 text-[0.68rem] muted font-semibold' },
+      h('span', { class: 'inline-flex items-center gap-1' }, h('i', { class: 'day-dot done' }), 'did the task'),
+      h('span', { class: 'inline-flex items-center gap-1' }, h('i', { class: 'day-dot missed' }), 'missed'),
+      h('span', { class: 'inline-flex items-center gap-1' }, h('i', { class: 'day-dot none' }), 'no task')));
+}
+
+/** Big 😠 when the last day with a task was skipped (until today's task is done). */
+function angryCard(log, task, index, me) {
+  const last = log.lastTaskDay;
+  if (!last || last.status !== 'missed' || log.today?.status === 'done') return null;
+  let run = 0;
+  for (const d of [...log.days].reverse()) { if (d.date >= localDate()) continue; if (d.status === 'missed') run++; else if (d.status === 'done') break; }
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const when = last.date === localDate(y) ? 'Yesterday' : new Date(last.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
+  const next = task?.items.find(it => !it.done && it.href) || task?.items.find(it => it.href);
+  const href = next?.href || (index.dpps[0] ? `#/dpp/${index.dpps[0].id}` : '#/dpps');
+  return h('div', { class: 'angry-card card card-pad mb-4 fade-up', role: 'alert' },
+    h('div', { class: 'flex items-start gap-3' },
+      h('span', { class: 'angry-face', 'aria-hidden': 'true' }, '😠'),
+      h('div', { class: 'min-w-0 flex-1' },
+        h('div', { class: 'text-[0.7rem] font-extrabold uppercase tracking-wider text-rose-300' }, run > 1 ? `${run} days with no DPP` : `${when} was empty`),
+        h('p', { class: 'font-extrabold text-base leading-snug mt-0.5 break-words' }, angryFor(localDate(), me)))),
+    h('a', { href, class: 'btn btn-primary w-full mt-3 angry-go' }, icon('play', 'w-4 h-4'), "Do today's DPP now"));
 }
 
 /** The checklist used both on the page and in the popup. */
@@ -64,6 +92,7 @@ export default async function home(view) {
   let index;
   try { index = await getIndex(); } catch (e) { view.append(emptyState('alert', 'Could not load', e.message)); return; }
   const task = todayTask(index, st);
+  const log = me && !me.open ? dayLog(me.uid, index, st) : { days: [], missed: 0, lastTaskDay: null, today: null };
 
   // ---------- 1. greeting
   view.append(h('div', { class: 'flex items-end justify-between gap-3 mb-4 fade-up' },
@@ -73,6 +102,10 @@ export default async function home(view) {
     h('div', { class: 'text-right flex-none' },
       h('div', { class: 'text-3xl font-extrabold tabular text-brand-300 leading-none' }, String(daysTo(examDate()))),
       h('div', { class: 'text-[0.65rem] uppercase tracking-wider font-bold muted mt-1' }, 'days to NEET'))));
+
+  // ---------- 1b. missed the last task day → angry card
+  const angry = angryCard(log, task, index, me);
+  if (angry) view.append(angry);
 
   // ---------- 2. one message (announcement, else today's cheer)
   const msg = personalize(getConfig().announcement, me) || cheerFor(today, me);
@@ -115,11 +148,13 @@ export default async function home(view) {
   }
 
   // ---------- 4. compact progress + next exam
-  const stat = (emoji, value, label) => h('div', { class: 'text-center flex-1' }, h('div', { class: 'text-xl font-extrabold tabular' }, `${emoji} ${value}`), h('div', { class: 'text-[0.68rem] font-bold muted uppercase tracking-wider mt-0.5' }, label));
+  const stat = (emoji, value, label) => h('div', { class: 'text-center flex-1' }, h('div', { class: 'text-xl font-extrabold tabular' }, `${emoji} ${value}`), h('div', { class: 'text-[0.68rem] font-bold muted uppercase tracking-wide mt-0.5 whitespace-nowrap' }, label));
+  const streakStat = stat('🔥', streak.current, 'streak');
+  if (log.missed) streakStat.append(h('span', { class: 'chip bg-rose-500/15 text-rose-300 mt-1 px-1.5 py-0.5 text-[0.62rem]', title: `${log.missed} missed day(s) in the last 14 days` }, `😠 ${log.missed}`));
   right.append(h('div', { class: 'card card-pad fade-up' },
     h('div', { class: 'flex divide-x divide-white/10' },
-      stat('🔥', streak.current, 'streak'), stat('⏱️', fmtDur(studied), 'today'), stat('🎯', totals.t ? `${pct(totals.c, totals.t)}%` : '–', 'accuracy')),
-    h('div', { class: 'mt-4' }, weekStrip(streak.days))));
+      streakStat, stat('⏱️', fmtDur(studied), 'today'), stat('🎯', totals.t ? `${pct(totals.c, totals.t)}%` : '–', 'accuracy')),
+    h('div', { class: 'mt-4' }, log.days.length ? dayStrip(log) : null)));
 
   const upcoming = index.exams.filter(e => !isOpen(e)).sort((a, b) => Date.parse(a.availableFrom) - Date.parse(b.availableFrom))[0];
   const openNotDone = index.exams.filter(e => isOpen(e) && !store.attemptsFor(e.id).length);

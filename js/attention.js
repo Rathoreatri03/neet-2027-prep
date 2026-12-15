@@ -30,7 +30,49 @@ let lastState = 'absent';
 export const isRunning = () => !!stream;
 export const getStream = () => stream;
 
+// ---------- strict focus rules, set per paper by the mentor: config.papers[id].strict ----------
+export const SPEEDS = [1, 1.5, 2, 3];          // 1 = no speed-up
+export const PENALTIES = [0, 0.5, 1, 2];
+export const GRACES = [0, 1, 2, 3, 4, 5];
+export const LOOK_AWAY_MS = 3000;            // a glance shorter than this never counts
+export const STRICT_DEFAULT = { camera: true, speed: 2, penalty: 1, grace: 2 };
+
+/** Normalised strict rule for a paper ({ camera, speed, penalty, grace }), or null when the paper is not strict. */
+export function strictRule(raw) {
+  if (!raw || typeof raw !== 'object' || raw.camera === false) return null;
+  const pick = (v, list, d) => (list.includes(Number(v)) ? Number(v) : d);
+  return { camera: true, speed: pick(raw.speed, SPEEDS, 2), penalty: pick(raw.penalty, PENALTIES, 1), grace: pick(raw.grace, GRACES, 2) };
+}
+export const strictOf = (id, cfg) => strictRule(cfg?.papers?.[id]?.strict);
+export const fmtMarks = m => `${m} mark${m === 1 ? '' : 's'}`;
+
+/** One plain sentence for a strict rule. who: 'you' (her) or 'she' (the mentor's preview). */
+export function describeStrict(r, who = 'you') {
+  if (!r) return who === 'she' ? 'Off. The normal test rules apply.' : '';
+  const S = who === 'she';
+  const [Sub, sub, pos] = S ? ['She', 'she', 'her'] : ['You', 'you', 'your'];
+  const parts = [`${Sub} must keep the focus tracker on to start.`];
+  parts.push(`Looking away for more than ${LOOK_AWAY_MS / 1000} seconds counts as a look-away.`);
+  if (r.speed > 1) parts.push(`While ${sub} ${S ? 'is' : 'are'} looking away, the clock runs ${r.speed}× faster.`);
+  if (r.penalty > 0) {
+    parts.push(r.grace
+      ? `${S ? 'Her' : 'Your'} first ${r.grace} look-away${r.grace > 1 ? 's are' : ' is'} free; after that each one cuts ${fmtMarks(r.penalty)} from ${pos} score.`
+      : `Every look-away cuts ${fmtMarks(r.penalty)} from ${pos} score.`);
+  } else parts.push(`Look-aways are noted but cost no marks.`);
+  if (r.speed <= 1 && r.penalty <= 0) parts.push('(The tracker only records focus.)');
+  return parts.join(' ');
+}
+
+// ---------- test hook (local e2e only): simulate the tracker without a real face ----------
+// Active only on localhost/127.0.0.1 AND with localStorage 'neet27:focusSim' = '1'. Never on the live site.
+const SIM = (() => {
+  try { return ['127.0.0.1', 'localhost'].includes(location.hostname) && localStorage.getItem('neet27:focusSim') === '1'; } catch { return false; }
+})();
+let simState = 'focused';
+if (SIM) window.__neetAttentionTest = { set: st => { simState = st; }, get: () => simState };
+
 export async function loadModel(onProgress = () => {}) {
+  if (SIM) { landmarker ||= { sim: true }; return landmarker; }
   if (landmarker) return landmarker;
   if (loading) return loading;
   loading = (async () => {
@@ -110,6 +152,12 @@ function pose(lm) {
 const median = arr => { const a = [...arr].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
 
 function sample() {
+  if (SIM && landmarker?.sim && video) {
+    baseline ||= { yaw: 0, pitch: 1, gazeX: 0 };
+    lastState = simState;
+    listener?.({ state: simState, calibrated: true });
+    return;
+  }
   if (!landmarker || !video || video.readyState < 2 || document.visibilityState !== 'visible') return;
   let res;
   try { res = landmarker.detectForVideo(video, performance.now()); } catch { return; }

@@ -47,3 +47,20 @@ export async function getAllQuestions() {
 }
 
 export const isOpen = exam => Date.parse(exam.availableFrom || exam.date) <= Date.now();
+
+/** Late-start grace added to an exam window: 10% of its length, between 5 and 15 minutes. */
+export const startGraceMin = minutes => Math.min(15, Math.max(5, Math.round((minutes || 0) * 0.1)));
+
+/**
+ * An exam's live window: from availableFrom until availableFrom + durationMinutes + start grace.
+ *  upcoming → not open yet · live → time-bound (start inside the window; the clock stops at `ends`)
+ *  practice → the window has closed; she can still take it any time, saved as practice.
+ */
+export function examWindow(exam, now = Date.now()) {
+  const opens = Date.parse(exam.availableFrom || exam.date);
+  const minutes = exam.durationMinutes || 0;
+  const grace = startGraceMin(minutes);
+  const ends = opens + (minutes + grace) * 60000;
+  const phase = isNaN(opens) || !minutes ? (opens > now ? 'upcoming' : 'practice') : now < opens ? 'upcoming' : now < ends ? 'live' : 'practice';
+  return { opens, ends, grace, minutes, phase, leftSec: Math.max(0, Math.floor((ends - now) / 1000)) };
+}

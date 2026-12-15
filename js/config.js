@@ -120,3 +120,36 @@ export function quoteFor(date) {
   const n = Math.floor(new Date(date + 'T00:00:00').getTime() / 86400000);
   return q[((n % q.length) + q.length) % q.length];
 }
+
+// ---------- mentor messages & missed-day messages (notifications feature) ----------
+/** Messages/feedback the mentor sent: config.notes = { uid: [{ id, at, text, ref? }] } (ref = attempt id for test feedback). */
+export function notesFor(uid, c = getConfig()) {
+  const list = c.notes && typeof c.notes === 'object' ? c.notes[uid] : null;
+  return Array.isArray(list) ? list.filter(n => n && typeof n.id === 'string' && typeof n.text === 'string' && n.text.trim()) : [];
+}
+export const newNoteId = () => `n_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+
+/** Built-in "you missed a day" lines; the admin can replace them (config.angry) or set some per student (users[].angry). */
+export const ANGRY_PRESETS = [
+  "{nick}, yesterday was empty. NEET won't wait. Do today's DPP now. 😠",
+  'No DPP yesterday, {nick}? Every skipped day is marks you hand to someone else. 😠',
+  "{nick}, a doctor doesn't skip rounds. You skipped a day. Make it up today. 😤",
+  'Missed day, {nick}. NEET 2027 is coming whether you practise or not. Start now. ⏰',
+  "We're not angry, {nick}… OK, we are a little. 😠 Today's DPP. Right now.",
+  '{nick}, one empty day becomes two very fast. Break it today. 🔥',
+  "Your medical seat won't wait for \"tomorrow\", {nick}. Do today's DPP now. 😠",
+];
+const cleanList = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.trim()) : []);
+/** The shared missed-day list (config.angry, else the built-in one). */
+export const angryShared = (c = getConfig()) => (cleanList(c.angry).length ? cleanList(c.angry) : ANGRY_PRESETS);
+/** The list used for one student: their own (users[].angry) if set, else the shared one. */
+export function angryPool(uid, c = getConfig()) {
+  const own = cleanList((c.users || []).find(u => u.id === uid)?.angry);
+  return own.length ? own : angryShared(c);
+}
+/** Today's missed-day message for a student, personalised; rotates daily. */
+export function angryFor(date, me, c = getConfig()) {
+  const pool = angryPool(me?.uid, c);
+  const day = Math.floor(Date.parse(date + 'T12:00:00') / 86400000);
+  return personalize(pool[((day % pool.length) + pool.length) % pool.length], me);
+}

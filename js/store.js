@@ -1,7 +1,7 @@
 // Per-user persistence in localStorage (this device), mirrored to the cloud via sync.js when configured.
 import { localDate, toast } from './ui.js';
 import { enqueue } from './sync.js';
-import { isOut, rescore, applyPaperOos } from './engine.js';
+import { isOut, applyPaperOos, applyFlagReviews } from './engine.js';
 
 let uid = 'local';
 const KEY = () => `neet27:data:v1:${uid}`;
@@ -104,18 +104,41 @@ export function addAttempt(attempt) {
   enqueue('attempt', attempt.id, attempt);
 }
 
-/** She changed her mind after submitting: flag or unflag one question as out of syllabus, then re-mark the test. */
+/**
+ * After submitting she flags a question as out of syllabus (or withdraws a flag still waiting for review).
+ * A flag is only a request: the marks stay the same until the mentor accepts it (see applyFlagReviewsAll).
+ * Flags the mentor has already decided are final.
+ */
 export function setAttemptOos(id, i, on) {
   const a = state.attempts.find(x => x.id === id);
-  if (!a || !!a.oos?.[i] === !!on) return a;
-  update(s => {
+  if (!a || !!a.oos?.[i] === !!on || a.flagReview?.[i]) return a;
+  update(() => {
     a.oos ||= Array(a.questions.length).fill(false);
     a.oos[i] = !!on;
-    rescore(a);
-    noteQuestion(s, a, i);
+    if (on) (a.oosAt ||= {})[i] = Date.now();
+    else if (a.oosAt) { delete a.oosAt[i]; if (!Object.keys(a.oosAt).length) delete a.oosAt; }
   });
-  enqueue('attempt', a.id, a);
+  enqueue('attempt', a.id, a); // the mentor sees the flag on her dashboard
   return a;
+}
+
+/**
+ * The mentor reviewed her flags (config.flagReviews[uid] = { '<attemptId>:<i>': { d: 'ok'|'no', at } }):
+ * re-mark the tests whose flags were accepted, drop those questions from the mistake bank, send the new marks
+ * to the cloud. Returns [{ a, i, d, was }] for each decision that is new on this device.
+ */
+export function applyFlagReviewsAll(reviews = {}) {
+  const events = [];
+  for (const a of state.attempts) {
+    const ch = applyFlagReviews(a, reviews);
+    if (!ch.length) continue;
+    // accepted → out of the mistake bank; an acceptance taken back → counted (and noted) again
+    ch.forEach(c => { events.push({ a, ...c }); if (c.d === 'ok' || c.was === 'ok') noteQuestion(state, a, c.i); });
+  }
+  if (!events.length) return events;
+  persist();
+  [...new Set(events.map(e => e.a))].forEach(a => enqueue('attempt', a.id, a));
+  return events;
 }
 
 /**

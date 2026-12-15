@@ -12,7 +12,7 @@ const snapshot = q => ({
   ...(q.pyq ? { pyq: true } : {}), ...(q.sourceUrl ? { sourceUrl: q.sourceUrl } : {}),
 });
 
-export function createSession({ dppId, kind = 'dpp', title, questions, durationSec, settings, attention, paperOos = [] }) {
+export function createSession({ dppId, kind = 'dpp', title, questions, durationSec, settings, attention, paperOos = [], focusRule = null, practice = false, windowEndsAt = null }) {
   const n = questions.length;
   const now = Date.now();
   return {
@@ -41,7 +41,19 @@ export function createSession({ dppId, kind = 'dpp', title, questions, durationS
     attention: attention
       ? { enabled: true, samples: 0, focused: 0, lookAways: 0, faceLost: 0, perQ: Array(n).fill(null).map(() => ({ s: 0, f: 0 })) }
       : { enabled: false },
+    // strict focus rules (config.papers[id].strict): look-aways speed the clock and cut marks
+    ...(focusRule ? { focusRule: { speed: focusRule.speed, penalty: focusRule.penalty, grace: focusRule.grace }, focusLog: [], penaltyMarks: 0, fastSec: 0 } : {}),
+    // an exam taken after its window closed, or the window end that caps its clock
+    ...(practice ? { practice: true } : {}),
+    ...(windowEndsAt ? { windowEndsAt } : {}),
   };
+}
+
+/** Focus-penalty marks subtracted from a score: result.rawScore keeps the marks before the cut. */
+export function withPenalty(result, penaltyMarks) {
+  const p = Number(penaltyMarks) || 0;
+  if (p <= 0) return result;
+  return { ...result, rawScore: result.score, penalty: p, score: result.score - p };
 }
 
 /** Bank the time spent on the current question so far. */
@@ -118,11 +130,38 @@ export function scoreAttempt(questions, answers, times, oos = []) {
   };
 }
 
-/** Out of syllabus, by her own flag or by the mentor's (either one excludes it from marks). */
-export const isOut = (a, i) => !!(a.oos?.[i] || a.oosPaper?.[i]);
+/**
+ * Out of syllabus → left out of the marks. The mentor's mark (oosPaper) counts at once; her own flag (oos) is only
+ * a request for review and counts once the mentor accepts it (flagReview[i].d === 'ok', from config.flagReviews).
+ */
+export const isOut = (a, i) => !!(a.oosPaper?.[i] || (a.oos?.[i] && a.flagReview?.[i]?.d === 'ok'));
 export const outFlags = a => a.questions.map((_, i) => isOut(a, i));
+/** Her flag on question i: 'mentor' (marked by the mentor anyway) | 'ok' | 'no' | 'pending' | null (not flagged). */
+export function flagState(a, i) {
+  if (a.oosPaper?.[i]) return 'mentor';
+  if (!a.oos?.[i]) return null;
+  const d = a.flagReview?.[i]?.d;
+  return d === 'ok' || d === 'no' ? d : 'pending';
+}
+export const flagIdxs = (a, state) => a.questions.map((_, i) => i).filter(i => flagState(a, i) === state);
+/** Key of one flag in config.flagReviews[uid]. */
+export const flagKey = (a, i) => `${a.id}:${i}`;
+/**
+ * Bring an attempt in line with the mentor's reviews of her flags (reviews = config.flagReviews[uid]).
+ * Returns [{ i, d, was }] for the flags whose decision changed (empty: nothing to do).
+ */
+export function applyFlagReviews(a, reviews = {}) {
+  const next = {};
+  (a.oos || []).forEach((on, i) => { const r = on && reviews?.[flagKey(a, i)]; if (r && (r.d === 'ok' || r.d === 'no')) next[i] = { d: r.d, at: +r.at || 0 }; });
+  const keys = new Set([...Object.keys(a.flagReview || {}), ...Object.keys(next)]);
+  const changes = [...keys].filter(k => (a.flagReview?.[k]?.d || null) !== (next[k]?.d || null)).map(k => ({ i: +k, d: next[k]?.d || null, was: a.flagReview?.[k]?.d || null }));
+  if (!changes.length) return changes;
+  if (Object.keys(next).length) a.flagReview = next; else delete a.flagReview;
+  if (changes.some(c => c.d === 'ok' || c.was === 'ok')) rescore(a); // a rejection changes no marks
+  return changes;
+}
 /** Recompute the marks of a stored attempt from its current flags. */
-export function rescore(a) { a.result = scoreAttempt(a.questions, a.answers, a.times, outFlags(a)); return a; }
+export function rescore(a) { a.result = withPenalty(scoreAttempt(a.questions, a.answers, a.times, outFlags(a)), a.penaltyMarks); return a; }
 /**
  * Bring an attempt in line with the mentor's per-question marks (config.papers[id].oos = [question ids]).
  * Works for practice sets too, since every question remembers its paper.
@@ -141,7 +180,7 @@ export function applyPaperOos(a, isMarked) {
 export function finalize(s, reason = 'submitted') {
   pauseClock(s);
   s.oos ||= Array(s.questions.length).fill(false);
-  const result = scoreAttempt(s.questions, s.answers, s.times, outFlags(s));
+  const result = withPenalty(scoreAttempt(s.questions, s.answers, s.times, outFlags(s)), s.penaltyMarks);
   const att = s.attention.enabled
     ? {
       enabled: true,
@@ -165,6 +204,8 @@ export function finalize(s, reason = 'submitted') {
     oos: s.oos,
     ...(s.oosPaper?.some(Boolean) ? { oosPaper: s.oosPaper } : {}),
     reason,
+    ...(s.practice ? { practice: true } : {}),
+    ...(s.focusRule ? { focusRule: s.focusRule, penaltyMarks: s.penaltyMarks || 0, focusLog: (s.focusLog || []).slice(-60), fastSec: Math.round(s.fastSec || 0) } : {}),
     integrity: { strikes: s.strikes, maxStrikes: s.maxStrikes, strict: s.strict, events: s.events.slice(-30) },
     attention: att,
     result,

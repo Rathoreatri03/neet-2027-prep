@@ -7,10 +7,13 @@ import { ghToken } from '../github.js';
 import { getIndex } from '../api.js';
 import { getDraft, changed, saveBar, discardDraft } from './admin-draft.js';
 import { askText, tokenNotice, pickStudent } from './admin.js';
+import { viewersOf, givePaper, setAutoPapers } from './papers.js';
+import { messageCard, angryStudentCard, angryListCard } from './mentor-notes.js';
 
 const THEMES = ['mint', 'midnight', 'ocean', 'blossom', 'daylight'];
 const TABS = [['students', '👥 Students'], ['messages', '💬 Messages'], ['tasks', '✅ Daily tasks'], ['rules', '🛡️ Test rules'], ['sync', '☁️ Cloud sync']];
 let tab = 'students', selUser = null, adding = false, previewUid = null;
+let spQ = '', spPage = 0, spUid = null;
 
 const card = (title, ...kids) => h('div', { class: 'card card-pad' }, title ? h('h3', { class: 'font-extrabold mb-3' }, title) : null, ...kids);
 const lbl = t => h('label', { class: 'text-xs font-bold muted mt-3 mb-1 block' }, t);
@@ -65,6 +68,60 @@ function listEditor({ get, set, noun, placeholder, who, perPage = 5 }) {
         tokenChips(addIn)));
   };
   draw();
+  return box;
+}
+
+/** Controls → Students → Papers: "Give all papers" / "Only the ones I tick" + a searchable tick list of every paper. */
+function studentPapers(draft, u, index, onChange) {
+  const PER = 8;
+  const box = h('div');
+  const papers = [...index.dpps.map(p => ({ ...p, kind: 'dpp' })), ...index.exams.map(p => ({ ...p, kind: 'exam' }))]
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.title.localeCompare(b.title));
+  const ids = papers.map(p => p.id);
+  if (spUid !== u.id) { spUid = u.id; spQ = ''; spPage = 0; }
+  const search = h('input', { class: 'input py-2 pl-9 text-sm', type: 'search', placeholder: 'Search papers…', value: spQ, 'aria-label': 'Search papers' });
+  const listBox = h('div');
+  const head = h('div');
+  const nick = u.nickname || u.name;
+  const tick = on => h('span', { class: `check flex-none ${on ? 'on' : ''}` }, on ? icon('check', 'w-4 h-4') : null);
+  const drawHead = () => {
+    const auto = u.allPapers !== false;
+    const n = papers.filter(p => viewersOf(draft, p.id).includes(u.id)).length;
+    head.replaceChildren(
+      h('div', { class: 'seg seg-fill', role: 'group', 'aria-label': 'How they get papers' },
+        h('button', { 'aria-pressed': String(auto), title: 'Give all papers, now and new ones', onclick: () => { if (auto) return; setAutoPapers(draft, u.id, true, ids, true); onChange(); draw(); toast(`${nick} now gets every paper, including new ones.`, 'ok'); } }, '📚 All papers'),
+        h('button', { 'aria-pressed': String(!auto), title: 'Only the papers I tick', onclick: () => { if (!auto) return; setAutoPapers(draft, u.id, false, ids); onChange(); draw(); toast(`New papers go to ${nick} only when you tick them. Nothing they have now changed.`, 'ok', 4000); } }, '☑️ Only ticked')),
+      h('p', { class: 'text-[0.7rem] muted mt-1.5' }, auto ? 'Gets every paper, and new ones automatically. Untick any paper below to keep it from them.' : 'Gets only the papers ticked below (or in Papers → 👥). New papers wait for your tick.'),
+      h('div', { class: 'flex items-center justify-between gap-2 mt-3 flex-wrap' },
+        h('div', { class: 'text-sm' }, h('b', { class: 'tabular' }, `${n} of ${papers.length}`), ' papers given'),
+        h('a', { href: '#/admin/papers', class: 'text-xs font-bold text-brand-300' }, 'Open Papers →')));
+  };
+  const drawList = () => {
+    const needle = spQ.trim().toLowerCase();
+    const rows = papers.filter(p => !needle || [p.title, p.id, p.topic, ...(p.chapters || []), ...(p.subjects || [p.subject])].join(' ').toLowerCase().includes(needle));
+    const pages = Math.max(1, Math.ceil(rows.length / PER));
+    spPage = Math.min(spPage, pages - 1);
+    const shown = pageSlice(rows, spPage, PER);
+    const allOn = rows.length > 0 && rows.every(p => viewersOf(draft, p.id).includes(u.id));
+    const setMany = (list, on) => { list.forEach(p => givePaper(draft, p.id, u.id, on)); onChange(); draw(); };
+    listBox.replaceChildren(
+      rows.length ? h('div', { class: 'flex items-center gap-2 mt-2 flex-wrap' },
+        h('button', { class: 'btn btn-ghost text-xs py-1.5 px-3', onclick: () => setMany(rows, !allOn) }, allOn ? `Untick all ${needle ? 'found' : ''} (${rows.length})` : `Tick all ${needle ? 'found' : ''} (${rows.length})`)) : null,
+      rows.length ? h('div', { class: 'mt-2 rounded-2xl overflow-hidden', style: { background: 'rgb(var(--line) / .035)' } }, shown.map((p, i) => {
+        const on = viewersOf(draft, p.id).includes(u.id);
+        const hidden = !!draft.papers?.[p.id]?.hidden;
+        return h('button', { class: 'acc-row rounded-none', style: i ? { borderTop: '1px solid rgb(var(--line) / .06)' } : null, 'aria-pressed': String(on), onclick: () => { givePaper(draft, p.id, u.id, !on); onChange(); draw(); } },
+          tick(on),
+          h('div', { class: 'min-w-0 flex-1' },
+            h('div', { class: 'font-semibold text-sm truncate', title: p.title }, `${p.kind === 'exam' ? '🏆' : '📝'} ${p.title}`),
+            h('div', { class: 'text-[0.7rem] muted truncate' }, [p.date ? niceDate(p.date) : null, `${p.questionCount} Qs`, hidden ? '🙈 hidden from everyone' : null].filter(Boolean).join(' · '))));
+      })) : h('p', { class: 'text-sm muted py-3 text-center' }, papers.length ? 'No paper matches.' : 'No papers yet.'),
+      pager(rows.length, spPage, PER, n => { spPage = n; drawList(); }));
+  };
+  const draw = () => { drawHead(); drawList(); };
+  search.addEventListener('input', () => { spQ = search.value; spPage = 0; drawList(); });
+  draw();
+  box.append(head, h('div', { class: 'relative mt-3' }, h('span', { class: 'absolute left-3 top-1/2 -translate-y-1/2 muted' }, icon('search', 'w-4 h-4')), search), listBox);
   return box;
 }
 
@@ -134,15 +191,12 @@ function studentsTab(draft, box, index) {
         h('div', { class: 'text-[0.65rem] uppercase tracking-wider font-bold muted' }, 'Today they see'),
         h('div', { class: 'font-semibold text-sm mt-0.5' }, today), h('div', { class: 'text-lg font-extrabold' }, u.name))));
 
-    // papers
-    const has = nPapers.filter(p => canSee(p.id, u.id, draft));
-    sections.push(card('📚 Papers',
-      h('div', { class: 'flex items-center justify-between gap-3' },
-        h('div', null, h('div', { class: 'text-sm font-semibold' }, 'Gets every new DPP/exam automatically'), hint('Off: they only get papers you tick for them in Papers.')),
-        toggle(u.allPapers !== false, v => { if (v) delete u.allPapers; else u.allPapers = false; changed(); redraw(); }, 'Gets every new paper')),
-      h('div', { class: 'text-sm mt-3' }, h('b', null, `${has.length} of ${nPapers.length}`), ' papers are given to them right now.'),
-      has.length ? h('div', { class: 'text-[0.72rem] muted mt-1' }, has.slice(0, 6).map(p => p.title).join(' · '), has.length > 6 ? ' …' : '') : null,
-      h('a', { href: '#/admin/papers', class: 'btn btn-ghost w-full text-sm py-2 mt-3' }, '📚 Choose papers for each person')));
+    // mentor message + missed-day (😠) messages for this student
+    const kit = { hint, tokenChips, previewOf, listEditor };
+    sections.push(messageCard(draft, u, kit), angryStudentCard(draft, u, kit));
+
+    // papers: one tick per paper; same data as Papers → 👥 (config.papers[id].only)
+    sections.push(card('📚 Papers', studentPapers(draft, u, index, () => { changed(); })));
   }
 
   // password
@@ -230,6 +284,7 @@ function messagesTab(draft, box) {
       hint('A day in Daily tasks can have its own goals.')),
     card('💡 Quotes', listEditor({ get: () => draft.quotes, set: a => { draft.quotes = a; }, noun: 'Quote', placeholder: 'Add a quote…', who })),
     card('💜 Cheering messages', hint('Tap + {nick} to drop in the nickname; the 👀 line shows how it reads.'), h('div', { class: 'mt-2' }, listEditor({ get: () => draft.cheers, set: a => { draft.cheers = a; }, noun: 'Cheer', placeholder: 'e.g. You are doing great, {nick}! 💪', who }))),
+    angryListCard(draft, who, { hint, tokenChips, previewOf, listEditor }),
     card('✏️ Other wording',
       txt('taskChip', 'Task badge', "Today's task"),
       txt('allDone', 'When every task is done', '🎉 All done for today, {nick}!'),
@@ -250,7 +305,7 @@ function tasksTab(draft, box, index) {
   const redraw = () => tasksTab(draft, box, index);
   const paperOpts = type => [...(type === 'dpp' ? [['latest', '⭐ Latest DPP (automatic)']] : []), ...(type === 'exam' ? index.exams : index.dpps).map(p => [p.id, p.title])];
   const num = (obj, key, ph) => h('input', { class: 'input py-2', type: 'number', min: 0, max: 1000, placeholder: ph, value: obj[key] ?? '', oninput: e => { const v = parseInt(e.target.value, 10); if (Number.isFinite(v) && v > 0) obj[key] = v; else delete obj[key]; changed(); } });
-  const addIn = h('input', { class: 'input py-2', type: 'date', value: (() => { const x = new Date(); x.setDate(x.getDate() + 1); return localDate(x); })() });
+  const addIn = h('input', { class: 'input py-2 min-w-0 flex-1', type: 'date', value: (() => { const x = new Date(); x.setDate(x.getDate() + 1); return localDate(x); })() });
   const st = students(draft);
 
   const marks = {}; dated.forEach(k => { marks[k] = (t[k].items || []).length || 1; });

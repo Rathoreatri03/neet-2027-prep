@@ -193,7 +193,13 @@ export function openOverlay({ kind = 'modal', wide = false, content, dismissible
   const close = () => {
     if (closed) return; closed = true;
     openOverlays.delete(close);
-    backdrop.remove(); box.remove();
+    // play a short close animation, then remove (instant when motion is reduced)
+    if (reducedMotion()) { backdrop.remove(); box.remove(); }
+    else {
+      backdrop.classList.add('closing'); box.classList.add('closing');
+      backdrop.style.pointerEvents = box.style.pointerEvents = 'none';
+      setTimeout(() => { backdrop.remove(); box.remove(); }, 200);
+    }
     document.removeEventListener('keydown', onKey);
     onClose?.();
   };
@@ -232,10 +238,51 @@ export function emptyState(iconName, title, text, action) {
 }
 
 export function statTile(label, value, sub, accent = '') {
-  return h('div', { class: 'card px-3 py-3' },
+  const num = h('div', { class: `text-xl font-extrabold tabular mt-0.5 ${accent}` }, value);
+  countUp(num);
+  return h('div', { class: 'card px-3 py-3 min-w-0' },
     h('div', { class: 'text-[0.68rem] uppercase tracking-wider font-bold muted' }, label),
-    h('div', { class: `text-xl font-extrabold tabular mt-0.5 ${accent}` }, value),
+    num,
     sub ? h('div', { class: 'text-[0.7rem] muted mt-0.5' }, sub) : null);
+}
+
+/** True when the user (app setting or phone setting) asked for less motion. */
+export function reducedMotion() {
+  return document.documentElement.getAttribute('data-motion') === 'reduce' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Count a number up from 0 when the element first appears ("87%", "1,240", "12 / 45", "3.5h" all work: the first number animates).
+ * Skipped on redraws of a settled page and when motion is reduced.
+ */
+export function countUp(el, ms = 650) {
+  const txt = el.textContent;
+  const m = txt.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$/s);
+  if (!m || reducedMotion()) return el;
+  const target = parseFloat(m[2].replace(/,/g, ''));
+  if (!(target > 1)) return el;
+  const dec = (m[2].split('.')[1] || '').length, comma = m[2].includes(',');
+  const fmt = v => { const s = v.toFixed(dec); return comma ? Number(s).toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : s; };
+  requestAnimationFrame(() => {
+    if (!el.isConnected || el.closest('.settled') || el.children.length) return;
+    const t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = m[1] + fmt(target * e) + m[3];
+      if (k < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = txt;
+    };
+    el.textContent = m[1] + fmt(0) + m[3];
+    requestAnimationFrame(step);
+  });
+  return el;
+}
+
+/** A short green glow on an element, e.g. a button after a successful save. */
+export function pulse(el) {
+  if (!el || reducedMotion()) return el;
+  el.classList.remove('pulse-ok'); void el.offsetWidth; el.classList.add('pulse-ok');
+  setTimeout(() => el.classList.remove('pulse-ok'), 800);
+  return el;
 }
 
 export function toggle(checked, onChange, label) {
@@ -418,7 +465,8 @@ export function dropdown({ value, options, onChange, label = '', search, placeho
       const outside = e => { if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
       const onScroll = e => { if (!pop.contains(e.target)) close(); };
       close = () => {
-        pop.remove(); openOverlays.delete(close); btn.setAttribute('aria-expanded', 'false');
+        if (reducedMotion()) pop.remove(); else { pop.classList.add('closing'); pop.style.pointerEvents = 'none'; setTimeout(() => pop.remove(), 120); }
+        openOverlays.delete(close); btn.setAttribute('aria-expanded', 'false');
         document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', onKey, true);
         window.removeEventListener('resize', close); window.removeEventListener('scroll', onScroll, true);
       };

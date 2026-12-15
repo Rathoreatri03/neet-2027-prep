@@ -16,6 +16,8 @@ import { prestartPaper, prestartCustom } from './views/prestart.js';
 import test from './views/test.js';
 import result from './views/result.js';
 import admin from './views/admin.js';
+import { announceReviews } from './views/flags.js';
+import { mountBells, refreshNotifications, initNotify } from './notify.js';
 
 const routes = [
   ['login', /^#\/login$/, login, 'public'],
@@ -73,6 +75,7 @@ function buildNav() {
       icon('settings', 'w-4 h-4 muted')));
   const sb = document.getElementById('settingsBtn');
   sb.replaceChildren(icon('settings'));
+  mountBells(me); // 🔔 notifications (students): top bar + side rail
 }
 
 export function refreshChrome() {
@@ -152,7 +155,13 @@ document.addEventListener('visibilitychange', () => {
 
 const resetAtOf = uid => +((getConfig().users || []).find(u => u.id === uid)?.resetAt) || 0;
 // questions the mentor marked out of syllabus: re-mark her past tests so scores count only the rest
-const applyMentorOos = () => store.applyPaperOosAll(q => isPaperOos(q));
+// …and her own flags the mentor has reviewed (config.flagReviews[uid]): accepted ones leave her marks, she gets a toast
+const applyMentorOos = () => {
+  const n = store.applyPaperOosAll(q => isPaperOos(q));
+  const ev = store.applyFlagReviewsAll(getConfig().flagReviews?.[store.currentUid()] || {});
+  if (ev.length) setTimeout(() => announceReviews(ev), 900);
+  return n + ev.length;
+};
 const paperOosOf = c => JSON.stringify(Object.entries(c.papers || {}).filter(([, p]) => p.oos?.length).map(([k, p]) => [k, p.oos]));
 
 /** Called by the login view after a successful sign-in. */
@@ -162,7 +171,7 @@ export function onSignedIn(s) {
   store.init(s.uid, resetAtOf(s.uid));
   store.recordLogin();
   buildNav();
-  if (me.role !== 'admin') { startSync(s.uid); applyMentorOos(); backfill(s.uid, store.get()); store.logActivity('open', { how: 'signed in' }); }
+  if (me.role !== 'admin') { startSync(s.uid); applyMentorOos(); backfill(s.uid, store.get()); store.logActivity('open', { how: 'signed in' }); refreshNotifications(); }
   location.hash = s.role === 'admin' ? '#/admin' : '#/today';
 }
 
@@ -196,6 +205,7 @@ async function refreshData(force = false) {
   clearDataCache();
   const after = shownConfig();
   if (!session()) { location.replace('#/login'); return; }
+  if (me && me.role !== 'admin') refreshNotifications();
   if (me && store.applyReset(resetAtOf(me.uid))) { refreshChrome(); if (current !== 'test') route(); return; }
   const remarked = me && me.role !== 'admin' ? applyMentorOos() : 0;
   if (me && me.role !== 'admin') { backfill(me.uid, store.get()); flush(); } // sync just switched on, or retry
@@ -208,7 +218,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && current !== 't
   applyPrefs();
   await loadConfig();
   me = session();
-  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid, resetAtOf(me.uid)); buildNav(); if (me.role !== 'admin') { startSync(me.uid); applyMentorOos(); backfill(me.uid, store.get()); store.logActivity('open', { how: 'opened the app' }); } }
+  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid, resetAtOf(me.uid)); buildNav(); if (me.role !== 'admin') { startSync(me.uid); applyMentorOos(); backfill(me.uid, store.get()); store.logActivity('open', { how: 'opened the app' }); initNotify(); refreshNotifications(); } }
   if (!authEnabled() && me) { /* open mode */ }
   window.addEventListener('hashchange', route);
   window.addEventListener('storage', e => { if (e.key?.startsWith('neet27:')) refreshChrome(); });

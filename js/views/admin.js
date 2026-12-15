@@ -13,6 +13,8 @@ import { parsePasted, fillPaper, reviewPanel } from './publish.js';
 import { getIndex, getSyllabus } from '../api.js';
 import { resolveTask } from '../tasks.js';
 import { renderResult } from './result.js';
+import { mountFeedback } from './mentor-notes.js';
+import { applyReviews, flagReviewCard, flagSaveBar, hasFlags } from './flag-review.js';
 
 // ---------------------------------------------------------------- data sources
 let source = null;   // { kind, label, users: { uid: data }, at }
@@ -65,6 +67,7 @@ function fromRows(rows) {
 function setSource(kind, label, users) {
   // your out-of-syllabus marks count at once, even before her app has re-marked and re-sent her tests
   for (const d of Object.values(users)) for (const a of d.attempts || []) applyPaperOos(a, q => isPaperOos(q));
+  applyReviews(users); // …and your decisions on her flags (config.flagReviews, or the unsaved draft)
   source = { kind, label, users, at: Date.now() };
   const ids = [...new Set([...studentIds(), ...Object.keys(users)])];
   if (!picked || !ids.includes(picked)) picked = ids[0] || null;
@@ -309,6 +312,7 @@ async function renderStudent(body, uid, d) {
       h('div', { class: 'min-w-0' }, h('div', { class: 'text-xl font-extrabold truncate' }, nameOf(uid)), h('div', { class: 'text-sm text-white/80' }, `ID ${uid} · ${source.label}`)),
       task ? h('div', { class: 'ml-auto text-right' }, h('div', { class: 'text-3xl font-extrabold' }, `${task.doneCount}/${task.items.length}`), h('div', { class: 'text-xs text-white/80' }, "today's task")) : null),
     h('div', { class: 'grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4' }, stagger(kpis)),
+    hasFlags(d) ? flagReviewCard(uid, d, () => renderStudent(body, uid, d)) : null,
     h('div', { class: 'masonry' },
       card('⏱️ Minutes in app · last 14 days', bars(mins, labels, 'rgb(var(--b500))', v => `${v} min`)),
       card('📝 Tests per day · last 14 days', bars(testsPerDay, labels, '#10b981', v => `${v} test(s)`)),
@@ -320,16 +324,18 @@ async function renderStudent(body, uid, d) {
       card("✅ Today's task", task ? h('div', { class: 'space-y-1.5' }, h('div', { class: 'font-bold text-sm mb-1' }, task.title), task.items.map(it => h('div', { class: 'flex items-center gap-2 text-sm' }, h('span', null, it.done ? '✅' : '⬜'), h('span', { class: it.done ? 'muted line-through' : '' }, it.label)))) : h('p', { class: 'muted text-sm' }, 'No task set for today.')),
       card('📋 All attempts', pagedList(d.attempts, a =>
         h('a', { href: `#/admin/attempt/${uid}/${a.id}`, class: 'flex items-center gap-3 rounded-xl px-3 py-2 tap', style: { background: 'rgb(var(--line) / .04)' } },
-          h('div', { class: 'min-w-0 flex-1' }, h('div', { class: 'font-bold text-sm truncate' }, a.title), h('div', { class: 'text-[0.7rem] muted' }, `${new Date(a.submittedAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · ${fmtDur(a.elapsedSec || 0)}${a.integrity?.strikes ? ` · ⚠️ ${a.integrity.strikes} exit(s)` : ''}`)),
+          h('div', { class: 'min-w-0 flex-1' }, h('div', { class: 'font-bold text-sm truncate' }, a.title), h('div', { class: 'text-[0.7rem] muted' }, `${a.practice ? '🔁 Practice · ' : ''}${a.result.penalty ? `✂️ −${a.result.penalty} focus · ` : ''}${new Date(a.submittedAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · ${fmtDur(a.elapsedSec || 0)}${a.integrity?.strikes ? ` · ⚠️ ${a.integrity.strikes} exit(s)` : ''}`)),
           h('span', { class: `font-extrabold tabular ${pctOf(a) >= 65 ? 'text-emerald-300' : pctOf(a) >= 40 ? 'text-amber-300' : 'text-rose-300'}` }, `${a.result.score}/${a.result.max}`), icon('right', 'w-4 h-4 muted')),
         { per: 6, empty: 'No tests yet.', sorts: [['Newest first', (a, b) => b.submittedAt - a.submittedAt], ['Oldest first', (a, b) => a.submittedAt - b.submittedAt], ['Best score', (a, b) => pctOf(b) - pctOf(a)], ['Lowest score', (a, b) => pctOf(a) - pctOf(b)]] })),
       card('🛡️ Integrity & sign-ins', pagedList(
         [...d.attempts.filter(a => a.integrity?.strikes || a.reason === 'strikes').map(a => ({ t: a.submittedAt, txt: `${a.integrity.strikes} screen exit(s) in "${a.title}"${a.reason === 'strikes' ? ' → auto-submitted' : ''}`, e: '⚠️' })),
           ...d.logins.map(t => ({ t, txt: 'Signed in', e: '🔑' })),
-          ...d.attempts.map(a => ({ t: a.submittedAt, txt: `Finished "${a.title}" · ${a.result.score}/${a.result.max}`, e: '📝' }))].sort((a, b) => b.t - a.t),
+          ...d.attempts.map(a => ({ t: a.submittedAt, txt: `Finished "${a.title}"${a.practice ? ' (practice)' : ''} · ${a.result.score}/${a.result.max}`, e: '📝' }))].sort((a, b) => b.t - a.t),
         x => h('div', { class: 'flex gap-2 text-sm' }, h('span', null, x.e), h('span', { class: 'flex-1 min-w-0' }, x.txt), h('span', { class: 'text-[0.7rem] muted whitespace-nowrap' }, relTime(x.t))),
         { per: 8, empty: 'No sign-ins or screen exits recorded yet.' })),
-      card('🚩 Marked out of syllabus', Object.keys(d.oos).length ? h('div', { class: 'flex flex-wrap gap-1.5' }, Object.keys(d.oos).map(k => h('span', { class: 'chip chip-soft' }, k.replace('::', ' · ')))) : h('p', { class: 'muted text-sm' }, 'No chapters flagged.'))));
+      card('🚩 Marked out of syllabus', Object.keys(d.oos).length ? h('div', { class: 'flex flex-wrap gap-1.5' }, Object.keys(d.oos).map(k => h('span', { class: 'chip chip-soft' }, k.replace('::', ' · ')))) : h('p', { class: 'muted text-sm' }, 'No chapters flagged.')),
+      hasFlags(d) ? null : card('🚩 Flags to review', h('p', { class: 'muted text-sm' }, 'No flags yet. When she flags a question as out of syllabus, it appears here for you to approve or reject.'))),
+    flagSaveBar());
 }
 
 function attemptView(view, uid, id) {
@@ -337,6 +343,7 @@ function attemptView(view, uid, id) {
   if (!a) { view.append(emptyState('alert', 'Load the data first', 'Open the dashboard and pick a data source, then tap the attempt.', h('a', { href: '#/admin', class: 'btn btn-ghost' }, 'Dashboard'))); return; }
   view.append(h('div', { class: 'chip chip-soft mb-3' }, `👀 Viewing ${nameOf(uid)}'s attempt (read-only)`));
   renderResult(view, a, { back: '#/admin', backLabel: 'Dashboard', name: null, readOnly: true });
+  return mountFeedback(view, uid, a); // ✍️ feedback on this test (config.notes)
 }
 
 // ---------------------------------------------------------------- upload

@@ -48,7 +48,7 @@ export async function publishDraft() {
 /** Sticky bar: unsaved indicator + Save & publish + download + edit on GitHub. */
 export function saveBar() {
   const dot = h('span', { class: 'text-[0.7rem] font-bold' });
-  const save = h('button', { class: 'btn btn-primary flex-1' }, icon('upload', 'w-4 h-4'), 'Save & publish');
+  const save = h('button', { class: 'btn btn-primary flex-1 min-w-0 px-2 whitespace-nowrap' }, icon('upload', 'w-4 h-4'), 'Save & publish');
   let bar;
   const refresh = () => {
     const dirty = isDirty();

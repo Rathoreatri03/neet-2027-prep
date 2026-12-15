@@ -3,6 +3,7 @@ import * as store from '../store.js';
 import { goTo, choose, timeLeft, liveTime, counts, finalize, pauseClock, resumeClock, recoverClock } from '../engine.js';
 import { startProctor, enterFullscreen, exitFullscreen, fullscreenSupported } from '../proctor.js';
 import * as attention from '../attention.js';
+import { maybeFlagDemo, howLink } from './flags.js';
 
 export default function test(view) {
   const s = store.getActive();
@@ -12,7 +13,9 @@ export default function test(view) {
   s.oos ||= Array(n).fill(false);
   let done = false;
   let warnOv = null;
-  const live = () => store.setNow({ doing: 'test', title: s.title, testKind: s.kind, q: s.current + 1, of: s.questions.length, answered: s.answers.filter(x => x != null).length, strikes: s.strikes, endsAt: s.endsAt });
+  const rule = s.focusRule || null; // strict focus rules: look-aways speed the clock and cut marks
+  const label = s.practice ? `${s.title} · practice` : s.title;
+  const live = () => store.setNow({ doing: 'test', title: label, testKind: s.kind, q: s.current + 1, of: s.questions.length, answered: s.answers.filter(x => x != null).length, strikes: s.strikes, endsAt: s.endsAt });
   const save = () => { if (!done) { store.setActive(s); live(); } };
 
   // ---------- resume after reload / reopening the app ----------
@@ -38,6 +41,10 @@ export default function test(view) {
   const progress = h('i', { style: { background: 'linear-gradient(90deg,#a78bfa,#38bdf8)', width: '0%' } });
   const nudge = h('div', { class: 'hidden fixed top-20 inset-x-0 z-40 flex justify-center px-4 pointer-events-none' },
     h('div', { class: 'toast warn' }, '👀 Eyes on the question! Your focus is drifting.'));
+  const alertHead = h('div', { class: 'font-extrabold text-[0.95rem] leading-tight' }, '👀 Look at the screen!');
+  const alertSub = h('div', { class: 'text-xs font-semibold leading-snug mt-0.5' });
+  const focusAlert = h('div', { class: 'focus-alert hidden', role: 'alert', 'aria-live': 'assertive' },
+    h('div', { class: 'focus-alert-box' }, h('span', { class: 'focus-alert-eye', 'aria-hidden': 'true' }, '👀'), h('div', { class: 'min-w-0 flex-1' }, alertHead, alertSub)));
 
   const header = h('div', { class: 'sticky top-0 z-30 glass-bar border-b border-white/5 safe-top' },
     h('div', { class: 'flex items-center gap-2 px-4 h-14' },
@@ -58,7 +65,7 @@ export default function test(view) {
   const bottom = h('div', { class: 'fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-white/5 safe-bottom' },
     h('div', { class: 'max-w-2xl mx-auto flex items-center gap-2 px-4 py-3 lg:max-w-3xl' }, prevBtn, bmBtn, palBtn, nextBtn));
 
-  view.append(h('div', { class: 'no-select min-h-screen' }, header, h('div', { class: 'flex' }, h('div', { class: 'flex-1 min-w-0' }, card), side), bottom, nudge));
+  view.append(h('div', { class: 'no-select min-h-screen' }, header, h('div', { class: 'flex' }, h('div', { class: 'flex-1 min-w-0' }, card), side), bottom, nudge, focusAlert));
 
   // ---------- rendering ----------
   let optionEls = [];
@@ -75,9 +82,11 @@ export default function test(view) {
     const clearBtn = h('button', { class: 'text-xs font-bold text-brand-300 underline-offset-4 hover:underline', onclick: () => { if (s.answers[s.current] != null) pick(s.answers[s.current]); } }, 'Clear response');
     oosBtn = h('button', { class: 'chip chip-soft py-2 px-3 ml-auto', onclick: () => {
       if (s.oosPaper?.[s.current]) { toast('Your mentor marked this one out of syllabus. It never counts.', '', 2600); return; }
+      // a flag is a request: the mentor reviews it after the test; her score changes only if it is accepted
       s.oos[s.current] = !s.oos[s.current];
       refresh(); save();
-      toast(s.oos[s.current] ? '🚩 Flagged out of syllabus: excluded from your score' : 'Flag removed: this question counts again', s.oos[s.current] ? 'warn' : '', 2200);
+      toast(s.oos[s.current] ? '🚩 Sent for review. Your score stays the same until your mentor checks it.' : 'Flag withdrawn: it counts as before.', s.oos[s.current] ? 'warn' : '', 2600);
+      if (s.oos[s.current]) maybeFlagDemo();
     } }, icon('flag', 'w-3.5 h-3.5'), 'Out of syllabus?');
     fill(card, h('div', { class: dir > 0 ? 'slide-left' : dir < 0 ? 'slide-right' : 'fade-up' },
       h('div', { class: 'flex items-center gap-1.5 flex-wrap mb-3' },
@@ -86,7 +95,8 @@ export default function test(view) {
       h('div', { class: 'text-[0.72rem] muted font-semibold mb-2' }, `${q.chapter} › ${q.topic}`),
       rich('div', 'qtext mb-5', q.question),
       h('div', { class: 'space-y-2.5' }, optionEls),
-      h('div', { class: 'flex items-center gap-3 mt-4' }, clearBtn, oosBtn)));
+      h('div', { class: 'flex items-center gap-3 mt-4' }, clearBtn, oosBtn),
+      s.oosPaper?.[i] ? null : h('div', { class: 'flex justify-end mt-1.5' }, howLink())));
     refresh();
     window.scrollTo({ top: 0 });
   }
@@ -96,7 +106,9 @@ export default function test(view) {
     optionEls.forEach((el, j) => el.classList.toggle('selected', s.answers[i] === j));
     const c = counts(s);
     progress.style.width = `${(c.answered / n) * 100}%`;
-    qCounter.textContent = `Q ${i + 1} of ${n} · ${c.answered} done`;
+    fill(qCounter, `Q ${i + 1} of ${n} · ${c.answered} done`,
+      s.practice ? h('span', { class: 'text-brand-300' }, ' · practice') : null,
+      rule ? h('span', { class: s.penaltyMarks ? 'text-rose-300' : '' }, s.penaltyMarks ? ` · ✂️ −${s.penaltyMarks}` : ' · 🛡️') : null);
     bmBtn.classList.toggle('text-brand-300', !!s.bookmarks[i]);
     bmBtn.style.borderColor = s.bookmarks[i] ? 'rgba(167,139,250,.7)' : '';
     bmBtn.querySelector('path')?.setAttribute('fill', s.bookmarks[i] ? 'currentColor' : 'none');
@@ -106,7 +118,7 @@ export default function test(view) {
     if (oosBtn) {
       const mentor = !!s.oosPaper?.[i], on = mentor || !!s.oos[i];
       oosBtn.className = `chip py-2 px-3 ml-auto ${on ? 'bg-amber-500/20 text-amber-300' : 'chip-soft'}`;
-      oosBtn.lastChild.textContent = mentor ? 'Out of syllabus (mentor): not marked' : on ? 'Flagged: out of syllabus' : 'Out of syllabus?';
+      oosBtn.lastChild.textContent = mentor ? 'Out of syllabus (mentor): not marked' : on ? 'Sent for review' : 'Out of syllabus?';
     }
     renderSide(c);
     const left = s.maxStrikes - s.strikes;
@@ -174,7 +186,7 @@ export default function test(view) {
     const attempt = finalize(s, reason);
     store.addAttempt(attempt);
     store.clearActive();
-    store.logActivity('submit', { title: s.title, testKind: s.kind, score: attempt.result.score, max: attempt.result.max, correct: attempt.result.correct, wrong: attempt.result.wrong, reason, strikes: s.strikes, minutes: Math.round((attempt.elapsedSec || 0) / 60) });
+    store.logActivity('submit', { title: label, ...(s.practice ? { practice: true } : {}), ...(attempt.result.penalty ? { penalty: attempt.result.penalty } : {}), testKind: s.kind, score: attempt.result.score, max: attempt.result.max, correct: attempt.result.correct, wrong: attempt.result.wrong, reason, strikes: s.strikes, minutes: Math.round((attempt.elapsedSec || 0) / 60) });
     if (reason === 'time') toast("⏰ Time's up! Your DPP was submitted.", 'warn', 4000);
     if (reason === 'strikes') toast(`🛡️ Auto-submitted: you left the test screen ${s.strikes} times.`, 'bad', 5000);
     location.hash = `#/result/${attempt.id}`;
@@ -250,24 +262,75 @@ export default function test(view) {
   });
 
   // ---------- focus tracker ----------
-  let awayStart = null, episodeCounted = false, absentCounted = false;
+  // A look-away = not focused for more than LOOK_AWAY_MS. On strict papers each one shows a warning banner,
+  // makes the countdown run `speed`× (by pulling endsAt earlier, so it survives reloads) and, after
+  // `grace` free ones, cuts `penalty` marks (s.penaltyMarks, subtracted from the final score).
+  let awayStart = null, episodeCounted = false, absentCounted = false, lastSampleAt = 0, fastNow = false;
+  const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  function speedUp(ms) {
+    if (!rule || rule.speed <= 1 || ms <= 0) return;
+    const extra = (rule.speed - 1) * ms;
+    s.endsAt -= extra;
+    s.fastSec = (s.fastSec || 0) + extra / 1000;
+  }
+  function showFocusAlert(cut) {
+    const used = s.focusLog.length, free = Math.max(0, rule.grace - used);
+    const fast = rule.speed > 1 ? `the clock runs ${rule.speed}×` : '';
+    alertHead.textContent = cut > 0 || (rule.penalty > 0 && !free)
+      ? `👀 Look at the screen: ${fast ? `${fast} and ` : ''}marks are being cut`
+      : `👀 Look at the screen${fast ? `: ${fast}` : '!'}`;
+    alertSub.textContent = cut > 0
+      ? `−${attention.fmtMarks(cut)} for this look-away · −${s.penaltyMarks} in total.`
+      : rule.penalty > 0
+        ? (free ? `Look-away ${used} of ${rule.grace} free. ${plural(free, 'free look-away')} left, then −${attention.fmtMarks(rule.penalty)} each.` : `Next look-away costs −${attention.fmtMarks(rule.penalty)}.`)
+        : 'Look back to bring the clock to normal speed.';
+    focusAlert.classList.toggle('cut', cut > 0);
+    focusAlert.classList.remove('hidden', 'shake'); void focusAlert.offsetWidth; focusAlert.classList.add('shake');
+    if (navigator.vibrate) navigator.vibrate([70, 50, 70]);
+  }
+  function setFast(on) {
+    if (fastNow === on) return;
+    fastNow = on;
+    if (!on) focusAlert.classList.add('hidden');
+    drawTimer();
+  }
   function onFocusSample({ state, calibrated }) {
     if (done) return;
     camBubble.className = `cam-bubble ${calibrated ? (state === 'focused' ? 'focused' : state === 'absent' ? 'absent' : 'away') : ''}`;
-    if (!calibrated || s.qEnteredAt == null) return;
+    const now = Date.now();
+    const dt = lastSampleAt ? Math.min(1000, now - lastSampleAt) : 0;
+    lastSampleAt = now;
+    // strict: a hidden face counts even before calibration (covering the camera is no way out)
+    if (!(calibrated || (rule && state === 'absent')) || s.qEnteredAt == null) return;
     const a = s.attention;
     a.samples++;
     a.perQ[s.current].s++;
-    const now = Date.now();
     if (state === 'focused') {
       a.focused++; a.perQ[s.current].f++;
+      if (rule && episodeCounted) {
+        const last = s.focusLog[s.focusLog.length - 1];
+        if (last && last.sec == null) last.sec = Math.round((now - last.t) / 1000);
+        save();
+      }
       awayStart = null; episodeCounted = false; absentCounted = false;
       nudge.classList.add('hidden');
+      setFast(false);
     } else {
       awayStart ??= now;
-      if (now - awayStart > 3000 && !episodeCounted) { a.lookAways++; episodeCounted = true; }
-      if (state === 'absent' && now - awayStart > 3000 && !absentCounted) { a.faceLost++; absentCounted = true; }
-      if (now - awayStart > 5000) nudge.classList.remove('hidden');
+      if (now - awayStart > attention.LOOK_AWAY_MS && !episodeCounted) {
+        a.lookAways++; episodeCounted = true;
+        if (rule) {
+          const cut = s.focusLog.length + 1 > rule.grace ? rule.penalty : 0;
+          s.penaltyMarks = Math.round(((s.penaltyMarks || 0) + cut) * 100) / 100;
+          s.focusLog.push({ t: awayStart, q: s.current + 1, state, penalty: cut });
+          speedUp(now - awayStart); // the whole look-away runs fast, from the moment she looked away
+          showFocusAlert(cut);
+          setFast(true);
+          refresh(); save();
+        }
+      } else if (rule && episodeCounted) { speedUp(dt); drawTimer(); }
+      if (state === 'absent' && now - awayStart > attention.LOOK_AWAY_MS && !absentCounted) { a.faceLost++; absentCounted = true; }
+      if (!rule && now - awayStart > 5000) nudge.classList.remove('hidden');
     }
   }
   if (s.attention.enabled) {
@@ -280,7 +343,11 @@ export default function test(view) {
         fill(camBubble, attention.previewEl());
         attention.track(onFocusSample);
       } catch {
-        if (!done) { toast('Focus tracker paused (camera unavailable).', 'warn'); camBubble.classList.add('hidden'); }
+        if (!done) {
+          toast(rule ? '⚠️ Focus tracker stopped: the camera is unavailable. This is noted in your report.' : 'Focus tracker paused (camera unavailable).', 'warn', rule ? 5000 : 2600);
+          camBubble.classList.add('hidden');
+          if (rule) { s.events.push({ t: Date.now(), reason: 'Focus tracker stopped (camera unavailable)' }); save(); }
+        }
       }
     })();
   }
@@ -312,14 +379,19 @@ export default function test(view) {
   window.addEventListener('pagehide', onPageHide);
 
   // ---------- clock ----------
+  function drawTimer(now = Date.now()) {
+    const left = timeLeft(s, now);
+    fill(timerEl, icon('clock', 'w-4 h-4'), fmtClock(left), fastNow && rule?.speed > 1 ? h('b', { class: 'fast-x' }, `${rule.speed}×`) : null);
+    timerEl.classList.toggle('low', left <= 60);
+    timerEl.classList.toggle('fast', fastNow);
+    return left;
+  }
   let warned5 = false, warned1 = false;
   function tick() {
     if (done) return;
     const now = Date.now();
     if (document.visibilityState === 'visible') s.lastTick = now;
-    const left = timeLeft(s, now);
-    fill(timerEl, icon('clock', 'w-4 h-4'), fmtClock(left));
-    timerEl.classList.toggle('low', left <= 60);
+    const left = drawTimer(now);
     if (stopwatchEl) stopwatchEl.lastChild.textContent = fmtClock(liveTime(s, s.current, now));
     if (!warned5 && left <= 300 && s.durationSec > 600) { warned5 = true; toast('⏳ 5 minutes left', 'warn'); }
     if (!warned1 && left <= 60 && s.durationSec > 120) { warned1 = true; toast('⏳ 1 minute left. Mark your final answers!', 'bad'); }

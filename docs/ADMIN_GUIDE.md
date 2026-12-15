@@ -84,7 +84,29 @@ Her DPPs and Exams pages use the same layout: a subject filter, a calendar, sort
   - Marks are out of the questions that are left. For example, 2 of 15 marked means marks out of 52.
   - Tests already taken are re-marked automatically the next time her app loads. The Dashboard uses the new marks at once.
   - Marked questions leave her mistake bank.
-- **Her:** she can flag a question during the test. She can also change it after submitting: Review → open the question → **Out of syllabus**. The score is re-counted straight away. She can't undo your marks.
+- **Her flags come to you first.** She can flag a question during the test or later in Review. Her score does **not** change yet. See 3d.
+
+## 3d. Review her flags
+- **Dashboard → her name → 🚩 Flags to review** lists every question she flagged, with the question itself.
+- **Approve:** the question leaves her marks and her score is re-counted. **Reject:** it keeps counting.
+- Press **Save & publish**. She gets a notification with your decision.
+- Her flags reach your own phone only with cloud sync (section 6) or her progress file.
+
+## 3e. Exam rules and focus penalty (per paper)
+In **Papers**, open a paper's menu and choose **🛡️ Exam rules**. Turn on **Focus tracker required** and she can't start that paper until the camera sees her face. You then set:
+- **Speed-up while looking away:** the clock runs this much faster (for example 2×), with a warning on screen, until she looks back.
+- **Allowed look-aways:** how many are forgiven before marks are cut.
+- **Marks cut per look-away** after that.
+
+How exams run:
+- **Exams are time-bound.** If she starts late, the clock still ends with the exam window.
+- **After the window closes** the same exam opens as 🔁 Practice, with full time, and is labelled that way everywhere.
+
+## 3f. Messages, feedback and missed days
+- **Message:** Controls → Students → her name → 💬. **Feedback on one test:** Dashboard → open the attempt → ✍️.
+- She gets these in her 🔔 list, along with new DPPs and exams, plan changes, changes to her details, and your flag decisions.
+- **Missed day:** a day with a task but no DPP turns red 😠 on her Home, with one of your missed-day messages until she does today's DPP. Edit the shared list in Controls → Messages, or write some just for her in Controls → Students.
+- Phone pop-ups work while the app is open or in a background tab, not when it is fully closed.
 
 ## 4. Test rules
 In **Controls → Test rules**, set these separately for DPPs and for exams:

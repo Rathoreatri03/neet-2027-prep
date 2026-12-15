@@ -1,6 +1,8 @@
 import { h, icon, emptyState, tabs, subjChip, openOverlay, niceDate, toast, stagger, calendar, pager, pageSlice, sideLayout, foldable } from '../ui.js';
 import * as store from '../store.js';
-import { getIndex, isOpen } from '../api.js';
+import { getIndex, isOpen, examWindow } from '../api.js';
+import { getConfig } from '../config.js';
+import { strictOf } from '../attention.js';
 import { downloadPdf, buildSyllabusSheet } from '../pdf.js';
 
 let tab = 'open';
@@ -34,20 +36,29 @@ export function showExamSyllabus(e) {
   });
 }
 
+const hhmm = t => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
 function examCard(e, i) {
   const open = isOpen(e);
+  const win = examWindow(e);
+  const live = win.phase === 'live', practice = open && win.phase === 'practice';
+  const strict = strictOf(e.id, getConfig());
   const tries = store.attemptsFor(e.id);
   const best = tries.reduce((b, a) => (!b || a.result.score > b.result.score ? a : b), null);
   const ms = Date.parse(e.availableFrom) - Date.now();
   const sylBtn = h('button', { class: 'btn btn-ghost py-2 text-sm', onclick: ev => { ev.preventDefault(); showExamSyllabus(e); } }, icon('list', 'w-4 h-4'), 'Syllabus');
-  return h('div', { class: 'card card-pad fade-up flex flex-col gap-3', style: { '--i': i, ...(open ? {} : { borderColor: 'rgb(245 158 11 / .35)' }) } },
+  return h('div', { class: 'card card-pad fade-up flex flex-col gap-3', style: { '--i': i, ...(live ? { borderColor: 'rgb(244 63 94 / .45)' } : open ? {} : { borderColor: 'rgb(245 158 11 / .35)' }) } },
     h('div', { class: 'flex items-center gap-1.5 flex-wrap' },
-      open ? h('span', { class: 'chip bg-emerald-500/15 text-emerald-300' }, '● Open now') : h('span', { class: 'chip bg-amber-500/15 text-amber-300' }, `⏳ Opens in ${countdown(ms)}`),
+      live ? h('span', { class: 'chip bg-rose-500/15 text-rose-300 live-dot' }, `● Live · ends ${hhmm(win.ends)}`)
+        : practice ? h('span', { class: 'chip bg-brand-500/15 text-brand-300' }, '🔁 Practice · exam closed')
+          : open ? h('span', { class: 'chip bg-emerald-500/15 text-emerald-300' }, '● Open now') : h('span', { class: 'chip bg-amber-500/15 text-amber-300' }, `⏳ Opens in ${countdown(ms)}`),
+      strict ? h('span', { class: 'chip bg-rose-500/10 text-rose-300', title: 'Strict focus rules' }, '🛡️ Focus rules') : null,
       e.subjects.map(subjChip)),
     h('div', null, h('div', { class: 'font-extrabold text-lg leading-snug' }, e.title), h('div', { class: 'text-xs muted mt-1' }, `${niceDate(e.date)} · ${e.questionCount} questions · ${e.durationMinutes} min · max ${e.questionCount * 4}`)),
-    best ? h('div', { class: 'text-sm font-bold text-emerald-300' }, `✓ Best ${best.result.score}/${best.result.max} · ${best.result.accuracy}% accuracy`) : null,
+    best ? h('div', { class: 'text-sm font-bold text-emerald-300' }, `✓ Best ${best.result.score}/${best.result.max} · ${best.result.accuracy}% accuracy${best.practice ? ' (practice)' : ''}`) : null,
+    live ? h('div', { class: 'text-xs font-semibold text-rose-300' }, `⏱ Time-bound: start before ${hhmm(win.ends)}. The clock stops then even if you start late.`) : null,
     h('div', { class: 'flex gap-2 mt-auto' }, sylBtn,
-      open ? h('a', { href: `#/exam/${e.id}`, class: 'btn btn-primary py-2 text-sm flex-1' }, icon('play', 'w-4 h-4'), best ? 'Re-attempt' : 'Start exam')
+      open ? h('a', { href: `#/exam/${e.id}`, class: 'btn btn-primary py-2 text-sm flex-1' }, icon('play', 'w-4 h-4'), practice ? (best ? 'Practise again' : 'Practice') : best ? 'Re-attempt' : 'Start exam')
         : h('span', { class: 'btn btn-ghost py-2 text-sm flex-1', 'aria-disabled': 'true' }, `🔒 ${new Date(e.availableFrom).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`)));
 }
 
@@ -70,7 +81,7 @@ export default async function exams(view) {
     const done = new Set(store.get().attempts.map(a => a.dppId));
     const match = e => (!day || e.date === day || (e.availableFrom || '').slice(0, 10) === day) && (subj === 'All' || (e.subjects || []).includes(subj));
     const groups = {
-      open: list.filter(e => isOpen(e) && !done.has(e.id) && match(e)).sort((a, b) => b.date.localeCompare(a.date)),
+      open: list.filter(e => isOpen(e) && !done.has(e.id) && match(e)).sort((a, b) => (examWindow(b).phase === 'live') - (examWindow(a).phase === 'live') || b.date.localeCompare(a.date)),
       upcoming: list.filter(e => !isOpen(e) && match(e)).sort((a, b) => Date.parse(a.availableFrom) - Date.parse(b.availableFrom)),
       done: list.filter(e => done.has(e.id) && match(e)).sort((a, b) => b.date.localeCompare(a.date)),
     };

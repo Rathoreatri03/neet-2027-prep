@@ -5,7 +5,9 @@ import { buildSolutionSheet, downloadPdf } from '../pdf.js';
 import { practiceDuration } from './prestart.js';
 import { examDate, personalize, cheerFor } from '../config.js';
 import { session } from '../auth.js';
-import { isOut } from '../engine.js';
+import { feedbackCard } from '../notify.js';
+import { isOut, flagState, flagIdxs } from '../engine.js';
+import { maybeFlagDemo, howLink } from './flags.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 function ring(value, max, size = 132) {
@@ -50,9 +52,17 @@ function insights(a) {
 function statusOf(a, i) {
   const q = a.questions[i], ans = a.answers[i];
   if (a.oosPaper?.[i]) return { kind: 'OOS', cls: 'bg-amber-500/15 text-amber-300', label: '🚩 Out of syllabus (mentor) · not marked' };
-  if (a.oos?.[i]) return { kind: 'OOS', cls: 'bg-amber-500/15 text-amber-300', label: '🚩 Out of syllabus · not marked' };
+  if (isOut(a, i)) return { kind: 'OOS', cls: 'bg-amber-500/15 text-amber-300', label: '🚩 Out of syllabus (approved) · not marked' };
   if (ans == null) return { kind: 'Skipped', cls: 'bg-white/10 text-slate-300', label: '– Skipped · 0' };
   return ans === q.correctIndex ? { kind: 'Correct', cls: 'bg-emerald-500/15 text-emerald-300', label: '✓ Correct · +4' } : { kind: 'Wrong', cls: 'bg-rose-500/15 text-rose-300', label: '✗ Wrong · −1' };
+}
+
+/** Her own flag still waiting, or turned down (accepted ones show in statusOf). */
+function flagChip(a, i) {
+  const fs = flagState(a, i);
+  if (fs === 'pending') return h('span', { class: 'chip bg-amber-500/15 text-amber-300 flag-chip' }, '🚩 Sent for review');
+  if (fs === 'no') return h('span', { class: 'chip chip-soft flag-chip' }, '❌ Not accepted');
+  return null;
 }
 
 /** A full question in a pop-up, with previous and next buttons. */
@@ -65,7 +75,7 @@ function openQuestion(a, start, order, onChange) {
     const i = order[pos], q = a.questions[i], ans = a.answers[i], st = statusOf(a, i);
     const focusQ = a.attention?.enabled ? a.attention.perQ?.[i] : null;
     body.replaceChildren(h('div', { class: dir > 0 ? 'slide-left' : dir < 0 ? 'slide-right' : 'fade-up' },
-      h('div', { class: 'flex items-center gap-1.5 flex-wrap mb-2 pr-10' }, h('span', { class: 'chip bg-brand-500/20 text-brand-300' }, `Q${i + 1}`), subjChip(q.subject), diffChip(q.difficulty), typeChip(q), srcChip(q), h('span', { class: `chip ${st.cls}` }, st.label)),
+      h('div', { class: 'flex items-center gap-1.5 flex-wrap mb-2 pr-10' }, h('span', { class: 'chip bg-brand-500/20 text-brand-300' }, `Q${i + 1}`), subjChip(q.subject), diffChip(q.difficulty), typeChip(q), srcChip(q), h('span', { class: `chip ${st.cls}` }, st.label), flagChip(a, i)),
       h('div', { class: 'flex gap-3 text-xs muted font-semibold mb-3 flex-wrap' }, h('span', null, `⏱ ${fmtDur(a.times[i])}`), focusQ != null ? h('span', null, `👀 ${focusQ}% focus`) : null, h('span', null, `${q.chapter} › ${q.topic}`)),
       rich('div', 'qtext mb-4', q.question),
       h('div', { class: 'space-y-2' }, q.options.map((o, j) => {
@@ -80,20 +90,28 @@ function openQuestion(a, start, order, onChange) {
         h('button', { class: 'btn btn-ghost', disabled: pos === 0, onclick: () => go(-1) }, icon('left', 'w-4 h-4'), 'Previous'),
         pos < order.length - 1 ? h('button', { class: 'btn btn-primary', onclick: () => go(1) }, 'Next', icon('right', 'w-4 h-4')) : h('button', { class: 'btn btn-primary', onclick: () => ov.close() }, 'Done ✓'))));
   }
-  // out of syllabus: hers to change after submitting (the mentor's marks are fixed); the test is re-marked at once
+  // out of syllabus: her flag is a request for the mentor to review; her marks stay the same until it is accepted
   function oosRow(i) {
-    if (a.oosPaper?.[i]) return h('p', { class: 'mt-4 text-xs muted rounded-xl px-3 py-2', style: { background: 'rgb(245 158 11 / .1)' } }, '🚩 Your mentor marked this question out of syllabus, so it does not count for anyone.');
-    if (!onChange) return null;
-    const on = !!a.oos?.[i];
-    return h('button', { class: `mt-4 w-full rounded-xl px-3 py-2.5 text-left text-sm flex items-center gap-2.5 tap ${on ? 'text-amber-300' : ''}`, style: { background: on ? 'rgb(245 158 11 / .15)' : 'rgb(var(--line) / .05)' }, 'aria-pressed': String(on),
-      onclick: () => {
-        store.setAttemptOos(a.id, i, !on);
-        const r = a.result;
-        toast(!on ? `🚩 Left out. New score ${r.score} / ${r.max}` : `Counted again. New score ${r.score} / ${r.max}`, !on ? 'warn' : 'ok', 2600);
-        render(0); onChange();
-      } },
-      h('span', { class: `check flex-none ${on ? 'on' : ''}` }, on ? icon('check', 'w-4 h-4') : null),
-      h('span', null, h('b', null, 'Out of syllabus'), h('span', { class: 'block text-xs muted' }, on ? 'Not marked. Tap to count it again.' : 'Tap to leave it out of your marks (they are re-counted).')));
+    const note = (bg, ...kids) => h('div', { class: 'mt-4 text-xs rounded-xl px-3 py-2.5 leading-relaxed', style: { background: bg } }, ...kids);
+    const fs = flagState(a, i);
+    if (fs === 'mentor') return note('rgb(245 158 11 / .1)', h('span', { class: 'muted' }, '🚩 Your mentor marked this question out of syllabus, so it does not count for anyone.'));
+    if (fs === 'ok') return note('rgb(16 185 129 / .12)', h('b', { class: 'text-emerald-300' }, '✅ Flag accepted.'), h('span', { class: 'muted' }, ' Your mentor agreed it is out of syllabus, so it is left out of your marks.'));
+    if (fs === 'no') return note('rgb(var(--line) / .06)', h('b', null, '❌ Not accepted.'), h('span', { class: 'muted' }, ' Your mentor checked it: it is in your syllabus, so it still counts.'));
+    if (!onChange) return fs === 'pending' ? note('rgb(245 158 11 / .1)', h('b', { class: 'text-amber-300' }, '🚩 Sent for review'), h('span', { class: 'muted' }, ' · waiting for the mentor\'s decision.')) : null;
+    const on = fs === 'pending';
+    return h('div', { class: 'mt-4' },
+      h('button', { class: `w-full rounded-xl px-3 py-2.5 text-left text-sm flex items-center gap-2.5 tap ${on ? 'text-amber-300' : ''}`, style: { background: on ? 'rgb(245 158 11 / .15)' : 'rgb(var(--line) / .05)' }, 'aria-pressed': String(on),
+        onclick: () => {
+          store.setAttemptOos(a.id, i, !on);
+          const r = a.result;
+          if (!on) { toast(`🚩 Sent for review. Your score stays ${r.score}/${r.max} until your mentor checks it.`, 'warn', 3200); maybeFlagDemo(); }
+          else toast('Flag withdrawn. Nothing changes: it counts as before.', '', 2400);
+          render(0); onChange();
+        } },
+        h('span', { class: `check flex-none ${on ? 'on' : ''}`, style: on ? { background: '#f59e0b', borderColor: '#f59e0b' } : null }, on ? icon('flag', 'w-3.5 h-3.5') : null),
+        h('span', { class: 'min-w-0' }, h('b', null, on ? '🚩 Sent for review' : 'Out of syllabus?'),
+          h('span', { class: 'block text-xs muted' }, on ? 'Your score stays the same until your mentor checks it. Tap to withdraw.' : 'Ask your mentor to leave it out. Your score changes only if they agree.'))),
+      h('div', { class: 'flex justify-end mt-1.5' }, howLink()));
   }
   render(0);
 }
@@ -106,6 +124,7 @@ export default function result(view, id) {
   const name = personalize('{nick}', me);
   const cheer = cheerFor(new Date().toISOString().slice(0, 10), me, a.submittedAt % 97);
   renderResult(view, a, { back: '#/today', backLabel: 'Home', name, cheer, streak: store.streak(), previous: prev, celebrate: Date.now() - a.submittedAt < 15000 });
+  const fb = feedbackCard(a); if (fb) (view.querySelector('.hero') || view.firstChild)?.after(fb); // mentor feedback (notify.js)
 }
 
 let tab = 'summary';
@@ -122,16 +141,19 @@ export function renderResult(view, a, opts = {}) {
 
   const reasonChip = a.reason === 'time' ? "⏰ Time's up: auto-submitted" : a.reason === 'strikes' ? '🛡️ Auto-submitted (left the screen)' : '✓ Submitted';
   view.append(h('div', { class: 'hero p-5 lg:p-7 mb-4 fade-up' },
-    h('div', { class: 'flex items-center justify-between mb-2 gap-2 flex-wrap' }, h('span', { class: 'chip bg-white/15 text-white' }, reasonChip), h('span', { class: 'text-xs text-white/80 font-semibold' }, new Date(a.submittedAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))),
+    h('div', { class: 'flex items-center justify-between mb-2 gap-2 flex-wrap' }, h('div', { class: 'flex flex-wrap gap-1.5' }, h('span', { class: 'chip bg-white/15 text-white' }, reasonChip), a.practice ? h('span', { class: 'chip bg-white/25 text-white', title: 'Taken after the exam window closed' }, '🔁 Practice · exam closed') : null), h('span', { class: 'text-xs text-white/80 font-semibold' }, new Date(a.submittedAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))),
     h('h1', { class: 'text-xl lg:text-2xl font-extrabold leading-tight' }, a.title),
-    h('div', { class: 'flex items-center gap-5 mt-4' },
-      h('div', { class: 'relative flex-none' }, ring(Math.max(0, r.score), r.max),
+    h('div', { class: 'flex items-center gap-3 min-[380px]:gap-5 mt-4' },
+      h('div', { class: 'relative flex-none' }, ring(Math.max(0, r.score), r.max, innerWidth < 380 ? 100 : 132),
         h('div', { class: 'absolute inset-0 grid place-items-center text-center' }, h('div', null, h('div', { class: 'text-3xl font-extrabold tabular' }, String(r.score)), h('div', { class: 'text-xs font-bold text-white/75' }, r.max ? `of ${r.max}` : 'not marked')))),
-      h('div', { class: 'flex-1 space-y-2' },
-        h('div', { class: 'text-3xl font-extrabold' }, `${r.accuracy}%`, h('span', { class: 'text-sm font-bold text-white/75 ml-1' }, 'accuracy')),
+      h('div', { class: 'flex-1 min-w-0 space-y-2' },
+        h('div', { class: 'text-3xl font-extrabold' }, `${r.accuracy}% `, h('span', { class: 'text-sm font-bold text-white/75 whitespace-nowrap inline-block' }, 'accuracy')),
         h('div', { class: 'flex flex-wrap gap-1.5' },
           h('span', { class: 'chip bg-white/20 text-white' }, `✓ ${r.correct}`), h('span', { class: 'chip bg-white/20 text-white' }, `✗ ${r.wrong}`), h('span', { class: 'chip bg-white/20 text-white' }, `– ${r.skipped}`),
-          r.excluded ? h('span', { class: 'chip bg-amber-400/30 text-white' }, `🚩 ${r.excluded} out of syllabus`) : null),
+          r.excluded ? h('span', { class: 'chip bg-amber-400/30 text-white' }, `🚩 ${r.excluded} out of syllabus`) : null,
+          r.penalty ? h('span', { class: 'chip bg-rose-500/40 text-white', title: `Focus penalty: ${r.rawScore} before the cut` }, `✂️ −${r.penalty} focus penalty`) : null,
+          flagIdxs(a, 'pending').length ? h('span', { class: 'chip bg-white/20 text-white', title: 'Your flags: your score changes only if your mentor accepts them' }, `🚩 ${flagIdxs(a, 'pending').length} waiting for review`) : null,
+          !readOnly && opts.streak?.current > 0 ? h('span', { class: 'chip bg-white/20 text-white' }, `🔥 ${opts.streak.current}-day streak`) : null),
         h('div', { class: 'text-xs text-white/80' }, `+${r.correct * 4} for correct, −${r.wrong} for wrong`)))));
 
   const body = h('div');
@@ -203,16 +225,17 @@ export function renderResult(view, a, opts = {}) {
 
   let filter = opts.filter || 'All';
   function review() {
-    const filters = ['All', 'Wrong', 'Skipped', 'Correct', 'Bookmarked', ...(r.excluded ? ['Out of syllabus'] : [])];
+    const flagged = i => ['pending', 'no', 'ok'].includes(flagState(a, i));
+    const filters = ['All', 'Wrong', 'Skipped', 'Correct', 'Bookmarked', ...(r.excluded ? ['Out of syllabus'] : []), ...(a.questions.some((_, i) => flagged(i)) ? ['Flagged'] : [])];
     if (!filters.includes(filter)) filter = 'All';
-    const idxs = a.questions.map((_, i) => i).filter(i => filter === 'All' || (filter === 'Bookmarked' ? a.bookmarks?.[i] : filter === 'Out of syllabus' ? isOut(a, i) : statusOf(a, i).kind === filter));
+    const idxs = a.questions.map((_, i) => i).filter(i => filter === 'All' || (filter === 'Bookmarked' ? a.bookmarks?.[i] : filter === 'Out of syllabus' ? isOut(a, i) : filter === 'Flagged' ? flagged(i) : statusOf(a, i).kind === filter));
     return h('div', null,
       h('div', { class: 'seg mb-3' }, filters.map(f => h('button', { 'aria-pressed': String(f === filter), onclick: () => { filter = f; renderBody(); } }, f))),
-      readOnly ? null : h('p', { class: 'text-xs muted mb-3' }, '🚩 A question not in your syllabus? Open it and tap "Out of syllabus". Your marks are re-counted from the rest.'),
+      readOnly ? null : h('div', { class: 'flex items-start gap-x-3 gap-y-1 flex-wrap mb-3' }, h('p', { class: 'text-xs muted flex-1 min-w-[12rem]' }, '🚩 A question not in your syllabus? Open it and tap "Out of syllabus?". Your mentor reviews it; your marks change only if they agree.'), howLink()),
       idxs.length ? h('div', { class: 'grid gap-2 lg:grid-cols-2' }, stagger(idxs.map(i => {
         const q = a.questions[i], st = statusOf(a, i);
         return h('button', { class: 'card px-4 py-3 text-left tap fade-up', onclick: () => openQuestion(a, i, idxs, onChange) },
-          h('div', { class: 'flex items-center gap-1.5 mb-1.5 flex-wrap' }, h('span', { class: 'chip bg-brand-500/20 text-brand-300' }, `Q${i + 1}`), diffChip(q.difficulty), srcChip(q), h('span', { class: `chip ${st.cls} ml-auto` }, st.label)),
+          h('div', { class: 'flex items-center gap-1.5 mb-1.5 flex-wrap' }, h('span', { class: 'chip bg-brand-500/20 text-brand-300' }, `Q${i + 1}`), diffChip(q.difficulty), srcChip(q), h('span', { class: `chip ${st.cls} ml-auto` }, st.label), flagChip(a, i)),
           rich('div', 'text-sm clamp-2 leading-relaxed', q.question.split('\n')[0]),
           h('div', { class: 'text-xs muted mt-1.5 flex gap-3' }, h('span', null, `⏱ ${fmtDur(a.times[i])}`), h('span', { class: 'text-brand-300 font-bold ml-auto' }, 'Tap for explanation →')));
       }))) : h('p', { class: 'muted text-sm text-center py-8' }, `No ${filter.toLowerCase()} questions.`));

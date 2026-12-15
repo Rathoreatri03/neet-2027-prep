@@ -1,0 +1,328 @@
+// Student notification centre: 🔔 in the top bar / side rail, a sheet with the history, optional phone notifications.
+// Events are found by comparing the live config + papers index with a per-user snapshot kept in localStorage
+// (the first run only takes the snapshot, so nothing floods in; recent mentor messages are the exception).
+import { h, icon, openOverlay, relTime, toast, toggle, localDate, niceDate } from './ui.js';
+import { getConfig, canSee, paperOosIds, personalize, notesFor } from './config.js';
+import { session } from './auth.js';
+import * as store from './store.js';
+
+const LIST = uid => `neet27:notifs:v1:${uid}`;
+const SNAP = uid => `neet27:notifSnap:v1:${uid}`;
+const SYS = uid => `neet27:notifSys:v1:${uid}`;
+const CAP = 100;
+const RECENT = 14 * 86400000;   // first run: mentor messages / flag reviews from the last 14 days still show
+
+const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; } catch { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full: skip */ } };
+const student = () => { const me = session(); return me && me.role !== 'admin' && !me.open ? me : null; };
+
+export const listFor = uid => (Array.isArray(read(LIST(uid), [])) ? read(LIST(uid), []) : []);
+export const unreadCount = uid => listFor(uid).filter(x => !x.read).length;
+const save = (uid, arr) => { write(LIST(uid), arr.slice(0, CAP)); paintBadges(); };
+
+export function markAllRead(uid) { save(uid, listFor(uid).map(x => ({ ...x, read: true }))); }
+export function markRead(uid, id) { save(uid, listFor(uid).map(x => (x.id === id ? { ...x, read: true } : x))); }
+
+/** Add new items (skips ids already in the history). Returns the ones actually added. */
+function add(uid, items) {
+  if (!items.length) return [];
+  const cur = listFor(uid);
+  const have = new Set(cur.map(x => x.id));
+  const fresh = items.filter(x => !have.has(x.id));
+  if (!fresh.length) return [];
+  save(uid, [...fresh, ...cur].sort((a, b) => b.at - a.at));
+  return fresh;
+}
+
+// ---------------------------------------------------------------- detection
+const THEME_NAMES = { mint: 'Mint', midnight: 'Midnight', ocean: 'Ocean', blossom: 'Blossom', daylight: 'Daylight' };
+const quoteT = t => `“${t}”`;
+function whenText(t) {
+  const d = new Date(t), today = localDate(), tom = new Date(); tom.setDate(tom.getDate() + 1);
+  const hm = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return localDate(d) === today ? `today at ${hm}` : localDate(d) === localDate(tom) ? `tomorrow at ${hm}` : `${niceDate(localDate(d))}, ${hm}`;
+}
+const latestAttempt = id => store.attemptsFor(id).sort((a, b) => b.submittedAt - a.submittedAt)[0];
+
+/** Compare config c + index idx with the previous snapshot → { items, snap }. */
+export function detect(uid, c, idx, prev) {
+  const u = (c.users || []).find(x => x.id === uid);
+  if (!u) return { items: [], snap: prev };
+  const who = { uid, name: u.name, nickname: u.nickname };
+  const P = t => personalize(t, who);
+  const now = Date.now(), today = localDate();
+  const first = !prev || typeof prev !== 'object';
+  const was = first ? {} : prev;
+  const items = [];
+  const push = (id, ic, text, href = null, at = now) => items.push({ id, at: Number.isFinite(+at) && +at > 0 ? Math.min(+at, now) : now, ic, text, href });
+  const snap = { v: 1 };
+
+  // --- papers given to her, exams opening, questions marked out of syllabus
+  if (idx) {
+    const dpps = (idx.dpps || []).filter(p => canSee(p.id, uid, c));
+    const exams = (idx.exams || []).filter(p => canSee(p.id, uid, c));
+    const all = [...dpps, ...exams];
+    snap.papers = all.map(p => p.id);
+    const old = Array.isArray(was.papers) ? new Set(was.papers) : null;
+    const newD = old ? dpps.filter(p => !old.has(p.id)) : [];
+    const newE = old ? exams.filter(p => !old.has(p.id)) : [];
+    if (newD.length > 4) push(`dpps:${newD.map(p => p.id).join(',')}`, '📝', `${newD.length} new DPPs for you. Start with ${quoteT(newD[0].title)}.`, '#/dpps');
+    else newD.forEach(p => push(`paper:${p.id}`, '📝', `New DPP for you: ${p.title}`, `#/dpp/${p.id}`));
+    newE.forEach(p => {
+      const t = Date.parse(p.availableFrom || p.date);
+      push(`paper:${p.id}`, '🏆', `New exam for you: ${p.title}${Number.isFinite(t) && t > now ? ` · opens ${whenText(t)}` : ' · open now'}`, `#/exam/${p.id}`);
+    });
+
+    snap.exams = {};
+    for (const e of exams) {
+      const t = Date.parse(e.availableFrom || e.date);
+      if (!Number.isFinite(t)) continue;
+      const st = t <= now ? 'open' : t - now <= 86400000 ? 'soon' : 'later';
+      snap.exams[e.id] = st;
+      const before = was.exams?.[e.id];
+      if (!was.exams || before === undefined || before === st || newE.includes(e)) continue;
+      if (st === 'soon') push(`exam-soon:${e.id}`, '⏳', `${e.title} opens ${whenText(t)}. Get ready, ${P('{nick}')}!`, `#/exam/${e.id}`);
+      else if (st === 'open' && now - t < 2 * 86400000) push(`exam-open:${e.id}`, '🏆', `${e.title} is open now. All the best, ${P('{nick}')}! 🍀`, `#/exam/${e.id}`);
+    }
+
+    snap.oos = {};
+    for (const p of all) { const ids = paperOosIds(p.id, c); if (ids.length) snap.oos[p.id] = [...ids]; }
+    if (was.oos && old) {
+      for (const p of all) {
+        if (!old.has(p.id)) continue;
+        const b = new Set(was.oos[p.id] || []), a = new Set(snap.oos[p.id] || []);
+        const added = [...a].filter(x => !b.has(x)), removed = [...b].filter(x => !a.has(x));
+        const at = latestAttempt(p.id);
+        const href = at ? `#/result/${at.id}` : `#/${p.kind === 'exam' ? 'exam' : 'dpp'}/${p.id}`;
+        if (added.length) push(`oos:${p.id}:+${[...a].sort().join(',')}`, '🚩', `Your mentor marked ${added.length} question${added.length > 1 ? 's' : ''} out of syllabus in ${quoteT(p.title)}. ${added.length > 1 ? 'They' : 'It'} no longer count${added.length > 1 ? '' : 's'}${at ? '; your marks were re-counted' : ''}.`, href);
+        if (removed.length) push(`oos:${p.id}:-${[...a].sort().join(',')}:${now}`, '↩️', `${removed.length} question${removed.length > 1 ? 's' : ''} in ${quoteT(p.title)} count${removed.length > 1 ? '' : 's'} again (your mentor un-marked ${removed.length > 1 ? 'them' : 'it'}).`, href);
+      }
+    }
+  } else {
+    // index not available right now: keep the old paper snapshot so nothing is lost or re-announced
+    for (const k of ['papers', 'exams', 'oos']) if (was[k] !== undefined) snap[k] = was[k];
+  }
+
+  // --- her details
+  snap.me = { name: u.name || '', nickname: u.nickname || '', theme: u.theme || '', greetings: JSON.stringify(u.greetings || []), resetAt: +u.resetAt || 0, pw: String(u.hash || '').slice(0, 16) };
+  if (was.me) {
+    const m = was.me, s = snap.me;
+    if (s.resetAt > m.resetAt) push(`me:reset:${s.resetAt}`, '🧹', 'Fresh start! Your mentor cleared your old progress so you can begin again. 💪', '#/today');
+    if (s.pw && m.pw && s.pw !== m.pw) push(`me:pw:${s.pw}`, '🔒', 'Your mentor changed your password.');
+    if (s.name !== m.name && s.name) push(`me:name:${now}`, '🪪', `Your name now shows as ${quoteT(s.name)}.`, '#/settings');
+    if (s.nickname !== m.nickname) push(`me:nick:${now}`, '💜', s.nickname ? `Your mentor now calls you ${quoteT(s.nickname)}.` : 'Your nickname was removed.', '#/today');
+    if (s.theme !== m.theme) push(`me:theme:${now}`, '🎨', `Your mentor picked a new theme for you: ${THEME_NAMES[s.theme || 'midnight'] || s.theme}. You can still change it in Settings.`, '#/settings');
+    if (s.greetings !== m.greetings) push(`me:greet:${now}`, '👋', 'Your mentor set a new home-screen greeting for you.', '#/today');
+  }
+
+  // --- today's task
+  const t = (c.tasks || {})[today] || null;
+  snap.task = { day: today, j: t ? JSON.stringify(t) : '' };
+  if (was.task && t) {
+    const title = P(t.title || "Today's task");
+    if (was.task.day !== today) push(`task:${today}`, '📋', `Today's plan: ${title}`, '#/today');
+    else if (was.task.j !== snap.task.j) push(`task:${today}:${now}`, '📋', was.task.j ? `Today's plan was updated: ${title}` : `Today's plan is ready: ${title}`, '#/today');
+  }
+
+  // --- announcement
+  snap.ann = String(c.announcement || '');
+  if (was.ann !== undefined && snap.ann.trim() && snap.ann !== was.ann) push(`ann:${now}`, '📣', P(snap.ann), '#/today');
+
+  // --- her out-of-syllabus flags the mentor reviewed: config.flagReviews[uid]["<attemptId>:<qIndex>"] = { d: 'ok'|'no', at }
+  const fr = c.flagReviews && typeof c.flagReviews === 'object' ? c.flagReviews[uid] : null;
+  snap.flags = {};
+  if (fr && typeof fr === 'object' && !Array.isArray(fr)) {
+    for (const [k, v] of Object.entries(fr)) {
+      const d = typeof v === 'string' ? v : v?.d;
+      const cut = k.lastIndexOf(':');
+      if ((d !== 'ok' && d !== 'no') || cut < 1) continue;
+      snap.flags[k] = d;
+      const at = +(v?.at) || 0;
+      if (was.flags ? was.flags[k] === d : !(at && now - at < RECENT)) continue;
+      const aid = k.slice(0, cut), qn = (parseInt(k.slice(cut + 1), 10) || 0) + 1;
+      const a = store.attemptById(aid);
+      const name = a ? quoteT(a.title) : 'your test';
+      push(`flag:${k}:${d}`, d === 'ok' ? '✅' : '❌', d === 'ok'
+        ? `Your mentor agreed: Q${qn} in ${name} is out of syllabus, so it doesn't count.`
+        : `Your mentor checked Q${qn} in ${name}: it is in the syllabus, so it still counts.`, a ? `#/result/${aid}` : null, at || now);
+    }
+  }
+
+  // --- mentor messages & test feedback
+  const notes = notesFor(uid, c);
+  snap.notes = notes.map(n => n.id).slice(-300);
+  const seen = new Set(Array.isArray(was.notes) ? was.notes : []);
+  for (const n of notes) {
+    if (seen.has(n.id)) continue;
+    if (!Array.isArray(was.notes) && !(+n.at && now - n.at < RECENT)) continue;
+    if (n.ref) { const a = store.attemptById(n.ref); push(`note:${n.id}`, '✍️', `Feedback on ${a ? quoteT(a.title) : 'your test'}: ${P(n.text)}`, `#/result/${n.ref}`, n.at); }
+    else push(`note:${n.id}`, '💬', `Message from your mentor: ${P(n.text)}`, null, n.at);
+  }
+
+  return { items, snap };
+}
+
+async function fetchJSON(url) {
+  const r = await fetch(url, { cache: 'no-cache' });
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+
+let running = null;
+/** Check for new events now (boot, sign-in, every config refresh). cfg: use this config instead of the loaded one. */
+export function refreshNotifications(cfg) {
+  const me = student();
+  if (!me) { paintBadges(); return Promise.resolve([]); }
+  if (running) return running;
+  running = (async () => {
+    const idx = await fetchJSON('data/index.json').catch(() => null);
+    const prev = read(SNAP(me.uid), null);
+    const { items, snap } = detect(me.uid, cfg || getConfig(), idx, prev);
+    write(SNAP(me.uid), snap);
+    const fresh = add(me.uid, items);
+    paintBadges();
+    if (fresh.length) announce(me.uid, fresh);
+    return fresh;
+  })().finally(() => { running = null; });
+  return running;
+}
+
+// ---------------------------------------------------------------- phone notifications (Notification API)
+const sysSupported = () => typeof window.Notification === 'function';
+const sysOn = uid => localStorage.getItem(SYS(uid)) === '1' && sysSupported() && Notification.permission === 'granted';
+let swReg = null;
+async function swReady() {
+  if (swReg || !('serviceWorker' in navigator)) return swReg;
+  try { swReg = await navigator.serviceWorker.register('js/notify-sw.js', { scope: 'js/' }); } catch { swReg = null; }
+  return swReg;
+}
+async function showSystem(n) {
+  const opts = { body: n.text, tag: n.id, icon: 'icon.svg', badge: 'icon.svg', data: { href: n.href || '#/today' } };
+  const title = `${n.ic} NEET'27 DPP`;
+  try {
+    const reg = await swReady();
+    if (reg?.showNotification) { await reg.showNotification(title, opts); return; }
+  } catch { /* fall back below */ }
+  try {
+    const x = new Notification(title, opts);
+    x.onclick = () => { window.focus(); if (n.href) location.hash = n.href; x.close(); };
+  } catch { /* this browser only allows notifications from an installed app */ }
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { const href = e.data?.neetNotif; if (typeof href === 'string' && href.startsWith('#/')) location.hash = href; });
+
+function announce(uid, fresh) {
+  if (sysOn(uid)) {
+    const list = fresh.slice(0, 3);
+    list.forEach(showSystem);
+    if (fresh.length > 3) showSystem({ id: `more:${Date.now()}`, ic: '🔔', text: `${fresh.length - 3} more update(s) in the app.`, href: '#/today' });
+  }
+  // flag reviews already get their own toast (views/flags.js); the bell still keeps them
+  const t = fresh.filter(x => !x.id.startsWith('flag:'));
+  if (t.length && document.visibilityState === 'visible') toast(`🔔 ${t.length > 1 ? `${t.length} new notifications` : `${t[0].ic} ${t[0].text.slice(0, 90)}${t[0].text.length > 90 ? '…' : ''}`}`, '', 3500);
+}
+
+// While the app sits in a background tab with phone notifications on, keep checking (the open app checks on its own).
+setInterval(async () => {
+  const me = student();
+  if (!me || document.visibilityState !== 'hidden' || !sysOn(me.uid)) return;
+  try { await refreshNotifications(await fetchJSON('config/app.json')); } catch { /* offline */ }
+}, 3 * 60000);
+
+// ---------------------------------------------------------------- bell + sheet
+function paintBadges() {
+  const me = student();
+  const n = me ? unreadCount(me.uid) : 0;
+  document.querySelectorAll('[data-notif-badge]').forEach(b => { b.textContent = n > 99 ? '99+' : String(n); b.classList.toggle('hidden', n === 0); });
+  document.querySelectorAll('[data-notif-btn]').forEach(b => b.setAttribute('aria-label', n ? `Notifications, ${n} unread` : 'Notifications'));
+}
+window.addEventListener('storage', e => { if (e.key?.startsWith('neet27:notifs:')) { paintBadges(); redrawSheet?.(); } });
+// opening the page a notification points to counts as reading it
+window.addEventListener('hashchange', () => {
+  const me = student(); if (!me) return;
+  const list = listFor(me.uid);
+  if (list.some(x => !x.read && x.href === location.hash)) save(me.uid, list.map(x => (x.href === location.hash ? { ...x, read: true } : x)));
+});
+
+/** Put the 🔔 in the phone top bar and the desktop side rail (students only). Called when the nav is built. */
+export function mountBells(me) {
+  document.querySelectorAll('[data-notif-btn]').forEach(b => b.remove());
+  if (!me || me.role === 'admin' || me.open) return;
+  const top = h('button', { type: 'button', class: 'icon-btn notif-btn', 'data-notif-btn': '', 'aria-label': 'Notifications', onclick: openSheet },
+    icon('bell', 'w-5 h-5'), h('b', { class: 'notif-badge hidden', 'data-notif-badge': '' }));
+  const chip = document.getElementById('streakChip');
+  chip?.parentElement?.insertBefore(top, chip);
+  const rail = h('button', { type: 'button', class: 'rail-link w-full mb-2 notif-rail', 'data-notif-btn': '', 'aria-label': 'Notifications', onclick: openSheet },
+    icon('bell'), 'Notifications', h('b', { class: 'notif-badge hidden', 'data-notif-badge': '' }));
+  document.getElementById('railFoot')?.prepend(rail);
+  paintBadges();
+}
+
+let redrawSheet = null;
+export function openSheet() {
+  const me = student(); if (!me) return;
+  const uid = me.uid;
+  const box = h('div');
+  let shown = 30;
+  const draw = () => {
+    const all = listFor(uid);
+    const unread = all.filter(x => !x.read).length;
+    const row = (n, i) => {
+      const body = [
+        h('span', { class: 'notif-ic' }, n.ic || '🔔'),
+        h('div', { class: 'flex-1 min-w-0' },
+          h('div', { class: `text-sm leading-snug notif-text ${n.read ? 'muted' : 'font-semibold'}` }, n.text),
+          h('div', { class: 'text-[0.7rem] muted mt-1 flex items-center gap-1.5' }, relTime(n.at), n.href ? h('span', { class: 'text-brand-300 font-bold' }, '· Open ›') : null)),
+        n.read ? null : h('span', { class: 'notif-dot', 'aria-label': 'unread' })];
+      const cls = `notif-row tap fade-up ${n.read ? '' : 'unread'}`;
+      const onclick = () => { markRead(uid, n.id); if (n.href) { ov.close(); location.hash = n.href; } else draw(); };
+      return h('button', { type: 'button', class: cls, style: { '--i': Math.min(i, 8) }, onclick }, ...body);
+    };
+    const sys = sysSupported();
+    const on = sysOn(uid);
+    box.replaceChildren(
+      h('div', { class: 'flex items-center justify-between gap-2 mb-3 pr-10' },
+        h('div', { class: 'min-w-0' }, h('h2', { class: 'text-xl font-extrabold flex items-center gap-2' }, '🔔 Notifications'),
+          h('p', { class: 'text-xs muted' }, unread ? `${unread} unread` : 'All caught up ✨')),
+        unread ? h('button', { type: 'button', class: 'btn btn-ghost text-xs py-1.5 px-3 flex-none', onclick: () => { markAllRead(uid); draw(); } }, icon('check', 'w-3.5 h-3.5'), 'Mark all read') : null),
+      all.length ? h('div', { class: 'space-y-1.5' }, all.slice(0, shown).map(row))
+        : h('div', { class: 'text-center py-8' }, h('div', { class: 'text-4xl mb-2' }, '📭'), h('p', { class: 'font-bold' }, 'Nothing yet'),
+          h('p', { class: 'text-sm muted max-w-xs mx-auto mt-1' }, 'Messages from your mentor, new DPPs and exams, and changes to your plan will show up here.')),
+      all.length > shown ? h('button', { type: 'button', class: 'btn btn-ghost w-full text-sm py-2 mt-2', onclick: () => { shown += 30; draw(); } }, `Show older (${all.length - shown})`) : null,
+      h('div', { class: 'notif-phone mt-4' },
+        h('div', { class: 'flex items-center justify-between gap-3' },
+          h('div', { class: 'min-w-0' }, h('div', { class: 'text-sm font-bold' }, '📲 Show on this phone too'),
+            h('div', { class: 'text-[0.72rem] muted leading-snug mt-0.5' }, !sys ? "This browser can't show notifications." : Notification.permission === 'denied' ? 'Blocked in your browser settings. Allow notifications for this site there, then come back.' : on ? 'On for this device.' : 'Pop-ups on your phone for new messages and DPPs.')),
+          sys && Notification.permission !== 'denied' ? toggle(on, async v => {
+            if (!v) { localStorage.removeItem(SYS(uid)); draw(); return; }
+            let p = Notification.permission;
+            if (p === 'default') { try { p = await Notification.requestPermission(); } catch { p = 'denied'; } }
+            if (p === 'granted') { localStorage.setItem(SYS(uid), '1'); await swReady(); toast('Phone notifications on ✓', 'ok'); showSystem({ id: 'hello', ic: '🔔', text: `Notifications are on, ${personalize('{nick}', me)}! 💜`, href: '#/today' }); }
+            else { localStorage.removeItem(SYS(uid)); toast('Notifications were not allowed.', 'warn'); }
+            draw();
+          }, 'Show notifications on this phone') : null),
+        h('p', { class: 'text-[0.7rem] muted leading-snug mt-2' }, "They arrive while the app is open or in a background tab. When the app is fully closed it can't notify you, so open it once a day. On iPhone, add the app to your Home Screen first.")));
+  };
+  draw();
+  const ov = openOverlay({ kind: 'sheet', content: box, onClose: () => { redrawSheet = null; } });
+  redrawSheet = draw;
+}
+
+/** On boot: re-register the notification worker if she turned phone notifications on earlier. */
+export function initNotify() {
+  const me = student();
+  if (me && sysOn(me.uid)) swReady();
+  paintBadges();
+}
+
+/** Result page: the mentor's feedback on this attempt (config.notes with ref = attempt id), or null. */
+export function feedbackCard(attempt) {
+  const me = student();
+  if (!me || !attempt) return null;
+  const list = notesFor(me.uid).filter(n => n.ref === attempt.id).sort((a, b) => a.at - b.at);
+  if (!list.length) return null;
+  return h('div', { class: 'card card-pad mb-4 fade-up mentor-fb' },
+    h('div', { class: 'text-xs font-extrabold uppercase tracking-wider text-brand-300 mb-1.5' }, '✍️ Your mentor says'),
+    h('div', { class: 'space-y-2' }, list.map(n => h('div', null,
+      h('p', { class: 'text-sm leading-relaxed break-words whitespace-pre-line' }, personalize(n.text, me)),
+      h('p', { class: 'text-[0.68rem] muted mt-0.5' }, relTime(n.at))))));
+}
