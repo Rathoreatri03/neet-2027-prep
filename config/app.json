@@ -140,5 +140,15 @@
         "sonali"
       ]
     }
+  },
+  "notes": {
+    "sonali": [
+      {
+        "id": "n_mxp2gfua_d44c",
+        "at": 1797361207858,
+        "text": "⏰ Study time, {nick}! Open today's DPP and start now.",
+        "alarm": true
+      }
+    ]
   }
 }
