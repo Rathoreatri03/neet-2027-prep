@@ -289,7 +289,7 @@ aside .seg { flex-wrap: wrap; overflow: visible; }
 .dd { width: 100%; display: flex; align-items: center; gap: .6rem; text-align: left; background: rgb(var(--line) / .05); border: 1px solid rgb(var(--line) / .12); border-radius: .9rem; padding: .5rem .8rem; color: rgb(var(--fg)); min-height: 2.75rem; transition: border-color .15s, box-shadow .15s; }
 .dd:hover { border-color: rgb(var(--b400) / .5); }
 .dd[aria-expanded=true], .dd:focus-visible { border-color: rgb(var(--b400) / .8); box-shadow: 0 0 0 3px rgb(var(--b500) / .2); outline: none; }
-.dd-sm { width: auto; min-height: 2.1rem; padding: .3rem .6rem .3rem .75rem; border-radius: .7rem; }
+.dd-sm { width: auto; min-height: 2.5rem; padding: .35rem .65rem .35rem .8rem; }
 .dd-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .dd-label { font-weight: 700; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dd-sm .dd-label { font-size: .8rem; }
@@ -322,7 +322,7 @@ aside .tabs button { padding-left: .6rem; padding-right: .6rem; }
 .card, .sheet, .modal, .hero, .toast { overflow-wrap: anywhere; }
 .card :is(h1, h2, h3, p) { overflow-wrap: anywhere; }
 .chip { max-width: 100%; }
-.dd { max-width: 100%; }
+.dd { max-width: min(100%, 34rem); }
 h1 { overflow-wrap: anywhere; }
 @media (max-width: 380px) {
   .card-pad { padding: .85rem; }
@@ -517,3 +517,10 @@ h1 { overflow-wrap: anywhere; }
 .angry-preview { background: rgb(244 63 94 / .1); }
 .mentor-fb { border-color: rgb(var(--b400) / .35); }
 [data-mode="light"] .angry-card { background: linear-gradient(135deg, #ffe4e6, #ffedd5); border-color: rgb(244 63 94 / .35); }
+
+/* ---------- one look for everything that opens: dropdowns, fold-outs, dates ---------- */
+.dd-sm .dd-label { font-size: .85rem; }
+details > summary { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 2.5rem; }
+details > summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin-right: .25rem; border: solid rgb(var(--mut)); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+input[type=date].input, input[type=datetime-local].input { min-height: 2.75rem; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }

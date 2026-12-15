@@ -1,9 +1,9 @@
 // Admin area: monitor the student (dashboard), upload DPPs/exams, and control everything in config/app.json.
-import { h, icon, rich, toast, emptyState, statTile, fmtDur, pct, localDate, niceDate, tabs, stagger, openOverlay, relTime, pager, pageSlice, toggle, subjChip, diffChip, LETTERS, dropdown } from '../ui.js';
+import { h, icon, rich, toast, emptyState, statTile, fmtDur, pct, localDate, niceDate, tabs, stagger, openOverlay, relTime, pager, pageSlice, toggle, subjChip, diffChip, LETTERS, dropdown, searchBox, fill } from '../ui.js';
 import * as store from '../store.js';
 import { getConfig, loadConfig, GREETING_PRESETS, personalize, isPaperOos } from '../config.js';
 import { isOut, applyPaperOos } from '../engine.js';
-import { adminKey, setAdminKey, makeUser, sha256, session } from '../auth.js';
+import { adminKey, setAdminKey, makeUser, sha256, session, signOut } from '../auth.js';
 import { syncEnabled, readAll, testSync, isSyncUrl } from '../sync.js';
 import { ghToken, editUrl, repoUrl } from '../github.js';
 import create, { UPLOAD_DRAFT } from './create.js';
@@ -102,12 +102,19 @@ export function askText(title, text, type = 'text', value = '') {
 }
 
 // ---------------------------------------------------------------- helpers
-export const tokenNotice = () => h('div', { class: 'card px-4 py-3 mb-4 text-sm flex items-start gap-3 fade-up', style: { background: 'rgb(245 158 11 / .08)' } },
-  h('span', { class: 'text-lg' }, '🔑'),
-  h('div', { class: 'min-w-0 flex-1' },
-    h('div', { class: 'font-bold' }, 'One-time step before you can publish'),
-    h('p', { class: 'text-xs muted mt-0.5 leading-relaxed' }, 'Publishing writes files to your GitHub repo, so this device needs a GitHub token. It is saved only in this browser and is never shared. Without it you can still edit and use ⬇ Download.'),
-    h('a', { href: '#/settings', class: 'btn btn-primary text-xs py-1.5 px-3 mt-2' }, 'Add token in Settings')));
+export const tokenNotice = () => {
+  const me = session();
+  // the token is already saved (encrypted) for this admin: this browser only needs one fresh sign-in to unlock it
+  const saved = !!(getConfig().users || []).find(u => u.id === me?.uid)?.vault;
+  return h('div', { class: 'card px-4 py-3 mb-4 text-sm flex items-start gap-3 fade-up', style: { background: 'rgb(245 158 11 / .08)' } },
+    h('span', { class: 'text-lg' }, '🔑'),
+    h('div', { class: 'min-w-0 flex-1' },
+      h('div', { class: 'font-bold' }, saved ? 'Your GitHub token is saved. Sign in once here to unlock it' : 'One-time step before you can publish'),
+      h('p', { class: 'text-xs muted mt-0.5 leading-relaxed' }, saved ? 'You were signed in on this browser before the token was saved. Sign in again and publishing works; no need to paste the token.'
+        : 'Publishing writes files to your GitHub repo, so this device needs a GitHub token. Add it once and it is remembered (encrypted) for your admin login. Without it you can still edit and use ⬇ Download.'),
+      saved ? h('button', { class: 'btn btn-primary text-xs py-1.5 px-3 mt-2', onclick: () => { signOut(); location.hash = '#/login'; location.reload(); } }, 'Sign in again')
+        : h('a', { href: '#/settings', class: 'btn btn-primary text-xs py-1.5 px-3 mt-2' }, 'Add token in Settings')));
+};
 const card = (title, ...kids) => h('div', { class: 'card card-pad fade-up' }, title ? h('h3', { class: 'font-extrabold mb-3' }, title) : null, ...kids);
 const pctOf = a => (a.result.max ? Math.round((Math.max(0, a.result.score) / a.result.max) * 100) : 0);
 
@@ -138,20 +145,23 @@ function bars(values, labels, color, fmt) {
 }
 
 /** A list that pages itself (with optional sort choices). sorts: [[label, compareFn], …] */
-function pagedList(items, renderItem, { per = 8, sorts = null, empty = 'Nothing yet.' } = {}) {
-  const box = h('div');
-  let page = 0, sortIdx = 0;
+function pagedList(items, renderItem, { per = 8, sorts = null, empty = 'Nothing yet.', search = null, textOf = null } = {}) {
+  const box = h('div'), wrap = h('div');
+  let page = 0, sortIdx = 0, query = '';
   const draw = () => {
     if (!items.length) { box.replaceChildren(h('p', { class: 'muted text-sm' }, empty)); return; }
-    const sorted = sorts ? [...items].sort(sorts[sortIdx][1]) : items;
-    page = Math.min(page, Math.ceil(sorted.length / per) - 1);
+    const needle = query.trim().toLowerCase();
+    const found = needle ? items.filter(x => textOf(x).toLowerCase().includes(needle)) : items;
+    const sorted = sorts ? [...found].sort(sorts[sortIdx][1]) : found;
+    page = Math.max(0, Math.min(page, Math.ceil(sorted.length / per) - 1));
     box.replaceChildren(
       sorts ? h('div', { class: 'flex justify-end mb-2' }, dropdown({ value: sortIdx, label: 'Sort', size: 'sm', options: sorts.map(([l], i) => ({ value: i, label: l })), onChange: v => { sortIdx = +v; page = 0; draw(); } })) : null,
-      h('div', { class: 'space-y-1.5' }, pageSlice(sorted, page, per).map(renderItem)),
+      sorted.length ? h('div', { class: 'space-y-1.5' }, pageSlice(sorted, page, per).map(renderItem)) : h('p', { class: 'muted text-sm py-3 text-center' }, 'No match.'),
       pager(sorted.length, page, per, p => { page = p; draw(); }));
   };
   draw();
-  return box;
+  fill(wrap, search && items.length ? h('div', { class: 'mb-2' }, searchBox(search, '', v => { query = v; page = 0; draw(); })) : null, box);
+  return wrap;
 }
 
 // ---------------------------------------------------------------- live activity
@@ -233,7 +243,7 @@ async function dashboard(view) {
     srcBox.replaceChildren(h('div', { class: 'card px-4 py-3 flex items-center gap-3 flex-wrap' },
       h('span', { class: 'text-xs font-bold muted uppercase tracking-wider' }, 'Data'),
       h('div', { class: 'seg min-w-0 basis-full sm:basis-auto sm:flex-1' },
-        h('button', { 'aria-pressed': String(source?.kind === 'cloud'), onclick: () => pickSource('cloud'), disabled: !syncEnabled() }, '☁️ Cloud'),
+        h('button', { 'aria-pressed': String(source?.kind === 'cloud'), title: syncEnabled() ? 'Her live progress' : 'Cloud sync is not set up yet', onclick: () => { if (syncEnabled()) pickSource('cloud'); else location.hash = '#/admin/controls/sync'; } }, syncEnabled() ? '☁️ Cloud' : '☁️ Cloud · set up'),
         h('button', { 'aria-pressed': String(source?.kind === 'device'), onclick: () => pickSource('device') }, '📱 This device'),
         h('button', { 'aria-pressed': String(source?.kind === 'file'), onclick: () => pickSource('file') }, '📄 Progress file')),
       source ? h('span', { class: 'live-stamp text-[0.7rem] muted flex items-center gap-1.5' }, source.kind === 'cloud' ? h('span', { class: 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' }) : null, source.kind === 'cloud' ? `live · checked ${relTime(source.at)}` : `loaded ${relTime(source.at)}`) : null, fileIn),
@@ -241,11 +251,11 @@ async function dashboard(view) {
       const ids = [...new Set([...studentIds(), ...Object.keys(source?.users || {})])];
       if (ids.length < 2) return null;
       const cu = id => (getConfig().users || []).find(x => x.id === id);
-      const sel = dropdown({ value: picked, label: 'Student', title: 'Choose a student', search: ids.length > 4, onChange: v => { picked = v; draw(); },
+      const sel = dropdown({ value: picked, label: 'Student', title: 'Choose a student', search: true, placeholder: 'Search students…', onChange: v => { picked = v; draw(); },
         options: ids.map(id => { const u = source?.users[id], c = cu(id); return { value: id, label: nameOf(id), sub: [c?.nickname ? `“${c.nickname}”` : null, `ID ${id}`, isOnline(u) ? 'online now' : u?.lastSeen ? `seen ${relTime(u.lastSeen)}` : null].filter(Boolean).join(' · '), dot: isOnline(u) ? '#10b981' : u?.attempts?.length ? 'rgb(var(--mut))' : undefined, badge: u?.attempts?.length ? `${u.attempts.length} test${u.attempts.length > 1 ? 's' : ''}` : 'no data yet' }; }) });
       return h('div', { class: 'card px-4 py-3 mt-3 flex items-center gap-3' }, h('span', { class: 'text-xs font-bold muted uppercase tracking-wider flex-none' }, 'Student'), h('div', { class: 'flex-1 min-w-0' }, sel));
     })(),
-    !syncEnabled() ? h('p', { class: 'text-xs muted mt-2 px-1' }, '☁️ Cloud sync is off, so her progress stays on her phone. Set it up once in Controls → Cloud sync (about 5 minutes, free). Until then, she can send you her progress file (Settings → Download my progress file) and you load it with 📄.') : null);
+    !syncEnabled() ? h('p', { class: 'text-xs muted mt-2 px-1' }, '☁️ Cloud sync is off, so her progress stays on her phone. Tap “Cloud · set up” (about 5 minutes, free). Your GitHub token is separate: it only publishes DPPs and settings. Until then, she can send you her progress file (Settings → Download my progress file) and you load it with 📄.') : null);
     if (!source) { body.replaceChildren(emptyState('grid', 'Pick a data source', syncEnabled() ? 'Load from the cloud to see her latest progress.' : 'Load a progress file she sent you, or this device\'s data.')); return; }
     const d = picked && source.users[picked];
     if (!d) {
@@ -254,7 +264,7 @@ async function dashboard(view) {
         : source.kind === 'device'
           ? `${nameOf(picked)} is set up, but her progress is saved on HER phone, not on this device. ${syncEnabled() ? 'Switch to ☁️ Cloud above to see it live.' : 'Turn on Cloud sync (Controls → Cloud sync, about 5 minutes, free) to see it here live. Until then, ask her for her progress file and load it with 📄.'}`
           : `This progress file has no data for ${nameOf(picked)}.`;
-      body.replaceChildren(emptyState('user', `No data from ${nameOf(picked)} yet`, why, !syncEnabled() ? h('a', { href: '#/admin/controls', class: 'btn btn-primary' }, '☁️ Set up cloud sync') : null));
+      body.replaceChildren(emptyState('user', `No data from ${nameOf(picked)} yet`, why, !syncEnabled() ? h('a', { href: '#/admin/controls/sync', class: 'btn btn-primary' }, '☁️ Set up cloud sync') : null));
       return;
     }
     renderStudent(body, picked, d);
@@ -326,7 +336,7 @@ async function renderStudent(body, uid, d) {
         h('a', { href: `#/admin/attempt/${uid}/${a.id}`, class: 'flex items-center gap-3 rounded-xl px-3 py-2 tap', style: { background: 'rgb(var(--line) / .04)' } },
           h('div', { class: 'min-w-0 flex-1' }, h('div', { class: 'font-bold text-sm truncate' }, a.title), h('div', { class: 'text-[0.7rem] muted' }, `${a.practice ? '🔁 Practice · ' : ''}${a.result.penalty ? `✂️ −${a.result.penalty} focus · ` : ''}${new Date(a.submittedAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · ${fmtDur(a.elapsedSec || 0)}${a.integrity?.strikes ? ` · ⚠️ ${a.integrity.strikes} exit(s)` : ''}`)),
           h('span', { class: `font-extrabold tabular ${pctOf(a) >= 65 ? 'text-emerald-300' : pctOf(a) >= 40 ? 'text-amber-300' : 'text-rose-300'}` }, `${a.result.score}/${a.result.max}`), icon('right', 'w-4 h-4 muted')),
-        { per: 6, empty: 'No tests yet.', sorts: [['Newest first', (a, b) => b.submittedAt - a.submittedAt], ['Oldest first', (a, b) => a.submittedAt - b.submittedAt], ['Best score', (a, b) => pctOf(b) - pctOf(a)], ['Lowest score', (a, b) => pctOf(a) - pctOf(b)]] })),
+        { per: 6, empty: 'No tests yet.', search: 'Search attempts…', textOf: a => `${a.title} ${a.kind || ''} ${a.practice ? 'practice' : ''} ${new Date(a.submittedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} ${(a.questions || []).map(q => `${q.subject} ${q.chapter}`).join(' ')}`, sorts: [['Newest first', (a, b) => b.submittedAt - a.submittedAt], ['Oldest first', (a, b) => a.submittedAt - b.submittedAt], ['Best score', (a, b) => pctOf(b) - pctOf(a)], ['Lowest score', (a, b) => pctOf(a) - pctOf(b)]] })),
       card('🛡️ Integrity & sign-ins', pagedList(
         [...d.attempts.filter(a => a.integrity?.strikes || a.reason === 'strikes').map(a => ({ t: a.submittedAt, txt: `${a.integrity.strikes} screen exit(s) in "${a.title}"${a.reason === 'strikes' ? ' → auto-submitted' : ''}`, e: '⚠️' })),
           ...d.logins.map(t => ({ t, txt: 'Signed in', e: '🔑' })),

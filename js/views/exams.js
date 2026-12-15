@@ -1,4 +1,4 @@
-import { h, icon, emptyState, tabs, subjChip, openOverlay, niceDate, toast, stagger, calendar, pager, pageSlice, sideLayout, foldable } from '../ui.js';
+import { h, icon, emptyState, tabs, subjChip, openOverlay, niceDate, toast, stagger, calendar, pager, pageSlice, sideLayout, foldable, searchBox } from '../ui.js';
 import * as store from '../store.js';
 import { getIndex, isOpen, examWindow } from '../api.js';
 import { getConfig } from '../config.js';
@@ -6,7 +6,7 @@ import { strictOf } from '../attention.js';
 import { downloadPdf, buildSyllabusSheet } from '../pdf.js';
 
 let tab = 'open';
-let day = null, subj = 'All', page = 0;
+let day = null, subj = 'All', page = 0, query = '';
 const PER = 6;
 
 function countdown(ms) {
@@ -69,9 +69,10 @@ export default async function exams(view) {
     h('p', { class: 'muted text-sm' }, 'Full mock tests in strict NEET conditions. Check the syllabus before each one.')));
   if (!list.length) { view.append(emptyState('trophy', 'No exams yet', 'Mock tests will appear here when your mentor schedules them.')); return; }
 
-  const body = h('div'), calBox = h('div'), filt = h('div');
+  const body = h('div'), calBox = h('div'), filt = h('div', { class: 'mt-2' });
+  const find = searchBox('Search exams…', query, v => { query = v; page = 0; render(); });
   const calLabel = h('span');
-  view.append(sideLayout([h('div', { class: 'card px-3 py-3' }, filt), foldable(calLabel, calBox, false)], body));
+  view.append(sideLayout([h('div', { class: 'card px-3 py-3' }, find, filt), foldable(calLabel, calBox, false)], body));
   {
     const doneIds = new Set(store.get().attempts.map(a => a.dppId));
     const hasOpen = list.some(e => isOpen(e) && !doneIds.has(e.id));
@@ -79,7 +80,8 @@ export default async function exams(view) {
   }
   const render = () => {
     const done = new Set(store.get().attempts.map(a => a.dppId));
-    const match = e => (!day || e.date === day || (e.availableFrom || '').slice(0, 10) === day) && (subj === 'All' || (e.subjects || []).includes(subj));
+    const needle = query.trim().toLowerCase();
+    const match = e => (!needle || [e.title, e.topic, e.date, niceDate(e.date), ...(e.chapters || []), ...(e.subjects || [])].join(' ').toLowerCase().includes(needle)) && (!day || e.date === day || (e.availableFrom || '').slice(0, 10) === day) && (subj === 'All' || (e.subjects || []).includes(subj));
     const groups = {
       open: list.filter(e => isOpen(e) && !done.has(e.id) && match(e)).sort((a, b) => (examWindow(b).phase === 'live') - (examWindow(a).phase === 'live') || b.date.localeCompare(a.date)),
       upcoming: list.filter(e => !isOpen(e) && match(e)).sort((a, b) => Date.parse(a.availableFrom) - Date.parse(b.availableFrom)),
@@ -94,8 +96,8 @@ export default async function exams(view) {
     body.replaceChildren(
       h('div', { class: 'mb-4 max-w-md' }, tabs([{ id: 'open', label: `Open (${groups.open.length})` }, { id: 'upcoming', label: `Upcoming (${groups.upcoming.length})` }, { id: 'done', label: `Done (${groups.done.length})` }], tab, v => { tab = v; page = 0; render(); })),
       items.length ? h('div', { class: 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3' }, stagger(pageSlice(items, page, PER).map(examCard)))
-        : emptyState(tab === 'done' ? 'trophy' : 'calendar', day || subj !== 'All' ? 'Nothing for this filter' : tab === 'open' ? 'No open exams' : tab === 'upcoming' ? 'Nothing scheduled' : 'No exams taken yet',
-          day || subj !== 'All' ? 'Try another date or subject.' : tab === 'open' ? 'Check the Upcoming tab and prepare its syllabus.' : tab === 'upcoming' ? 'Your mentor will schedule the next one soon.' : 'Finished exams appear here with your best score.'),
+        : emptyState(tab === 'done' ? 'trophy' : 'calendar', day || needle || subj !== 'All' ? 'Nothing for this filter' : tab === 'open' ? 'No open exams' : tab === 'upcoming' ? 'Nothing scheduled' : 'No exams taken yet',
+          day || needle || subj !== 'All' ? 'Try another search, date or subject.' : tab === 'open' ? 'Check the Upcoming tab and prepare its syllabus.' : tab === 'upcoming' ? 'Your mentor will schedule the next one soon.' : 'Finished exams appear here with your best score.'),
       pager(items.length, page, PER, p => { page = p; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
   };
   render();

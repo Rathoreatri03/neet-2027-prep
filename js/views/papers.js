@@ -1,5 +1,5 @@
 // Admin → Papers: every DPP and exam in one place. Who sees it, hide/show, edit details, add to a day, preview, delete.
-import { h, icon, rich, toast, emptyState, localDate, niceDate, openOverlay, confirmDialog, subjChip, calendar, pager, pageSlice, sideLayout, foldable, dropdown } from '../ui.js';
+import { h, icon, rich, toast, emptyState, localDate, niceDate, openOverlay, confirmDialog, subjChip, calendar, pager, pageSlice, sideLayout, foldable, dropdown, searchBox } from '../ui.js';
 import { getIndex, getPaper, clearDataCache } from '../api.js';
 import { canSee, students } from '../config.js';
 import { ghToken, getFile, putFile, deleteFile } from '../github.js';
@@ -107,18 +107,24 @@ function accessSheet(draft, papers, onDone) {
   const cycle = id => { const s = state.get(id); state.set(id, s === true ? false : s === false && start.get(id) === 'some' ? 'some' : !s || s === 'some' ? true : false); };
   const summary = h('p', { class: 'text-xs muted mt-3 mb-1' });
   const list = h('div', { class: 'space-y-1' });
+  let query = '', page = 0;
+  const PER = 8;
+  const find = st.length > 1 ? h('div', { class: 'mb-2' }, searchBox('Search students…', '', v => { query = v; page = 0; draw(); })) : null;
   const draw = () => {
+    const needle = query.trim().toLowerCase();
+    const rows = st.filter(u => !needle || `${u.name} ${u.nickname || ''} ${u.id}`.toLowerCase().includes(needle));
     const on = st.filter(u => state.get(u.id) === true).length, some = st.filter(u => state.get(u.id) === 'some').length;
     const allOn = st.length > 0 && on === st.length;
     summary.textContent = !st.length ? 'No students yet. Add one in Controls → Students.' : allOn ? `All ${st.length} students get ${papers.length > 1 ? 'these papers' : 'it'}.` : on || some ? `${on} of ${st.length} student${st.length > 1 ? 's' : ''} ticked${some ? `, ${some} unchanged (–)` : ''}.` : 'Nobody ticked: no student will see it.';
     list.replaceChildren(
-      st.length > 1 ? h('button', { class: 'acc-row acc-all tap', 'aria-pressed': String(allOn), onclick: () => { st.forEach(u => state.set(u.id, !allOn)); draw(); } },
+      st.length > 1 && !needle ? h('button', { class: 'acc-row acc-all tap', 'aria-pressed': String(allOn), onclick: () => { st.forEach(u => state.set(u.id, !allOn)); draw(); } },
         tickBox(allOn ? true : on || some ? 'some' : false),
         h('div', { class: 'min-w-0' }, h('div', { class: 'font-bold text-sm' }, 'All students'), h('div', { class: 'text-[0.7rem] muted' }, allOn ? 'Tap to untick everyone' : 'Tap to tick everyone'))) : null,
-      ...st.map(u => h('button', { class: 'acc-row tap', 'aria-pressed': String(state.get(u.id) === true), onclick: () => { cycle(u.id); draw(); } },
+      ...pageSlice(rows, page, PER).map(u => h('button', { class: 'acc-row tap', 'aria-pressed': String(state.get(u.id) === true), onclick: () => { cycle(u.id); draw(); } },
         tickBox(state.get(u.id)),
         h('div', { class: 'min-w-0 flex-1' }, h('div', { class: 'font-semibold text-sm break-words' }, u.name), h('div', { class: 'text-[0.7rem] muted break-words' }, studentSub(u))),
-        papers.length > 1 && start.get(u.id) === 'some' ? h('span', { class: 'chip chip-soft flex-none' }, `has ${has.get(u.id)}/${papers.length}`) : null)));
+        papers.length > 1 && start.get(u.id) === 'some' ? h('span', { class: 'chip chip-soft flex-none' }, `has ${has.get(u.id)}/${papers.length}`) : null)),
+      rows.length || !st.length ? pager(rows.length, page, PER, n => { page = n; draw(); }) || '' : h('p', { class: 'text-sm muted py-3 text-center' }, 'No student matches.'));
   };
   draw();
   const title = papers.length > 1 ? `${papers.length} papers` : papers[0].title;
@@ -126,7 +132,7 @@ function accessSheet(draft, papers, onDone) {
     h('h3', { class: 'text-lg font-extrabold pr-10' }, papers.length > 1 ? 'Who gets these papers?' : 'Who gets this paper?'),
     h('p', { class: 'text-sm muted mt-1 break-words' }, title),
     hiddenN ? h('p', { class: 'text-[0.72rem] text-amber-400 mt-1' }, `🙈 ${papers.length > 1 ? `${hiddenN} of them are` : 'It is'} hidden now. Done shows ${papers.length > 1 ? 'them' : 'it'} to the ticked students.`) : null,
-    summary, list,
+    summary, find, list,
     h('p', { class: 'text-[0.7rem] muted mt-3' }, 'Same ticks as Controls → Students → Papers.'),
     h('div', { class: 'grid grid-cols-2 gap-2 mt-3' },
       h('button', { class: 'btn btn-ghost', onclick: () => ov.close() }, 'Cancel'),

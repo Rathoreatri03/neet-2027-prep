@@ -346,6 +346,13 @@ export function pager(total, page, per, onPage) {
       btn('‹', page - 1, { disabled: page === 0, aria: 'Previous page' }), ...nums, btn('›', page + 1, { disabled: page >= pages - 1, aria: 'Next page' })));
 }
 
+/** Search field with a magnifier, same look everywhere. onInput(text). */
+export function searchBox(placeholder, value, onInput) {
+  const q = h('input', { class: 'input py-2 pl-9 text-sm w-full', type: 'search', placeholder, 'aria-label': placeholder.replace('…', ''), value: value || '', autocomplete: 'off' });
+  q.addEventListener('input', () => onInput(q.value));
+  return h('div', { class: 'relative' }, h('span', { class: 'absolute left-3 top-1/2 -translate-y-1/2 muted pointer-events-none' }, icon('search', 'w-4 h-4')), q);
+}
+
 // ---------- month calendar ----------
 const WD = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 /**
@@ -394,7 +401,7 @@ export function sideLayout(side, main) {
 /** On phones the calendar folds behind a button so lists stay near the top; always open on desktop. */
 export function foldable(label, content, startOpen = false) {
   const body = h('div', { class: `${startOpen ? '' : 'hidden'} lg:block mt-2` }, content);
-  const btn = h('button', { class: 'lg:hidden w-full flex items-center justify-between gap-2 text-sm font-bold', 'aria-expanded': String(startOpen), onclick: () => { const open = body.classList.toggle('hidden'); btn.setAttribute('aria-expanded', String(!open)); btn.lastChild.replaceWith(icon(open ? 'right' : 'x', 'w-4 h-4 muted')); } }, h('span', null, label), icon(startOpen ? 'x' : 'right', 'w-4 h-4 muted'));
+  const btn = h('button', { class: 'lg:hidden w-full flex items-center justify-between gap-2 text-sm font-bold', 'aria-expanded': String(startOpen), onclick: () => { const open = body.classList.toggle('hidden'); btn.setAttribute('aria-expanded', String(!open)); btn.lastChild.replaceWith(icon('chev', `w-4 h-4 muted ${open ? '' : 'rotate-180'}`)); } }, h('span', null, label), icon('chev', `w-4 h-4 muted ${startOpen ? 'rotate-180' : ''}`));
   return h('div', { class: 'card px-3 py-3' }, btn, body);
 }
 
@@ -403,7 +410,7 @@ export function foldable(label, content, startOpen = false) {
  * options: [{ value, label, sub?, group?, badge?, dot? }]. On phones it opens as a bottom sheet.
  */
 export function dropdown({ value, options, onChange, label = '', search, placeholder = 'Search by name…', size = 'md', className = '', title = '' }) {
-  const withSearch = search ?? options.length > 6;
+  const withSearch = search ?? options.length > 5;
   const same = (a, b) => String(a) === String(b);
   const cur = () => options.find(o => same(o.value, value));
   const btn = h('button', { type: 'button', class: `dd ${size === 'sm' ? 'dd-sm' : ''} ${className}`, 'aria-haspopup': 'listbox', 'aria-expanded': 'false' });

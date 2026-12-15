@@ -137,7 +137,7 @@ function studentsTab(draft, box, index) {
   const u = all().find(x => x.id === selUser);
   const picker = h('div', { class: 'card px-4 py-3 flex items-center gap-2 flex-wrap mb-4' },
     h('span', { class: 'text-xs font-bold muted uppercase tracking-wider' }, 'User'),
-    h('div', { class: 'flex-1 min-w-[12rem]' }, dropdown({ value: selUser, label: 'Choose a user', title: 'Choose a user', search: all().length > 4, onChange: v => { selUser = v; redraw(); },
+    h('div', { class: 'flex-1 min-w-[12rem]' }, dropdown({ value: selUser, label: 'Choose a user', title: 'Choose a user', search: true, placeholder: 'Search by name or ID…', onChange: v => { selUser = v; redraw(); },
       options: [...all().filter(x => x.role !== 'admin'), ...all().filter(x => x.role === 'admin')].map(x => x.role === 'admin'
         ? { value: x.id, group: 'Admins', label: `${x.name}${x.id === me?.uid ? ' (you)' : ''}`, sub: `ID ${x.id} · admin` }
         : { value: x.id, group: 'Students', label: x.name, sub: [x.nickname ? `“${x.nickname}”` : null, `ID ${x.id}`, x.allPapers === false ? 'assigned papers only' : null].filter(Boolean).join(' · '), badge: `${nPapers.filter(p => canSee(p.id, x.id, draft)).length}/${nPapers.length} papers` }) })),
@@ -338,7 +338,7 @@ function tasksTab(draft, box, index) {
         h('div', { class: 'grid grid-cols-2 gap-2' }, h('div', null, lbl('Study goal (min)'), num((task.goals ||= {}), 'studyMinutes', 'use default')), h('div', null, lbl('Questions goal'), num(task.goals, 'questions', 'use default'))),
         lbl('What to do'),
         h('div', { class: 'space-y-2' }, task.items.map((it, i) => {
-          const type = h('div', { class: 'w-28 flex-none' }, dropdown({ value: it.type, label: 'Item type', search: false, options: [{ value: 'dpp', label: '📝 DPP' }, { value: 'exam', label: '🏆 Exam' }, { value: 'todo', label: '✅ To-do' }], onChange: v => { task.items[i] = v === 'todo' ? { type: 'todo', text: '' } : { type: v, id: v === 'dpp' ? 'latest' : (index.exams[0]?.id || '') }; changed(); redraw(); } }));
+          const type = h('div', { class: 'w-32 flex-none' }, dropdown({ value: it.type, label: 'Item type', search: false, options: [{ value: 'dpp', label: '📝 DPP' }, { value: 'exam', label: '🏆 Exam' }, { value: 'todo', label: '✅ To-do' }], onChange: v => { task.items[i] = v === 'todo' ? { type: 'todo', text: '' } : { type: v, id: v === 'dpp' ? 'latest' : (index.exams[0]?.id || '') }; changed(); redraw(); } }));
           let val, warn = null;
           if (it.type === 'todo') val = h('input', { class: 'input py-2', placeholder: 'e.g. Read NCERT Ch 5, pages 70–80', value: it.text || '', oninput: e => { it.text = e.target.value; changed(); } });
           else {

@@ -1,4 +1,4 @@
-import { h, icon, rich, subjChip, diffChip, emptyState, LETTERS, shuffle, toast, fill, pager, pageSlice } from '../ui.js';
+import { h, icon, rich, subjChip, diffChip, emptyState, LETTERS, shuffle, toast, fill, pager, pageSlice, searchBox } from '../ui.js';
 import * as store from '../store.js';
 import { practiceDuration } from './prestart.js';
 import { refreshChrome } from '../main.js';
@@ -7,7 +7,7 @@ const TABS = ['To fix', 'Bookmarked', 'Mastered'];
 const SUBJ = ['All', 'Physics', 'Chemistry', 'Biology'];
 let tab = 'To fix';
 let subj = 'All';
-let page = 0;
+let page = 0, query = '';
 const PER = 8;
 
 export default function mistakes(view) {
@@ -16,11 +16,14 @@ export default function mistakes(view) {
     h('p', { class: 'muted text-sm' }, 'Every question you got wrong, skipped or bookmarked, so you can fix weak concepts before the exam.')));
 
   const body = h('div');
+  if (Object.keys(store.get().mistakes).length) view.append(h('div', { class: 'mb-3' }, searchBox('Search questions, chapters…', query, v => { query = v; page = 0; render(); })));
   view.append(body);
 
   function entries() {
     return Object.values(store.get().mistakes).filter(m => {
       if (subj !== 'All' && m.q.subject !== subj) return false;
+      const needle = query.trim().toLowerCase();
+      if (needle && !`${m.q.question} ${m.q.chapter} ${m.q.topic} ${m.q.subject}`.toLowerCase().includes(needle)) return false;
       if (tab === 'To fix') return !m.mastered && (m.wrong || m.skipped);
       if (tab === 'Bookmarked') return m.bookmarked;
       return m.mastered;
@@ -47,8 +50,8 @@ export default function mistakes(view) {
       h('div', { class: 'seg mb-3' }, SUBJ.map(s => h('button', { 'aria-pressed': String(s === subj), onclick: () => { subj = s; page = 0; render(); } }, s))),
       list.length ? h('div', { class: 'mb-4' }, practiceBtn) : null,
       list.length ? h('div', { class: 'space-y-3' }, (page = Math.min(page, Math.ceil(list.length / PER) - 1), pageSlice(list, page, PER).map(card)), pager(list.length, page, PER, p => { page = p; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); })) : emptyState(tab === 'Mastered' ? 'trophy' : 'target',
-        tab === 'To fix' ? 'No mistakes to fix 🎉' : tab === 'Bookmarked' ? 'No bookmarks yet' : 'Nothing mastered yet',
-        tab === 'To fix' ? 'Wrong and skipped questions from your DPPs will appear here automatically.'
+        query.trim() ? 'No match' : tab === 'To fix' ? 'No mistakes to fix 🎉' : tab === 'Bookmarked' ? 'No bookmarks yet' : 'Nothing mastered yet',
+        query.trim() ? 'Try another word, or clear the search.' : tab === 'To fix' ? 'Wrong and skipped questions from your DPPs will appear here automatically.'
           : tab === 'Bookmarked' ? 'Tap the bookmark button during a test to save tricky questions here.'
             : 'Get a mistake right when you re-practise and it moves here.'));
     refreshChrome();
