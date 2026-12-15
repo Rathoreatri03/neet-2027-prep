@@ -1,5 +1,5 @@
 // Admin → Papers: every DPP and exam in one place. Who sees it, hide/show, edit details, add to a day, preview, delete.
-import { h, icon, toast, emptyState, localDate, niceDate, openOverlay, confirmDialog, subjChip } from '../ui.js';
+import { h, icon, toast, emptyState, localDate, niceDate, openOverlay, confirmDialog, subjChip, calendar, pager, pageSlice, sideLayout, foldable } from '../ui.js';
 import { getIndex, getPaper, clearDataCache } from '../api.js';
 import { canSee, students } from '../config.js';
 import { ghToken, getFile, putFile, deleteFile } from '../github.js';
@@ -9,7 +9,8 @@ import { tokenNotice } from './admin.js';
 import { UPLOAD_DRAFT } from './create.js';
 
 const removed = new Set();          // deleted this session (the index rebuilds a minute later)
-let q = '', kindF = 'all', visF = 'all';
+let q = '', kindF = 'all', visF = 'all', subjF = 'All', dayF = null, sortF = 'new', page = 0;
+const PER = 10;
 
 const nickOf = u => u.nickname || u.name.replace(/^Dr\.?\s*/i, '').split(' ')[0];
 
@@ -125,68 +126,91 @@ export default async function papers(view) {
 
   // how each student gets papers
   const defaultsBox = h('div');
-  const drawDefaults = () => defaultsBox.replaceChildren(h('div', { class: 'card card-pad mb-4' },
-    h('h3', { class: 'font-extrabold text-sm mb-1' }, 'New papers go to'),
-    h('p', { class: 'text-xs muted mb-2' }, 'Ticked students automatically get every paper unless you choose otherwise on it. Unticked students only get papers you assign to them.'),
-    h('div', { class: 'flex flex-wrap gap-2' }, students(draft).map(u => h('button', { class: `chip px-3 py-1.5 tap ${u.allPapers !== false ? 'chip-soft' : ''}`, 'aria-pressed': String(u.allPapers !== false), onclick: () => { if (u.allPapers === false) delete u.allPapers; else u.allPapers = false; changed(); drawDefaults(); drawList(); } },
-      u.allPapers !== false ? '☑ ' : '☐ ', u.name)))));
+  const drawDefaults = () => defaultsBox.replaceChildren(h('div', { class: 'card px-3 py-3' },
+    h('div', { class: 'text-xs font-bold muted mb-1.5' }, 'New papers automatically go to'),
+    h('div', { class: 'flex flex-wrap gap-1.5' }, students(draft).map(u => h('button', { class: `chip px-2.5 py-1 tap ${u.allPapers !== false ? 'chip-soft' : ''}`, 'aria-pressed': String(u.allPapers !== false), title: u.allPapers !== false ? 'Gets every new paper. Tap to give only assigned ones.' : 'Only assigned papers. Tap to give every new paper.', onclick: () => { if (u.allPapers === false) delete u.allPapers; else u.allPapers = false; changed(); drawDefaults(); drawList(); } },
+      u.allPapers !== false ? '☑ ' : '☐ ', u.nickname || u.name)))));
 
-  const search = h('input', { class: 'input pl-10', placeholder: 'Search title, chapter or topic…', value: q, oninput: e => { q = e.target.value; drawList(); } });
-  const seg = (opts, cur, set) => h('div', { class: 'seg' }, opts.map(([v, l]) => h('button', { 'aria-pressed': String(cur() === v), onclick: e => { set(v); e.currentTarget.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); drawList(); } }, l)));
-  const list = h('div', { class: 'space-y-2' });
-  view.append(defaultsBox, h('div', { class: 'card card-pad mb-4 space-y-2' },
-    h('div', { class: 'relative' }, h('span', { class: 'absolute left-3 top-1/2 -translate-y-1/2 muted' }, icon('filter', 'w-4 h-4')), search),
-    seg([['all', 'All'], ['dpp', 'DPPs'], ['exam', 'Exams']], () => kindF, v => { kindF = v; }),
-    seg([['all', 'Anyone'], ['shown', 'Given'], ['hidden', 'Hidden']], () => visF, v => { visF = v; })), list);
+  const search = h('input', { class: 'input pl-10', placeholder: 'Search title, chapter or topic…', value: q, oninput: e => { q = e.target.value; page = 0; drawList(); } });
+  const filt = h('div', { class: 'space-y-2' }), calBox = h('div'), calLabel = h('span'), list = h('div');
+  const drawFilters = () => {
+    const seg = (opts, cur, set) => h('div', { class: 'seg' }, opts.map(([v, l]) => h('button', { 'aria-pressed': String(cur === v), onclick: () => { set(v); page = 0; drawFilters(); drawList(); } }, l)));
+    filt.replaceChildren(
+      seg([['all', 'All'], ['dpp', 'DPPs'], ['exam', 'Exams']], kindF, v => { kindF = v; }),
+      seg([['All', 'All'], ['Physics', 'Physics'], ['Chemistry', 'Chemistry'], ['Biology', 'Biology']], subjF, v => { subjF = v; }),
+      seg([['all', 'Anyone'], ['shown', 'Given'], ['hidden', 'Hidden']], visF, v => { visF = v; }),
+      h('label', { class: 'flex items-center gap-2 text-xs font-bold muted' }, 'Sort',
+        h('select', { class: 'input py-1.5 text-sm flex-1', onchange: e => { sortF = e.target.value; page = 0; drawList(); } },
+          [['new', 'Newest first'], ['old', 'Oldest first'], ['title', 'Title A–Z'], ['subject', 'Subject']].map(([v, l]) => h('option', { value: v, selected: sortF === v }, l)))));
+    const marks = {}; all.filter(p => !removed.has(p.id)).forEach(p => { marks[p.date] = (marks[p.date] || 0) + 1; });
+    calLabel.textContent = dayF ? `📅 ${niceDate(dayF)} · tap to change` : '📅 Calendar: pick a day';
+    calBox.replaceChildren(calendar({ marks, selected: dayF, title: 'Papers', onPick: d => { dayF = d; page = 0; drawFilters(); drawList(); } }));
+  };
+  view.append(sideLayout(
+    [defaultsBox, h('div', { class: 'card px-3 py-3 space-y-2' }, h('div', { class: 'relative' }, h('span', { class: 'absolute left-3 top-1/2 -translate-y-1/2 muted' }, icon('filter', 'w-4 h-4')), search), filt), foldable(calLabel, calBox, false)],
+    list));
 
-  function drawList() {
-    const needle = q.trim().toLowerCase();
-    const rows = all.filter(p => !removed.has(p.id))
-      .filter(p => kindF === 'all' || p.kind === kindF)
-      .filter(p => { const w = whoSees(p.id, draft); return visF === 'all' || (visF === 'hidden' ? !w.n : w.n > 0); })
-      .filter(p => !needle || [p.title, p.id, p.topic, ...(p.chapters || []), ...(p.subjects || [])].join(' ').toLowerCase().includes(needle));
-    if (!rows.length) { list.replaceChildren(emptyState('book', all.length ? 'Nothing matches' : 'No papers yet', all.length ? 'Try another search or filter.' : 'Make one with New DPP / test.')); return; }
-    list.replaceChildren(h('p', { class: 'text-xs muted px-1' }, `${rows.length} paper(s)`), ...rows.map(p => {
-      const w = whoSees(p.id, draft);
-      const hidden = !!draft.papers?.[p.id]?.hidden;
-      const inTasks = Object.entries(draft.tasks || {}).filter(([, t]) => (t.items || []).some(x => x.id === p.id)).map(([k]) => k === 'default' ? 'default' : niceDate(k));
-      const more = h('div', { class: 'hidden flex-wrap gap-2 mt-3' },
-        h('button', { class: 'btn btn-ghost text-xs py-1.5 px-3', onclick: () => editSheet(p, p.kind, () => {}) }, '✏️ Edit details'),
-        h('button', { class: 'btn btn-ghost text-xs py-1.5 px-3', onclick: async () => {
-          try { const doc = await getPaper(p.kind, p.id); const clean = JSON.parse(JSON.stringify(doc)); clean.questions.forEach(x => { delete x.dppId; delete x.uid; }); sessionStorage.setItem(UPLOAD_DRAFT, JSON.stringify(clean, null, 2)); location.hash = '#/admin/upload'; }
+  function moreSheet(p) {
+    const ov = openOverlay({ kind: 'sheet', content: h('div', null,
+      h('h3', { class: 'text-lg font-extrabold pr-10' }, p.title),
+      h('p', { class: 'text-xs muted mt-1 mb-3' }, `${p.id} · ${p.questionCount} questions · ${p.durationMinutes} min`),
+      h('div', { class: 'grid gap-2' },
+        h('a', { href: `#/${p.kind}/${p.id}`, class: 'btn btn-ghost justify-start' }, '👁 Preview as a student'),
+        h('button', { class: 'btn btn-ghost justify-start', onclick: () => { ov.close(); editSheet(p, p.kind, () => {}); } }, '✏️ Edit details (title, date, time)'),
+        h('button', { class: 'btn btn-ghost justify-start', onclick: async () => {
+          try { const doc = await getPaper(p.kind, p.id); const clean = JSON.parse(JSON.stringify(doc)); clean.questions.forEach(x => { delete x.dppId; delete x.uid; }); sessionStorage.setItem(UPLOAD_DRAFT, JSON.stringify(clean, null, 2)); ov.close(); location.hash = '#/admin/upload'; }
           catch (e) { toast(e.message, 'bad'); }
         } }, '🧩 Edit questions (JSON)'),
-        h('button', { class: 'btn btn-ghost text-xs py-1.5 px-3', onclick: () => addToDaySheet(draft, p, p.kind, drawList) }, "📅 Add to a day's task"),
-        h('button', { class: 'btn btn-ghost text-xs py-1.5 px-3 text-rose-400', onclick: async () => {
+        h('button', { class: 'btn btn-ghost justify-start', onclick: () => { ov.close(); addToDaySheet(draft, p, p.kind, drawList); } }, "📅 Add to a day's task"),
+        h('button', { class: 'btn btn-ghost justify-start text-rose-400', onclick: async () => {
+          ov.close();
           if (!ghToken()) { toast('Add your GitHub token in Settings first.', 'bad', 4000); return; }
-          if (!await confirmDialog({ title: `Delete "${p.title}"?`, body: 'The paper is removed from the site for everyone, and from any daily tasks. Results she already got stay in her history. This cannot be undone.', ok: 'Delete', danger: true })) return;
+          if (!await confirmDialog({ title: `Delete "${p.title}"?`, body: 'The paper is removed from the site for everyone, and from any daily tasks. Results already taken stay in history. This cannot be undone.', ok: 'Delete', danger: true })) return;
           try {
             await deleteFile(`data/${p.kind === 'exam' ? 'exams' : 'dpps'}/${p.id}.json`, `Delete ${p.kind} ${p.id}`);
             removed.add(p.id);
             if (draft.papers?.[p.id]) { delete draft.papers[p.id]; if (!Object.keys(draft.papers).length) delete draft.papers; }
             for (const t of Object.values(draft.tasks || {})) if (t.items) t.items = t.items.filter(x => x.id !== p.id);
-            changed(); clearDataCache(); drawList();
+            changed(); clearDataCache(); drawFilters(); drawList();
             toast('Deleted from the site. Press Save & publish to remove it from tasks too.', 'ok', 6000);
           } catch (e) { toast(e.message, 'bad', 6000); }
-        } }, '🗑 Delete'));
-      return h('div', { class: `card px-4 py-3 ${hidden ? 'opacity-70' : ''}` },
-        h('div', { class: 'flex items-start gap-3' },
-          h('div', { class: 'min-w-0 flex-1' },
-            h('div', { class: 'flex items-center gap-1.5 flex-wrap mb-1' },
-              h('span', { class: 'chip chip-soft' }, p.kind === 'exam' ? '🏆 Exam' : '📝 DPP'),
-              ...(p.subjects || [p.subject]).filter(Boolean).slice(0, 3).map(subjChip),
-              h('span', { class: 'text-[0.7rem] muted' }, `${p.date ? niceDate(p.date) : ''} · ${p.questionCount} Qs · ${p.durationMinutes} min`)),
-            h('div', { class: 'font-bold text-sm leading-snug' }, p.title),
-            h('div', { class: `text-xs font-semibold mt-1 ${w.cls}` }, w.label),
-            inTasks.length ? h('div', { class: 'text-[0.7rem] muted mt-0.5' }, `📅 In task: ${inTasks.slice(0, 4).join(', ')}${inTasks.length > 4 ? '…' : ''}`) : null),
-          h('a', { href: `#/${p.kind}/${p.id}`, class: 'icon-btn flex-none', title: 'Preview', 'aria-label': `Preview ${p.title}` }, icon('eye', 'w-4 h-4'))),
-        h('div', { class: 'flex flex-wrap gap-2 mt-3' },
-          h('button', { class: 'btn btn-primary text-xs py-1.5 px-3', onclick: () => accessSheet(draft, p, drawList) }, '👥 Who gets it'),
-          h('button', { class: 'btn btn-ghost text-xs py-1.5 px-3', onclick: () => { setHidden(draft, p.id, !hidden); changed(); drawList(); toast(hidden ? 'Shown again. Save & publish to apply.' : 'Hidden. Save & publish to apply.', 'ok'); } }, hidden ? '👁 Show' : '🙈 Hide'),
-          h('button', { class: 'btn btn-ghost text-xs py-1.5 px-3', 'aria-expanded': 'false', onclick: e => { const open = more.classList.toggle('hidden'); more.classList.toggle('flex', !open); e.currentTarget.setAttribute('aria-expanded', String(!open)); e.currentTarget.textContent = open ? '⋯ More' : '✕ Less'; } }, '⋯ More')),
-        more);
-    }));
+        } }, '🗑 Delete'))) });
   }
+
+  function drawList() {
+    const needle = q.trim().toLowerCase();
+    const rows = all.filter(p => !removed.has(p.id))
+      .filter(p => kindF === 'all' || p.kind === kindF)
+      .filter(p => subjF === 'All' || (p.subjects || [p.subject]).includes(subjF))
+      .filter(p => !dayF || p.date === dayF)
+      .filter(p => { const w = whoSees(p.id, draft); return visF === 'all' || (visF === 'hidden' ? !w.n : w.n > 0); })
+      .filter(p => !needle || [p.title, p.id, p.topic, ...(p.chapters || []), ...(p.subjects || [])].join(' ').toLowerCase().includes(needle))
+      .sort((a, b) => sortF === 'old' ? (a.date || '').localeCompare(b.date || '') || a.title.localeCompare(b.title)
+        : sortF === 'title' ? a.title.localeCompare(b.title)
+          : sortF === 'subject' ? (a.subject || '').localeCompare(b.subject || '') || (b.date || '').localeCompare(a.date || '')
+            : (b.date || '').localeCompare(a.date || '') || a.title.localeCompare(b.title));
+    if (!rows.length) { list.replaceChildren(emptyState('book', all.length ? 'Nothing matches' : 'No papers yet', all.length ? 'Try another date, search or filter.' : 'Make one with New DPP / test.')); return; }
+    page = Math.min(page, Math.ceil(rows.length / PER) - 1);
+    list.replaceChildren(
+      h('div', { class: 'flex items-center justify-between mb-2 px-1' }, h('h2', { class: 'font-extrabold' }, dayF ? niceDate(dayF) : 'All papers'), h('span', { class: 'text-xs muted' }, `${rows.length} paper(s)`)),
+      h('div', { class: 'card divide-y', style: { '--tw-divide-opacity': 1 } }, ...pageSlice(rows, page, PER).map(p => {
+        const w = whoSees(p.id, draft);
+        const hidden = !!draft.papers?.[p.id]?.hidden;
+        const inTask = Object.values(draft.tasks || {}).some(t => (t.items || []).some(x => x.id === p.id));
+        return h('div', { class: `flex items-center gap-3 px-3 py-2.5 ${hidden ? 'opacity-60' : ''}`, style: { borderColor: 'rgb(var(--line) / .07)' } },
+          h('span', { class: 'w-9 h-9 rounded-xl grid place-items-center flex-none text-base', style: { background: 'rgb(var(--line) / .06)' }, title: p.kind === 'exam' ? 'Exam' : 'DPP' }, p.kind === 'exam' ? '🏆' : '📝'),
+          h('div', { class: 'min-w-0 flex-1' },
+            h('div', { class: 'font-bold text-sm truncate', title: p.title }, p.title),
+            h('div', { class: 'text-[0.7rem] muted truncate' },
+              h('span', { class: `font-semibold ${w.cls}` }, w.label), ` · ${p.date ? niceDate(p.date) : ''} · ${p.questionCount} Qs${inTask ? ' · 📅 in a task' : ''}`)),
+          h('div', { class: 'flex items-center gap-1 flex-none' },
+            h('button', { class: 'icon-btn', title: 'Who gets it', 'aria-label': `Who gets ${p.title}`, onclick: () => accessSheet(draft, p, drawList) }, '👥'),
+            h('button', { class: 'icon-btn', title: hidden ? 'Show' : 'Hide', 'aria-label': `${hidden ? 'Show' : 'Hide'} ${p.title}`, onclick: () => { setHidden(draft, p.id, !hidden); changed(); drawList(); toast(hidden ? 'Shown again. Save & publish to apply.' : 'Hidden. Save & publish to apply.', 'ok'); } }, hidden ? '👁' : '🙈'),
+            h('button', { class: 'icon-btn', title: 'More', 'aria-label': `More for ${p.title}`, onclick: () => moreSheet(p) }, '⋯')));
+      })),
+      pager(rows.length, page, PER, n => { page = n; drawList(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  }
+  drawFilters();
   drawDefaults();
   drawList();
   const bar = saveBar();

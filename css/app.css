@@ -266,3 +266,20 @@ details > summary::-webkit-details-marker { display: none; }
 /* once a page has settled, redraws (filters, ticks, tabs) don't replay the fade-in */
 .settled .fade-up { animation: none; }
 .settled .pop-in, .settled .grow-up { animation: none; }
+/* calendar + pager */
+.cal-d { position: relative; height: 2.35rem; border-radius: .7rem; font-size: .8rem; font-weight: 600; display: grid; place-items: center; color: rgb(var(--fg) / .75); transition: background .15s; }
+.cal-d:hover { background: rgb(var(--line) / .06); }
+.cal-d.has { color: rgb(var(--fg)); font-weight: 800; background: rgb(var(--b500) / .1); }
+.cal-d.today { box-shadow: inset 0 0 0 1.5px rgb(var(--b500) / .6); }
+.cal-d.sel { background: rgb(var(--b500)); color: #fff; }
+.cal-d i { position: absolute; top: .1rem; right: .2rem; font-style: normal; font-size: .55rem; font-weight: 800; color: rgb(var(--b500)); }
+.cal-d.sel i { color: #fff; }
+.pg { min-width: 2rem; height: 2rem; padding: 0 .5rem; border-radius: .6rem; font-size: .8rem; font-weight: 700; background: rgb(var(--line) / .05); color: rgb(var(--fg) / .8); }
+.pg.cur { background: rgb(var(--b500)); color: #fff; }
+.pg:disabled { opacity: .35; }
+/* masonry for dashboards: cards stack without uneven gaps */
+.masonry { column-gap: 1rem; }
+.masonry > * { break-inside: avoid; margin-bottom: 1rem; display: block; width: 100%; }
+@media (min-width: 1024px) { .masonry { columns: 2; } }
+/* in side columns, filter chips wrap instead of hiding off the edge */
+aside .seg { flex-wrap: wrap; overflow: visible; }

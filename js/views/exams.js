@@ -1,9 +1,11 @@
-import { h, icon, emptyState, tabs, subjChip, openOverlay, niceDate, toast, stagger } from '../ui.js';
+import { h, icon, emptyState, tabs, subjChip, openOverlay, niceDate, toast, stagger, calendar, pager, pageSlice, sideLayout, foldable } from '../ui.js';
 import * as store from '../store.js';
 import { getIndex, isOpen } from '../api.js';
 import { downloadPdf, buildSyllabusSheet } from '../pdf.js';
 
 let tab = 'open';
+let day = null, subj = 'All', page = 0;
+const PER = 6;
 
 function countdown(ms) {
   const d = Math.floor(ms / 86400000), hr = Math.floor((ms % 86400000) / 3600000), m = Math.floor((ms % 3600000) / 60000);
@@ -56,8 +58,9 @@ export default async function exams(view) {
     h('p', { class: 'muted text-sm' }, 'Full mock tests in strict NEET conditions. Check the syllabus before each one.')));
   if (!list.length) { view.append(emptyState('trophy', 'No exams yet', 'Mock tests will appear here when your mentor schedules them.')); return; }
 
-  const body = h('div');
-  view.append(body);
+  const body = h('div'), calBox = h('div'), filt = h('div');
+  const calLabel = h('span');
+  view.append(sideLayout([h('div', { class: 'card px-3 py-3' }, filt), foldable(calLabel, calBox, false)], body));
   {
     const doneIds = new Set(store.get().attempts.map(a => a.dppId));
     const hasOpen = list.some(e => isOpen(e) && !doneIds.has(e.id));
@@ -65,17 +68,24 @@ export default async function exams(view) {
   }
   const render = () => {
     const done = new Set(store.get().attempts.map(a => a.dppId));
+    const match = e => (!day || e.date === day || (e.availableFrom || '').slice(0, 10) === day) && (subj === 'All' || (e.subjects || []).includes(subj));
     const groups = {
-      open: list.filter(e => isOpen(e) && !done.has(e.id)),
-      upcoming: list.filter(e => !isOpen(e)).sort((a, b) => Date.parse(a.availableFrom) - Date.parse(b.availableFrom)),
-      done: list.filter(e => done.has(e.id)),
+      open: list.filter(e => isOpen(e) && !done.has(e.id) && match(e)).sort((a, b) => b.date.localeCompare(a.date)),
+      upcoming: list.filter(e => !isOpen(e) && match(e)).sort((a, b) => Date.parse(a.availableFrom) - Date.parse(b.availableFrom)),
+      done: list.filter(e => done.has(e.id) && match(e)).sort((a, b) => b.date.localeCompare(a.date)),
     };
+    const marks = {}; list.forEach(e => { marks[e.date] = (marks[e.date] || 0) + 1; });
+    calLabel.textContent = day ? `📅 ${niceDate(day)} · tap to change` : '📅 Calendar: pick a day';
+    calBox.replaceChildren(calendar({ marks, selected: day, title: 'Exams', onPick: d => { day = d; page = 0; render(); } }));
+    filt.replaceChildren(h('div', { class: 'seg' }, [['All', 'All'], ['Physics', 'Physics'], ['Chemistry', 'Chemistry'], ['Biology', 'Biology']].map(([v, l]) => h('button', { 'aria-pressed': String(subj === v), onclick: () => { subj = v; page = 0; render(); } }, l))));
     const items = groups[tab];
+    page = Math.min(page, Math.max(0, Math.ceil(items.length / PER) - 1));
     body.replaceChildren(
-      h('div', { class: 'mb-4 max-w-md' }, tabs([{ id: 'open', label: `Open (${groups.open.length})` }, { id: 'upcoming', label: `Upcoming (${groups.upcoming.length})` }, { id: 'done', label: `Done (${groups.done.length})` }], tab, v => { tab = v; render(); })),
-      items.length ? h('div', { class: 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3' }, stagger(items.map(examCard)))
-        : emptyState(tab === 'done' ? 'trophy' : 'calendar', tab === 'open' ? 'No open exams' : tab === 'upcoming' ? 'Nothing scheduled' : 'No exams taken yet',
-          tab === 'open' ? 'Check the Upcoming tab and prepare its syllabus.' : tab === 'upcoming' ? 'Your mentor will schedule the next one soon.' : 'Finished exams appear here with your best score.'));
+      h('div', { class: 'mb-4 max-w-md' }, tabs([{ id: 'open', label: `Open (${groups.open.length})` }, { id: 'upcoming', label: `Upcoming (${groups.upcoming.length})` }, { id: 'done', label: `Done (${groups.done.length})` }], tab, v => { tab = v; page = 0; render(); })),
+      items.length ? h('div', { class: 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3' }, stagger(pageSlice(items, page, PER).map(examCard)))
+        : emptyState(tab === 'done' ? 'trophy' : 'calendar', day || subj !== 'All' ? 'Nothing for this filter' : tab === 'open' ? 'No open exams' : tab === 'upcoming' ? 'Nothing scheduled' : 'No exams taken yet',
+          day || subj !== 'All' ? 'Try another date or subject.' : tab === 'open' ? 'Check the Upcoming tab and prepare its syllabus.' : tab === 'upcoming' ? 'Your mentor will schedule the next one soon.' : 'Finished exams appear here with your best score.'),
+      pager(items.length, page, PER, p => { page = p; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
   };
   render();
 }

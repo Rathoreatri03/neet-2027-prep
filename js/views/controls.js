@@ -1,5 +1,5 @@
 // Admin → Controls: Students · Messages · Daily tasks · Test rules · Cloud sync. One shared draft, one Save & publish.
-import { h, icon, toast, localDate, niceDate, confirmDialog, toggle, emptyState } from '../ui.js';
+import { h, icon, toast, localDate, niceDate, confirmDialog, toggle, emptyState, calendar, pager, pageSlice, foldable } from '../ui.js';
 import { GREETING_PRESETS, personalize, canSee, students } from '../config.js';
 import { adminKey, setAdminKey, makeUser, sha256, session, sealToken } from '../auth.js';
 import { testSync, isSyncUrl } from '../sync.js';
@@ -76,26 +76,15 @@ function studentsTab(draft, box, index) {
   const redraw = () => studentsTab(draft, box, index);
 
   if (adding) { box.replaceChildren(addUserForm(draft, redraw)); return; }
-  const u = selUser && all().find(x => x.id === selUser);
-  if (!u) {
-    selUser = null;
-    box.replaceChildren(
-      h('div', { class: 'flex items-center justify-between gap-2 mb-3' },
-        h('p', { class: 'text-sm muted' }, 'Tap a person to see and change everything about them.'),
-        h('button', { class: 'btn btn-primary text-sm py-2 flex-none', onclick: () => { adding = true; redraw(); } }, '+ Add user')),
-      h('div', { class: 'space-y-2' }, all().map(x => {
-        const isStu = x.role !== 'admin';
-        const has = isStu ? nPapers.filter(p => canSee(p.id, x.id, draft)).length : null;
-        return h('button', { class: 'card w-full text-left px-4 py-3 flex items-center gap-3 tap', onclick: () => { selUser = x.id; redraw(); window.scrollTo({ top: 0 }); } },
-          h('div', { class: 'w-11 h-11 rounded-2xl grid place-items-center font-extrabold text-lg flex-none', style: { background: isStu ? 'rgb(var(--b500) / .18)' : 'rgb(245 158 11 / .18)' } }, initial(x)),
-          h('div', { class: 'min-w-0 flex-1' },
-            h('div', { class: 'font-bold truncate' }, x.name, x.id === me?.uid ? h('span', { class: 'text-[0.7rem] muted font-semibold' }, '  (you)') : null),
-            h('div', { class: 'text-[0.72rem] muted truncate' }, [`ID ${x.id}`, isStu ? 'Student' : 'Admin', x.nickname ? `“${x.nickname}”` : null, isStu ? `${has}/${nPapers.length} papers` : null, x.resetAt ? 'fresh start set' : null].filter(Boolean).join(' · '))),
-          icon('right', 'w-4 h-4 muted flex-none'));
-      })));
-    return;
-  }
-
+  if (!all().some(x => x.id === selUser)) selUser = (all().find(x => x.role !== 'admin') || all()[0])?.id || null;
+  const u = all().find(x => x.id === selUser);
+  const picker = h('div', { class: 'card px-4 py-3 flex items-center gap-2 flex-wrap mb-4' },
+    h('span', { class: 'text-xs font-bold muted uppercase tracking-wider' }, 'User'),
+    h('select', { class: 'input py-2 text-sm font-bold flex-1 min-w-[12rem]', 'aria-label': 'Choose a user', onchange: e => { selUser = e.target.value; redraw(); } },
+      h('optgroup', { label: 'Students' }, all().filter(x => x.role !== 'admin').map(x => h('option', { value: x.id, selected: x.id === selUser }, `${x.name}${x.nickname ? ` (“${x.nickname}”)` : ''} · ${nPapers.filter(p => canSee(p.id, x.id, draft)).length}/${nPapers.length} papers`))),
+      h('optgroup', { label: 'Admins' }, all().filter(x => x.role === 'admin').map(x => h('option', { value: x.id, selected: x.id === selUser }, `${x.name}${x.id === me?.uid ? ' (you)' : ''}`)))),
+    h('button', { class: 'btn btn-primary text-sm py-2 flex-none', onclick: () => { adding = true; redraw(); } }, '+ Add user'));
+  if (!u) { box.replaceChildren(picker, emptyState('user', 'No users yet', 'Add the first one.')); return; }
   const isStu = u.role !== 'admin';
   const who = () => ({ uid: u.id, name: u.name, nickname: u.nickname });
   const field = (label, value, set, ph, type = 'text') => h('div', null, lbl(label), h('input', { class: 'input py-2', type, value: value || '', placeholder: ph, oninput: e => { set(e.target.value.trim()); changed(); }, onchange: () => redraw() }));
@@ -185,9 +174,7 @@ function studentsTab(draft, box, index) {
         draft.users = all().filter(x => x !== u); changed(); selUser = null; redraw();
       } }, '🗑 Remove this user') : null)));
 
-  box.replaceChildren(
-    h('button', { class: 'text-sm font-bold text-brand-300 mb-3 flex items-center gap-1', onclick: () => { selUser = null; redraw(); } }, icon('left', 'w-4 h-4'), 'All users'),
-    h('div', { class: 'space-y-4' }, sections));
+  box.replaceChildren(picker, h('div', { class: 'space-y-4' }, sections));
 }
 
 function addUserForm(draft, done) {
@@ -195,7 +182,7 @@ function addUserForm(draft, done) {
   const inp = (key, ph, type = 'text') => h('input', { class: 'input py-2', type, placeholder: ph, autocomplete: 'off', oninput: e => { f[key] = e.target.value; } });
   const roleSeg = h('div', { class: 'seg' }, [['student', 'Student'], ['admin', 'Admin']].map(([r, l]) => h('button', { 'aria-pressed': String(f.role === r), onclick: e => { f.role = r; roleSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, l)));
   return h('div', null,
-    h('button', { class: 'text-sm font-bold text-brand-300 mb-3 flex items-center gap-1', onclick: () => { adding = false; done(); } }, icon('left', 'w-4 h-4'), 'All users'),
+    h('button', { class: 'text-sm font-bold text-brand-300 mb-3 flex items-center gap-1', onclick: () => { adding = false; done(); } }, icon('left', 'w-4 h-4'), 'Back'),
     card('➕ Add a user',
       h('div', { class: 'grid grid-cols-2 gap-2' },
         h('div', null, lbl('Sign-in ID'), inp('id', 'e.g. priya')),
@@ -251,10 +238,13 @@ function messagesTab(draft, box) {
 }
 
 // ---------------------------------------------------------------- daily tasks
-let openDay = null;
+let openDay = null, taskPage = 0, taskSort = 'new';
+const TASKS_PER = 8;
 function tasksTab(draft, box, index) {
   const t = (draft.tasks ||= {});
-  const keys = Object.keys(t).sort((a, b) => (a === 'default' ? -1 : b === 'default' ? 1 : b.localeCompare(a)));
+  const dated = Object.keys(t).filter(k => k !== 'default').sort((a, b) => taskSort === 'old' ? a.localeCompare(b) : b.localeCompare(a));
+  const pages = Math.max(1, Math.ceil(dated.length / TASKS_PER)); taskPage = Math.min(taskPage, pages - 1);
+  const keys = [...(t.default ? ['default'] : []), ...pageSlice(dated, taskPage, TASKS_PER)];
   openDay ??= t[localDate()] ? localDate() : null;
   const redraw = () => tasksTab(draft, box, index);
   const paperOpts = type => [...(type === 'dpp' ? [['latest', '⭐ Latest DPP (automatic)']] : []), ...(type === 'exam' ? index.exams : index.dpps).map(p => [p.id, p.title])];
@@ -262,10 +252,19 @@ function tasksTab(draft, box, index) {
   const addIn = h('input', { class: 'input py-2', type: 'date', value: (() => { const x = new Date(); x.setDate(x.getDate() + 1); return localDate(x); })() });
   const st = students(draft);
 
+  const marks = {}; dated.forEach(k => { marks[k] = (t[k].items || []).length || 1; });
+  const cal = calendar({ marks, selected: openDay && openDay !== 'default' ? openDay : null, title: 'Plans', onPick: d => {
+    if (!d) { openDay = null; redraw(); return; }
+    if (!t[d]) { addIn.value = d; toast(`No plan on ${niceDate(d)} yet. Press + Add day to make one.`, '', 3000); return; }
+    openDay = d; const at = dated.indexOf(d); if (at >= 0) taskPage = Math.floor(at / TASKS_PER); redraw();
+  } });
   box.replaceChildren(h('div', { class: 'space-y-4' },
+    foldable('📅 Calendar of plans', cal, false),
     card('📅 Plan a day',
       hint('"default" shows on any day that has no plan of its own. Titles and messages can use {nick}.'),
       h('div', { class: 'flex gap-2 mt-2' }, addIn, h('button', { class: 'btn btn-primary py-2 flex-none', onclick: () => { const k = addIn.value; if (!k) return; t[k] ||= { title: `Plan for ${niceDate(k)}`, message: '', items: [{ type: 'dpp', id: 'latest' }] }; openDay = k; changed(); redraw(); } }, '+ Add day'))),
+    h('div', { class: 'flex items-center justify-between gap-2' }, h('span', { class: 'text-xs muted' }, `${dated.length} planned day(s)`),
+      h('select', { class: 'input py-1 text-xs w-auto', 'aria-label': 'Sort days', onchange: e => { taskSort = e.target.value; taskPage = 0; redraw(); } }, [['new', 'Latest first'], ['old', 'Earliest first']].map(([v, l]) => h('option', { value: v, selected: taskSort === v }, l)))),
     h('div', { class: 'space-y-2' }, keys.map(k => {
       const task = t[k];
       const isOpen = openDay === k;
@@ -299,7 +298,8 @@ function tasksTab(draft, box, index) {
           h('button', { class: 'btn btn-ghost py-2 text-sm flex-1', onclick: () => { task.items.push({ type: 'dpp', id: 'latest' }); changed(); redraw(); } }, '+ Paper'),
           h('button', { class: 'btn btn-ghost py-2 text-sm flex-1', onclick: () => { task.items.push({ type: 'todo', text: '' }); changed(); redraw(); } }, '+ To-do'),
           k !== 'default' ? h('button', { class: 'btn btn-ghost py-2 text-sm text-rose-400', onclick: async () => { if (await confirmDialog({ title: `Delete ${niceDate(k)}?`, body: 'This day\'s plan is removed (the papers stay).', ok: 'Delete', danger: true })) { delete t[k]; changed(); redraw(); } } }, icon('trash', 'w-4 h-4'), 'Day') : null));
-    }))));
+    })),
+    pager(dated.length, taskPage, TASKS_PER, p => { taskPage = p; redraw(); })));
 }
 
 // ---------------------------------------------------------------- rules

@@ -261,3 +261,70 @@ export const relTime = ts => {
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
   return `${Math.floor(s / 86400)} d ago`;
 };
+
+// ---------- pagination ----------
+export const pageSlice = (arr, page, per) => arr.slice(page * per, page * per + per);
+/** ‹ 1 2 3 › with "11–20 of 34". Returns null when everything fits on one page. */
+export function pager(total, page, per, onPage) {
+  const pages = Math.ceil(total / per);
+  if (pages <= 1) return null;
+  const btn = (label, to, opts = {}) => h('button', { class: `pg ${opts.cur ? 'cur' : ''}`, disabled: opts.disabled, 'aria-label': opts.aria || `Page ${to + 1}`, 'aria-current': opts.cur ? 'page' : null, onclick: () => onPage(to) }, label);
+  let from = Math.max(0, Math.min(page - 2, pages - 5)); const to = Math.min(pages, from + 5);
+  const nums = []; for (let i = from; i < to; i++) nums.push(btn(String(i + 1), i, { cur: i === page }));
+  return h('div', { class: 'flex items-center justify-between gap-2 flex-wrap mt-3' },
+    h('span', { class: 'text-[0.72rem] muted tabular' }, `${page * per + 1}–${Math.min(total, (page + 1) * per)} of ${total}`),
+    h('div', { class: 'flex items-center gap-1' },
+      btn('‹', page - 1, { disabled: page === 0, aria: 'Previous page' }), ...nums, btn('›', page + 1, { disabled: page >= pages - 1, aria: 'Next page' })));
+}
+
+// ---------- month calendar ----------
+const WD = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+/**
+ * Month grid. marks: { 'YYYY-MM-DD': count }. selected: date or null. onPick(date|null).
+ * Days with something on them get a dot + count; tapping the selected day clears it.
+ */
+export function calendar({ marks = {}, selected = null, onPick, title = 'Calendar' }) {
+  const el = h('div', { class: 'cal' });
+  const today = localDate();
+  const latest = Object.keys(marks).sort().at(-1);
+  let ym = (selected || (marks[today] ? today : latest) || today).slice(0, 7);
+  const draw = () => {
+    const [y, m] = ym.split('-').map(Number);
+    const first = new Date(y, m - 1, 1);
+    const lead = (first.getDay() + 6) % 7;
+    const days = new Date(y, m, 0).getDate();
+    const shift = d => { const x = new Date(y, m - 1 + d, 1); ym = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; draw(); };
+    const inMonth = Object.entries(marks).filter(([k]) => k.startsWith(ym)).reduce((s, [, n]) => s + n, 0);
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push(h('span'));
+    for (let d = 1; d <= days; d++) {
+      const k = `${ym}-${String(d).padStart(2, '0')}`;
+      const n = marks[k] || 0;
+      cells.push(h('button', { class: `cal-d ${k === selected ? 'sel' : ''} ${k === today ? 'today' : ''} ${n ? 'has' : ''}`, 'aria-label': `${niceDate(k)}${n ? `, ${n}` : ''}`, 'aria-pressed': String(k === selected), onclick: () => onPick(k === selected ? null : k) },
+        h('span', null, String(d)), n ? h('i', null, n > 9 ? '9+' : String(n)) : null));
+    }
+    el.replaceChildren(
+      h('div', { class: 'flex items-center justify-between mb-2' },
+        h('button', { class: 'icon-btn', 'aria-label': 'Previous month', onclick: () => shift(-1) }, icon('left', 'w-4 h-4')),
+        h('div', { class: 'text-center' }, h('div', { class: 'font-extrabold text-sm' }, first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })), h('div', { class: 'text-[0.65rem] muted' }, inMonth ? `${inMonth} ${title.toLowerCase()} this month` : 'nothing this month')),
+        h('button', { class: 'icon-btn', 'aria-label': 'Next month', onclick: () => shift(1) }, icon('right', 'w-4 h-4'))),
+      h('div', { class: 'grid grid-cols-7 gap-1 text-center' }, ...WD.map(w => h('span', { class: 'text-[0.6rem] font-bold muted py-1' }, w)), ...cells),
+      h('div', { class: 'flex gap-2 mt-2' },
+        h('button', { class: `btn btn-ghost flex-1 text-xs py-1.5 ${selected ? '' : 'opacity-60'}`, disabled: !selected, onclick: () => onPick(null) }, 'All dates'),
+        h('button', { class: 'btn btn-ghost flex-1 text-xs py-1.5', onclick: () => { ym = today.slice(0, 7); onPick(today); } }, 'Today')));
+  };
+  draw();
+  return el;
+}
+
+/** Sidebar (filters/calendar) + main column; the sidebar stacks on top on phones. */
+export function sideLayout(side, main) {
+  return h('div', { class: 'grid gap-4 lg:grid-cols-[19rem_minmax(0,1fr)] items-start' },
+    h('aside', { class: 'space-y-3 lg:sticky lg:top-6 min-w-0' }, side), h('div', { class: 'min-w-0' }, main));
+}
+/** On phones the calendar folds behind a button so lists stay near the top; always open on desktop. */
+export function foldable(label, content, startOpen = false) {
+  const body = h('div', { class: `${startOpen ? '' : 'hidden'} lg:block mt-2` }, content);
+  const btn = h('button', { class: 'lg:hidden w-full flex items-center justify-between gap-2 text-sm font-bold', 'aria-expanded': String(startOpen), onclick: () => { const open = body.classList.toggle('hidden'); btn.setAttribute('aria-expanded', String(!open)); btn.lastChild.replaceWith(icon(open ? 'right' : 'x', 'w-4 h-4 muted')); } }, h('span', null, label), icon(startOpen ? 'x' : 'right', 'w-4 h-4 muted'));
+  return h('div', { class: 'card px-3 py-3' }, btn, body);
+}

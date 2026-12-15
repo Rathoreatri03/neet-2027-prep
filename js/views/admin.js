@@ -1,5 +1,5 @@
 // Admin area: monitor the student (dashboard), upload DPPs/exams, and control everything in config/app.json.
-import { h, icon, rich, toast, emptyState, statTile, fmtDur, pct, localDate, niceDate, tabs, stagger, openOverlay, confirmDialog, relTime, toggle, subjChip, diffChip, LETTERS } from '../ui.js';
+import { h, icon, rich, toast, emptyState, statTile, fmtDur, pct, localDate, niceDate, tabs, stagger, openOverlay, confirmDialog, relTime, pager, pageSlice, toggle, subjChip, diffChip, LETTERS } from '../ui.js';
 import * as store from '../store.js';
 import { getConfig, loadConfig, useConfig, GREETING_PRESETS, personalize } from '../config.js';
 import { adminKey, setAdminKey, makeUser, sha256, session } from '../auth.js';
@@ -122,10 +122,28 @@ function summarize(d) {
 
 function bars(values, labels, color, fmt) {
   const max = Math.max(1, ...values);
+  if (!values.some(Boolean)) return h('div', { class: 'h-28 grid place-items-center rounded-xl text-sm muted', style: { background: 'rgb(var(--line) / .03)' } }, 'Nothing in the last 14 days yet.');
   return h('div', { class: 'flex items-end gap-1 h-28' }, values.map((v, i) =>
     h('div', { class: 'flex-1 flex flex-col items-center justify-end gap-1 h-full', title: `${labels[i]}: ${fmt(v)}` },
       h('div', { class: 'w-full rounded-t-md grow-up', style: { height: `${Math.max(v ? 6 : 2, (v / max) * 100)}%`, background: v ? color : 'rgb(var(--line) / .1)', '--i': i } }),
       h('span', { class: 'text-[0.6rem] muted font-bold' }, labels[i]))));
+}
+
+/** A list that pages itself (with optional sort choices). sorts: [[label, compareFn], …] */
+function pagedList(items, renderItem, { per = 8, sorts = null, empty = 'Nothing yet.' } = {}) {
+  const box = h('div');
+  let page = 0, sortIdx = 0;
+  const draw = () => {
+    if (!items.length) { box.replaceChildren(h('p', { class: 'muted text-sm' }, empty)); return; }
+    const sorted = sorts ? [...items].sort(sorts[sortIdx][1]) : items;
+    page = Math.min(page, Math.ceil(sorted.length / per) - 1);
+    box.replaceChildren(
+      sorts ? h('div', { class: 'flex justify-end mb-2' }, h('select', { class: 'input py-1 text-xs w-auto', 'aria-label': 'Sort', onchange: e => { sortIdx = +e.target.value; page = 0; draw(); } }, sorts.map(([l], i) => h('option', { value: i, selected: i === sortIdx }, l)))) : null,
+      h('div', { class: 'space-y-1.5' }, pageSlice(sorted, page, per).map(renderItem)),
+      pager(sorted.length, page, per, p => { page = p; draw(); }));
+  };
+  draw();
+  return box;
 }
 
 // ---------------------------------------------------------------- live activity
@@ -157,8 +175,7 @@ function feedText(e) {
 }
 function livePanel(d) {
   const online = isOnline(d);
-  const feed = d.activity.slice(-40).reverse();
-  let lastDay = '';
+  const feed = [...d.activity].reverse();
   return h('div', { class: 'card card-pad mb-4 fade-up' },
     h('div', { class: 'flex items-center gap-2 mb-1' },
       h('span', { class: `w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}` }),
@@ -166,16 +183,13 @@ function livePanel(d) {
       h('span', { class: 'ml-auto text-[0.7rem] muted' }, 'updates every 10 s')),
     h('p', { class: `text-sm font-semibold ${online ? '' : 'muted'}` }, nowLine(d)),
     h('div', { class: 'text-xs font-bold muted uppercase tracking-wider mt-4 mb-1' }, 'Activity'),
-    feed.length ? h('div', { class: 'max-h-80 overflow-y-auto -mx-1 px-1' }, feed.map(e => {
+    pagedList(feed, e => {
       const [ic, title, sub] = feedText(e);
-      const day = dayLabel(e.at); const head = day !== lastDay ? (lastDay = day) : null;
-      return h('div', null,
-        head ? h('div', { class: 'text-[0.65rem] font-bold muted mt-2 mb-1' }, head) : null,
-        h('div', { class: 'flex gap-2.5 py-1.5 text-sm' },
-          h('span', { class: 'w-14 flex-none text-[0.7rem] muted tabular pt-0.5' }, clock(e.at)),
-          h('span', { class: 'flex-none' }, ic),
-          h('div', { class: 'min-w-0' }, h('div', { class: 'font-semibold leading-snug' }, title), sub ? h('div', { class: 'text-[0.7rem] muted' }, sub) : null)));
-    })) : h('p', { class: 'text-xs muted' }, 'Her sign-ins, tests started, screen exits and submissions will appear here as they happen.'));
+      return h('div', { class: 'flex gap-2.5 py-1 text-sm' },
+        h('span', { class: 'w-16 flex-none text-[0.7rem] muted tabular pt-0.5 leading-tight' }, clock(e.at), h('br'), dayLabel(e.at)),
+        h('span', { class: 'flex-none' }, ic),
+        h('div', { class: 'min-w-0' }, h('div', { class: 'font-semibold leading-snug' }, title), sub ? h('div', { class: 'text-[0.7rem] muted' }, sub) : null));
+    }, { per: 8, empty: 'Her sign-ins, tests started, screen exits and submissions will appear here as they happen.' }));
 }
 
 // ---------------------------------------------------------------- dashboard
@@ -217,7 +231,10 @@ async function dashboard(view) {
       source ? h('span', { class: 'live-stamp text-[0.7rem] muted flex items-center gap-1.5' }, source.kind === 'cloud' ? h('span', { class: 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' }) : null, source.kind === 'cloud' ? `live · checked ${relTime(source.at)}` : `loaded ${relTime(source.at)}`) : null, fileIn),
     (() => {
       const ids = [...new Set([...studentIds(), ...Object.keys(source?.users || {})])];
-      return ids.length > 1 ? h('div', { class: 'seg mt-2' }, ids.map(id => h('button', { 'aria-pressed': String(id === picked), onclick: () => { picked = id; draw(); } }, isOnline(source?.users[id]) ? '🟢 ' : '', nameOf(id), source?.users[id]?.attempts?.length ? ` · ${source.users[id].attempts.length}` : ''))) : null;
+      if (ids.length < 2) return null;
+      const sel = h('select', { class: 'input py-2 text-sm font-bold', 'aria-label': 'Student', onchange: e => { picked = e.target.value; draw(); } },
+        ids.map(id => { const u = source?.users[id]; return h('option', { value: id, selected: id === picked }, `${isOnline(u) ? '🟢 ' : ''}${nameOf(id)}${u?.attempts?.length ? ` · ${u.attempts.length} test(s)` : ' · no data yet'}`); }));
+      return h('label', { class: 'card px-4 py-3 mt-3 flex items-center gap-3' }, h('span', { class: 'text-xs font-bold muted uppercase tracking-wider flex-none' }, 'Student'), h('div', { class: 'flex-1 min-w-0' }, sel));
     })(),
     !syncEnabled() ? h('p', { class: 'text-xs muted mt-2 px-1' }, '☁️ Cloud sync is off, so her progress stays on her phone. Set it up once in Controls → Cloud sync (about 5 minutes, free). Until then, she can send you her progress file (Settings → Download my progress file) and you load it with 📄.') : null);
     if (!source) { body.replaceChildren(emptyState('grid', 'Pick a data source', syncEnabled() ? 'Load from the cloud to see her latest progress.' : 'Load a progress file she sent you, or this device\'s data.')); return; }
@@ -286,7 +303,7 @@ async function renderStudent(body, uid, d) {
       h('div', { class: 'min-w-0' }, h('div', { class: 'text-xl font-extrabold truncate' }, nameOf(uid)), h('div', { class: 'text-sm text-white/80' }, `ID ${uid} · ${source.label}`)),
       task ? h('div', { class: 'ml-auto text-right' }, h('div', { class: 'text-3xl font-extrabold' }, `${task.doneCount}/${task.items.length}`), h('div', { class: 'text-xs text-white/80' }, "today's task")) : null),
     h('div', { class: 'grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4' }, stagger(kpis)),
-    h('div', { class: 'grid lg:grid-cols-2 gap-4 items-start' },
+    h('div', { class: 'masonry' },
       card('⏱️ Minutes in app · last 14 days', bars(mins, labels, 'rgb(var(--b500))', v => `${v} min`)),
       card('📝 Tests per day · last 14 days', bars(testsPerDay, labels, '#10b981', v => `${v} test(s)`)),
       card('📈 Score trend (last 12)', recent.length ? bars(recent.map(pctOf), recent.map((_, i) => String(i + 1)), '#f59e0b', v => `${v}%`) : h('p', { class: 'muted text-sm' }, 'No tests yet.')),
@@ -295,15 +312,17 @@ async function renderStudent(body, uid, d) {
           h('div', { class: 'bar' }, h('i', { style: { width: `${pct(v.c, v.t)}%`, background: k === 'Physics' ? '#38bdf8' : k === 'Chemistry' ? '#fbbf24' : '#34d399' } }))))) : h('p', { class: 'muted text-sm' }, 'No answers yet.')),
       card('🎯 Weakest chapters', weak.length ? h('div', { class: 'space-y-2' }, weak.map(x => h('div', { class: 'flex items-center gap-2 text-sm' }, subjChip(x.subject), h('span', { class: 'flex-1 truncate font-semibold' }, x.chapter), h('span', { class: 'tabular text-xs font-bold text-rose-300' }, `${pct(x.c, x.t)}%`)))) : h('p', { class: 'muted text-sm' }, 'Needs at least 2 answers per chapter.')),
       card("✅ Today's task", task ? h('div', { class: 'space-y-1.5' }, h('div', { class: 'font-bold text-sm mb-1' }, task.title), task.items.map(it => h('div', { class: 'flex items-center gap-2 text-sm' }, h('span', null, it.done ? '✅' : '⬜'), h('span', { class: it.done ? 'muted line-through' : '' }, it.label)))) : h('p', { class: 'muted text-sm' }, 'No task set for today.')),
-      card('📋 All attempts', d.attempts.length ? h('div', { class: 'space-y-1.5 max-h-96 overflow-auto' }, [...d.attempts].reverse().map(a =>
+      card('📋 All attempts', pagedList(d.attempts, a =>
         h('a', { href: `#/admin/attempt/${uid}/${a.id}`, class: 'flex items-center gap-3 rounded-xl px-3 py-2 tap', style: { background: 'rgb(var(--line) / .04)' } },
-          h('div', { class: 'min-w-0 flex-1' }, h('div', { class: 'font-bold text-sm truncate' }, a.title), h('div', { class: 'text-[0.7rem] muted' }, `${new Date(a.submittedAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · ${fmtDur(a.elapsedSec)}${a.integrity?.strikes ? ` · ${a.integrity.strikes} exit(s)` : ''}${a.result.excluded ? ` · ${a.result.excluded} OOS` : ''}`)),
-          h('span', { class: `font-extrabold tabular ${pctOf(a) >= 65 ? 'text-emerald-300' : pctOf(a) >= 40 ? 'text-amber-300' : 'text-rose-300'}` }, `${a.result.score}/${a.result.max}`), icon('right', 'w-4 h-4 muted')))) : h('p', { class: 'muted text-sm' }, 'No tests yet.')),
-      card('🛡️ Integrity & activity', h('div', { class: 'space-y-1.5 text-sm max-h-96 overflow-auto' },
+          h('div', { class: 'min-w-0 flex-1' }, h('div', { class: 'font-bold text-sm truncate' }, a.title), h('div', { class: 'text-[0.7rem] muted' }, `${new Date(a.submittedAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · ${fmtDur(a.elapsedSec || 0)}${a.integrity?.strikes ? ` · ⚠️ ${a.integrity.strikes} exit(s)` : ''}`)),
+          h('span', { class: `font-extrabold tabular ${pctOf(a) >= 65 ? 'text-emerald-300' : pctOf(a) >= 40 ? 'text-amber-300' : 'text-rose-300'}` }, `${a.result.score}/${a.result.max}`), icon('right', 'w-4 h-4 muted')),
+        { per: 6, empty: 'No tests yet.', sorts: [['Newest first', (a, b) => b.submittedAt - a.submittedAt], ['Oldest first', (a, b) => a.submittedAt - b.submittedAt], ['Best score', (a, b) => pctOf(b) - pctOf(a)], ['Lowest score', (a, b) => pctOf(a) - pctOf(b)]] })),
+      card('🛡️ Integrity & sign-ins', pagedList(
         [...d.attempts.filter(a => a.integrity?.strikes || a.reason === 'strikes').map(a => ({ t: a.submittedAt, txt: `${a.integrity.strikes} screen exit(s) in "${a.title}"${a.reason === 'strikes' ? ' → auto-submitted' : ''}`, e: '⚠️' })),
           ...d.logins.map(t => ({ t, txt: 'Signed in', e: '🔑' })),
-          ...d.attempts.map(a => ({ t: a.submittedAt, txt: `Finished "${a.title}" · ${a.result.score}/${a.result.max}`, e: '📝' }))]
-          .sort((a, b) => b.t - a.t).slice(0, 40).map(x => h('div', { class: 'flex gap-2' }, h('span', null, x.e), h('span', { class: 'flex-1' }, x.txt), h('span', { class: 'text-[0.7rem] muted whitespace-nowrap' }, relTime(x.t)))))),
+          ...d.attempts.map(a => ({ t: a.submittedAt, txt: `Finished "${a.title}" · ${a.result.score}/${a.result.max}`, e: '📝' }))].sort((a, b) => b.t - a.t),
+        x => h('div', { class: 'flex gap-2 text-sm' }, h('span', null, x.e), h('span', { class: 'flex-1 min-w-0' }, x.txt), h('span', { class: 'text-[0.7rem] muted whitespace-nowrap' }, relTime(x.t))),
+        { per: 8, empty: 'No sign-ins or screen exits recorded yet.' })),
       card('🚩 Marked out of syllabus', Object.keys(d.oos).length ? h('div', { class: 'flex flex-wrap gap-1.5' }, Object.keys(d.oos).map(k => h('span', { class: 'chip chip-soft' }, k.replace('::', ' · ')))) : h('p', { class: 'muted text-sm' }, 'No chapters flagged.'))));
 }
 

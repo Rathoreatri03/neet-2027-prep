@@ -70,6 +70,12 @@ Nothing goes live until you press **Save & publish**. The bar shows **● Unsave
   - **Delete**.
 - **👁 Preview** opens it as she would see it.
 
+The list shows 10 papers per page, sorted the way you pick (newest, oldest, title A–Z or subject). Use the side column to filter:
+- by type, subject or hidden/visible,
+- by day, with the 📅 calendar (days with papers are shaded and show a count; tap a day to see only its papers, tap again to clear).
+
+Her DPPs and Exams pages use the same layout: a subject filter, a calendar, sorting and pages. The Dashboard and Controls → Students use a **student dropdown** to pick one person.
+
 **New papers go to** sets who automatically gets every new paper. Untick someone to give them only what you assign. A student opening a link to a paper that isn't theirs sees "Not assigned to you".
 
 ## 4. Test rules

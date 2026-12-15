@@ -1,4 +1,4 @@
-import { h, icon, rich, subjChip, diffChip, emptyState, LETTERS, shuffle, toast, fill } from '../ui.js';
+import { h, icon, rich, subjChip, diffChip, emptyState, LETTERS, shuffle, toast, fill, pager, pageSlice } from '../ui.js';
 import * as store from '../store.js';
 import { practiceDuration } from './prestart.js';
 import { refreshChrome } from '../main.js';
@@ -7,6 +7,8 @@ const TABS = ['To fix', 'Bookmarked', 'Mastered'];
 const SUBJ = ['All', 'Physics', 'Chemistry', 'Biology'];
 let tab = 'To fix';
 let subj = 'All';
+let page = 0;
+const PER = 8;
 
 export default function mistakes(view) {
   view.append(h('div', { class: 'mb-4 fade-up' },
@@ -40,11 +42,11 @@ export default function mistakes(view) {
     fill(body, 
       h('div', { class: 'grid grid-cols-3 gap-2 mb-3' }, TABS.map(t => h('button', {
         class: `card py-3 text-center transition ${t === tab ? 'ring-2 ring-brand-400/70' : ''}`,
-        onclick: () => { tab = t; render(); },
+        onclick: () => { tab = t; page = 0; render(); },
       }, h('div', { class: `text-2xl font-extrabold ${t === 'To fix' ? 'text-rose-300' : t === 'Bookmarked' ? 'text-brand-300' : 'text-emerald-300'}` }, String(n(t))), h('div', { class: 'text-[0.7rem] font-bold muted' }, t)))),
-      h('div', { class: 'seg mb-3' }, SUBJ.map(s => h('button', { 'aria-pressed': String(s === subj), onclick: () => { subj = s; render(); } }, s))),
+      h('div', { class: 'seg mb-3' }, SUBJ.map(s => h('button', { 'aria-pressed': String(s === subj), onclick: () => { subj = s; page = 0; render(); } }, s))),
       list.length ? h('div', { class: 'mb-4' }, practiceBtn) : null,
-      list.length ? h('div', { class: 'space-y-3' }, list.map(card)) : emptyState(tab === 'Mastered' ? 'trophy' : 'target',
+      list.length ? h('div', { class: 'space-y-3' }, (page = Math.min(page, Math.ceil(list.length / PER) - 1), pageSlice(list, page, PER).map(card)), pager(list.length, page, PER, p => { page = p; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); })) : emptyState(tab === 'Mastered' ? 'trophy' : 'target',
         tab === 'To fix' ? 'No mistakes to fix 🎉' : tab === 'Bookmarked' ? 'No bookmarks yet' : 'Nothing mastered yet',
         tab === 'To fix' ? 'Wrong and skipped questions from your DPPs will appear here automatically.'
           : tab === 'Bookmarked' ? 'Tap the bookmark button during a test to save tricky questions here.'
