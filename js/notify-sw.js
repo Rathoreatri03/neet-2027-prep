@@ -20,7 +20,10 @@ async function onPush() {
     } catch { /* offline: generic reminder below */ }
   }
   const shown = await readJSON('shown', []);
-  const fresh = (msgs || []).filter(m => m && m.id && !shown.includes(m.id)).slice(-3);
+  // pushes held back by the phone arrive together: show only the newest alarm and the newest message
+  const all = (msgs || []).filter(m => m && m.id && !shown.includes(m.id));
+  const lastAlarm = all.filter(m => m.alarm).slice(-1), lastMsg = all.filter(m => !m.alarm).slice(-1);
+  const fresh = [...lastMsg, ...lastAlarm];
   const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   const open = wins.find(w => w.visibilityState === 'visible');
   if (open && fresh.length) {
@@ -29,16 +32,19 @@ async function onPush() {
   } else if (fresh.length) {
     for (const m of fresh) {
       await self.registration.showNotification(`${m.ic || '🔔'} NEET'27 DPP`, {
-        body: m.text, tag: m.alarm ? 'neet27-alarm' : 'neet27-msg', renotify: true, // one alarm and one message in the phone's bar (newest replaces older), full list in the app's 🔔 icon: '../icon.svg', badge: '../icon.svg', data: { href: m.href || '#/today', msg: m },
+        // one alarm and one message in the phone's bar (newest replaces older), full list in the app's 🔔
+        body: m.text, tag: m.alarm ? 'neet27-alarm' : 'neet27-msg', renotify: true, icon: '../icon.svg', badge: '../icon.svg', data: { href: m.href || '#/today', msg: m },
         vibrate: m.alarm ? [500, 200, 500, 200, 500, 600, 500] : [200, 100, 200], requireInteraction: !!m.alarm,
       });
     }
   } else if (msgs === null) {
     await self.registration.showNotification("⏰ NEET'27 DPP", { body: 'Time to study! Open the app for your plan.', tag: 'study-reminder', icon: '../icon.svg', data: { href: '#/today' } });
   }
-  if (fresh.length) await writeJSON('shown', [...shown, ...fresh.map(m => m.id)].slice(-150));
+  if (all.length) await writeJSON('shown', [...shown, ...all.map(m => m.id)].slice(-150));
 }
-self.addEventListener('push', e => e.waitUntil(onPush()));
+// one push at a time, so a burst of held-back pushes never shows (or rings) the same alarm twice
+let chain = Promise.resolve();
+self.addEventListener('push', e => { chain = chain.then(onPush, onPush).catch(() => {}); e.waitUntil(chain); });
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();

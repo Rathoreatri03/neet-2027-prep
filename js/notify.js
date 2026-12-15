@@ -369,7 +369,8 @@ function beep(ctx, t0) {
 export function ringAlarm(text) {
   if (document.body.classList.contains('testing')) return; // never disturb a running test (it stays in the 🔔)
   if (document.visibilityState !== 'visible') { pendingRing = text; return; }
-  ringing?.stop();
+  // already ringing: show the newest text, don't start a second alarm on top
+  if (ringing) { const t = document.querySelector('.alarm-ring .alarm-text'); if (t) t.textContent = text; return; }
   let timer = null, buzz = null;
   const ctx = audio();
   if (ctx) { const loop = () => { if (ctx.state === 'running') beep(ctx, ctx.currentTime + 0.02); else ctx.resume?.(); }; loop(); timer = setInterval(loop, 750); }
@@ -381,7 +382,7 @@ export function ringAlarm(text) {
     h('div', { class: 'alarm-card' },
       h('div', { class: 'alarm-bell' }, '⏰'),
       h('div', { class: 'text-[0.7rem] uppercase tracking-[0.2em] font-extrabold muted' }, `Study alarm · ${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`),
-      h('div', { class: 'text-lg font-extrabold leading-snug mt-2 break-words' }, text),
+      h('div', { class: 'alarm-text text-lg font-extrabold leading-snug mt-2 break-words' }, text),
       h('div', { class: 'grid gap-2 mt-5' },
         h('button', { type: 'button', class: 'btn btn-primary py-3 text-base', onclick: () => { stop(); location.hash = '#/today'; } }, "✅ I'm studying now"),
         h('button', { type: 'button', class: 'btn btn-ghost py-2.5', onclick: () => { stop(); if (me) write(SNOOZE(me.uid), { text, at: Date.now() + 10 * 60000 }); toast('😴 OK, ringing again in 10 minutes.', '', 3000); } }, '😴 Snooze 10 min'))));
@@ -500,7 +501,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
   const me = student();
   if (!Array.isArray(msgs) || !me) return;
   add(me.uid, msgs.map(m => ({ id: m.id, at: m.at || Date.now(), ic: m.ic || '🔔', text: m.text, href: m.href || '#/today' })));
-  const ring = msgs.find(m => m.alarm);
+  const ring = msgs.filter(m => m.alarm).slice(-1)[0]; // only the newest alarm rings
   if (ring) ringAlarm(ring.text);
   else if (msgs[0]) toast(`${msgs[0].ic || '🔔'} ${String(msgs[0].text).slice(0, 90)}`, '', 3500);
 });
