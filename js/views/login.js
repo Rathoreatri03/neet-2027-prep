@@ -3,6 +3,7 @@ import { signIn, setAdminKey, openToken } from '../auth.js';
 import { setGhToken } from '../github.js';
 import { onSignedIn } from '../main.js';
 import { getConfig } from '../config.js';
+import { rememberSyncKey } from '../sync.js';
 
 const QUOTES = [
   'Small daily progress becomes a big rank.',
@@ -31,6 +32,7 @@ export default function login(view) {
           const vault = (getConfig().users || []).find(u => u.id === s.uid)?.vault;
           if (vault) { btn.firstChild.textContent = 'Unlocking publishing…'; const t = await openToken(vault, pw.value); if (t) setGhToken(t); }
         }
+        else { btn.firstChild.textContent = 'Getting your progress…'; await rememberSyncKey(s.uid, pw.value); }
         pw.value = '';
         onSignedIn(s);
       } catch (ex) {

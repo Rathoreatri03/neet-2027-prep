@@ -41,7 +41,12 @@ body {
   overscroll-behavior-y: none;
   min-height: 100vh;
 }
-.safe-top { padding-top: env(safe-area-inset-top); }
+:root { --sat: env(safe-area-inset-top, 0px); }
+.safe-top { padding-top: var(--sat); }
+/* toasts sit below the phone's top bar, never over its buttons, and never catch taps */
+#toast-root { top: calc(var(--sat) + 4.25rem); }
+@media (min-width: 1024px) { #toast-root { top: .75rem; } }
+#toast-root, #toast-root .toast { pointer-events: none; }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 .glass-bar { background: rgb(var(--bg) / .84); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
 
@@ -464,7 +469,7 @@ h1 { overflow-wrap: anywhere; }
 .fr-q .katex-display, .fr-opt .katex-display { overflow-x: auto; overflow-y: hidden; }
 .fr-opt { overflow-wrap: anywhere; }
 /* ===== Strict exam rules: focus-tracker look-away banner, sped-up clock, live exam window, admin rules sheet ===== */
-.focus-alert { position: fixed; z-index: 45; left: 0; right: 0; top: calc(3.9rem + env(safe-area-inset-top)); display: flex; justify-content: center; padding: 0 .75rem; pointer-events: none; }
+.focus-alert { position: fixed; z-index: 45; left: 0; right: 0; top: calc(3.9rem + var(--sat)); display: flex; justify-content: center; padding: 0 .75rem; pointer-events: none; }
 .focus-alert.hidden { display: none; }
 .focus-alert-box { display: flex; align-items: center; gap: .7rem; width: 100%; max-width: 34rem; padding: .7rem .9rem; border-radius: 1.1rem; color: #fff; background: linear-gradient(135deg, rgb(217 119 6 / .97), rgb(234 88 12 / .97)); border: 1px solid rgb(255 255 255 / .25); box-shadow: 0 14px 40px -10px rgb(234 88 12 / .7); animation: focusPulse 1.4s ease-in-out infinite; }
 .focus-alert.cut .focus-alert-box { background: linear-gradient(135deg, rgb(225 29 72 / .97), rgb(190 18 60 / .97)); box-shadow: 0 14px 40px -10px rgb(225 29 72 / .75); }
@@ -524,3 +529,15 @@ details > summary { display: flex; align-items: center; justify-content: space-b
 details > summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin-right: .25rem; border: solid rgb(var(--mut)); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
 details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 input[type=date].input, input[type=datetime-local].input { min-height: 2.75rem; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
+
+@media (max-width: 639.98px) { .sheet { max-height: min(88vh, calc(100dvh - var(--sat) - 1rem)); } }
+
+/* downloads panel (PDFs are made bit by bit; the app stays usable) */
+.dl-panel { position: fixed; z-index: 80; right: .75rem; bottom: calc(5.5rem + env(safe-area-inset-bottom)); width: min(20rem, calc(100vw - 1.5rem)); background: rgb(var(--s2)); color: rgb(var(--fg)); border: 1px solid rgb(var(--line) / .12); border-radius: 1rem; box-shadow: 0 14px 40px rgb(0 0 0 / .25); padding: .6rem .75rem; display: flex; flex-direction: column; gap: .55rem; }
+@media (min-width: 1024px) { .dl-panel { bottom: 1rem; } }
+.dl-title { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--mut)); }
+.dl-name { font-weight: 700; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-sub { font-size: .72rem; color: rgb(var(--mut)); margin-top: .1rem; }
+.dl-row.bad .dl-sub { color: #f43f5e; } .dl-row.done .dl-sub { color: #10b981; }
+.dl-bar { height: .3rem; border-radius: 99px; background: rgb(var(--line) / .08); overflow: hidden; margin-top: .3rem; }
+.dl-bar i { display: block; height: 100%; background: rgb(var(--b500)); transition: width .3s; }

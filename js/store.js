@@ -160,6 +160,49 @@ export function applyPaperOosAll(isMarked) {
   return touched.length;
 }
 
+/**
+ * Progress from her other devices (cloud rows, oldest first) → this device. Tests are added (or replaced by a newer copy),
+ * study time takes the larger number per day, sign-ins are merged, task ticks and her chapter list take the latest copy
+ * unless this device still has an unsent change. The mistake bank is rebuilt from all tests. Returns true if anything changed.
+ */
+export function mergeRemote(rows, waiting = [], resetAt = 0) {
+  const rev = a => Math.max(+a.submittedAt || 0, ...Object.values(a.oosAt || {}).map(Number));
+  const pend = new Set(waiting.map(x => `${x.type}|${x.id}`));
+  let changed = false, retest = false;
+  const s = state;
+  const lastTicks = {}; let lastOos = null;
+  for (const r of rows) {
+    const x = r.data || {};
+    if ((Date.parse(r.ts) || 0) < resetAt) continue; // before the mentor's last "fresh start"
+    if (r.type === 'attempt' && x.id && x.result && Array.isArray(x.questions)) {
+      const k = s.attempts.findIndex(a => a.id === x.id);
+      if (k < 0) { s.attempts.push(x); changed = retest = true; }
+      else if (rev(x) > rev(s.attempts[k]) && !pend.has(`attempt|${x.id}`)) { s.attempts[k] = x; changed = retest = true; }
+    } else if (r.type === 'usage' && x.date && (+x.seconds || 0) > (s.usage[x.date] || 0)) { s.usage[x.date] = +x.seconds; changed = true; }
+    else if (r.type === 'login' && +x.at && !s.logins.includes(+x.at)) { s.logins.push(+x.at); changed = true; }
+    else if (r.type === 'tasks' && x.date) lastTicks[x.date] = x.done || [];
+    else if (r.type === 'oos') lastOos = x.chapters || [];
+  }
+  for (const [d, done] of Object.entries(lastTicks)) {
+    if (pend.has(`tasks|${d}`)) continue;
+    const want = Object.fromEntries(done.map(i => [i, true]));
+    if (JSON.stringify(Object.keys(want).sort()) !== JSON.stringify(Object.keys(s.ticks[d] || {}).sort())) { s.ticks[d] = want; changed = true; }
+  }
+  if (lastOos && !pend.has('oos|chapters')) {
+    const want = Object.fromEntries(lastOos.map(c => [c, true]));
+    if (JSON.stringify(Object.keys(want).sort()) !== JSON.stringify(Object.keys(s.oos).sort())) { s.oos = want; changed = true; }
+  }
+  if (!changed) return false;
+  s.logins.sort((a, b) => a - b); if (s.logins.length > 300) s.logins = s.logins.slice(-300);
+  if (retest) {
+    s.attempts.sort((a, b) => a.submittedAt - b.submittedAt);
+    s.mistakes = {};
+    for (const a of s.attempts) a.questions.forEach((q, i) => { if (!isOut(a, i)) noteQuestion(s, a, i); });
+  }
+  persist();
+  return true;
+}
+
 export const attemptsFor = id => state.attempts.filter(a => a.dppId === id);
 export const attemptById = id => state.attempts.find(a => a.id === id);
 export const activeMistakeCount = () => Object.values(state.mistakes).filter(m => !m.mastered && (m.wrong || m.skipped)).length;

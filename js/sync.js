@@ -2,6 +2,7 @@
 // Her device saves everything locally first (instant, works offline), then pushes each event to the sheet
 // within about a second. The admin dashboard reads the sheet live.
 import { getConfig } from './config.js';
+import { pbkdf2, sha256 } from './auth.js';
 
 const OUTBOX = uid => `neet27:outbox:v1:${uid}`;
 const LAST_OK = uid => `neet27:lastSync:v1:${uid}`;
@@ -111,3 +112,27 @@ export async function testSync(url, key) {
     return { ok: false, msg: /Failed to fetch|NetworkError|Load failed/.test(e.message) ? 'Could not reach it. In the deployment, set "Who has access" to Anyone, then copy the new /exec URL.' : e.message };
   }
 }
+
+// ---------- her other devices: download her own progress (needs the script version with "mine") ----------
+const SK = uid => `neet27:sk:v1:${uid}`;
+/** At sign-in (the only time the password is known): a key from her password, the same on every device. */
+export async function rememberSyncKey(uid, password) {
+  try { localStorage.setItem(SK(uid), await pbkdf2(password, await sha256(`neet27-sync|${uid}`), 150000)); } catch { /* old browser */ }
+}
+export const forgetSyncKey = uid => localStorage.removeItem(SK(uid));
+export const hasSyncKey = uid => !!localStorage.getItem(SK(uid));
+export let pullStatus = '';
+/** Her rows from the sheet, or null (sync off, no key, older script, offline). */
+export async function pullMine(uid) {
+  const key = localStorage.getItem(SK(uid));
+  const fp = String((getConfig().users || []).find(u => u.id === uid)?.hash || '').slice(0, 16);
+  if (!syncEnabled() || !key || !fp || !navigator.onLine) { pullStatus = !key ? 'nokey' : 'off'; return null; }
+  try {
+    const j = await call(syncUrl(), { action: 'mine', user: uid, fp, key });
+    if (!j.ok) { pullStatus = j.error === 'unknown action' ? 'oldscript' : j.error || 'error'; return null; }
+    pullStatus = 'ok';
+    return j.rows || [];
+  } catch { pullStatus = 'offline'; return null; }
+}
+/** Items still waiting to be sent from this device (they win over the cloud copy). */
+export const outboxItems = uid => readBox(OUTBOX(uid));

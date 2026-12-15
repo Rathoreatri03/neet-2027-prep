@@ -26,6 +26,8 @@ let baseline = null;
 let calib = [];
 let closedSince = null;
 let lastState = 'absent';
+const previews = new Set();      // <video> previews showing the stream (re-attached after a camera restart)
+let failCount = 0, lastFrameT = -1, sameFrames = 0, reviving = null;
 
 export const isRunning = () => !!stream;
 export const getStream = () => stream;
@@ -71,6 +73,7 @@ const SIM = (() => {
 let simState = 'focused';
 if (SIM) window.__neetAttentionTest = { set: st => { simState = st; }, get: () => simState };
 
+let delegateUsed = 'GPU';
 export async function loadModel(onProgress = () => {}) {
   if (SIM) { landmarker ||= { sim: true }; return landmarker; }
   if (landmarker) return landmarker;
@@ -84,25 +87,58 @@ export async function loadModel(onProgress = () => {}) {
       runningMode: 'VIDEO', numFaces: 1,
       outputFaceBlendshapes: true,
     });
-    try { landmarker = await vision.FaceLandmarker.createFromOptions(files, opts('GPU')); }
-    catch { landmarker = await vision.FaceLandmarker.createFromOptions(files, opts('CPU')); }
+    if (delegateUsed === 'GPU') {
+      try { landmarker = await vision.FaceLandmarker.createFromOptions(files, opts('GPU')); }
+      catch { delegateUsed = 'CPU'; landmarker = await vision.FaceLandmarker.createFromOptions(files, opts('CPU')); }
+    } else landmarker = await vision.FaceLandmarker.createFromOptions(files, opts('CPU'));
     return landmarker;
   })();
   try { return await loading; } finally { loading = null; }
 }
 
 export async function startCamera() {
-  if (stream) return stream;
+  if (stream && streamOk()) return stream;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera is not available in this browser.');
   stream = await navigator.mediaDevices.getUserMedia({
     video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 24 } },
     audio: false,
   });
-  video = document.createElement('video');
+  video ||= document.createElement('video');
   video.muted = true; video.playsInline = true; video.setAttribute('playsinline', '');
   video.srcObject = stream;
   await video.play().catch(() => {});
+  for (const v of previews) { if (!v.isConnected) { previews.delete(v); continue; } v.srcObject = stream; v.play().catch(() => {}); }
+  lastFrameT = -1; sameFrames = 0;
   return stream;
+}
+const streamOk = () => !!stream && stream.active && stream.getVideoTracks().some(t => t.readyState === 'live' && !t.muted);
+
+/**
+ * After she switches app / locks the phone the browser may pause the video, mute or end the camera,
+ * or lose the tracker's GPU context. Bring everything back (called on return and whenever frames stop).
+ */
+export function revive(force = false) {
+  if (!stream || reviving || SIM) return reviving;
+  reviving = (async () => {
+    try {
+      if (force && stream) { stream.getTracks().forEach(t => t.stop()); }
+      if (force || !streamOk()) await startCamera();
+      else {
+        if (video?.paused) await video.play().catch(() => {});
+        for (const v of previews) if (v.isConnected && v.paused) v.play().catch(() => {});
+      }
+      if (failCount >= 3 && landmarker && !landmarker.sim) { // tracker broken (GPU context lost): rebuild it on the CPU
+        try { landmarker.close?.(); } catch { /* already gone */ }
+        landmarker = null; delegateUsed = 'CPU'; failCount = 0;
+        await loadModel();
+      }
+    } catch { /* camera refused right now: try again on the next sample */ }
+  })().finally(() => { reviving = null; });
+  return reviving;
+}
+for (const ev of ['visibilitychange', 'pageshow', 'focus']) {
+  (ev === 'visibilitychange' ? document : window).addEventListener(ev, () => { if (document.visibilityState === 'visible' && stream) setTimeout(revive, 250); });
 }
 
 /** A <video> element showing the same stream (for previews). */
@@ -110,6 +146,7 @@ export function previewEl() {
   const v = document.createElement('video');
   v.muted = true; v.autoplay = true; v.playsInline = true; v.setAttribute('playsinline', '');
   if (stream) { v.srcObject = stream; v.play().catch(() => {}); }
+  previews.add(v);
   return v;
 }
 
@@ -128,6 +165,7 @@ export function stopCamera() {
   stream?.getTracks().forEach(t => t.stop());
   stream = null;
   if (video) { video.srcObject = null; video = null; }
+  previews.clear(); failCount = 0;
   recalibrate();
 }
 
@@ -158,9 +196,14 @@ function sample() {
     listener?.({ state: simState, calibrated: true });
     return;
   }
-  if (!landmarker || !video || video.readyState < 2 || document.visibilityState !== 'visible') return;
+  if (document.visibilityState !== 'visible' || !video) return;
+  // camera frozen (paused, muted, ended) or tracker failing → revive instead of sitting stuck
+  if (video.currentTime === lastFrameT) sameFrames++; else { sameFrames = 0; lastFrameT = video.currentTime; }
+  if (sameFrames > 16) { sameFrames = 0; revive(true); return; } // frozen ~5 s even while 'playing': restart the camera
+  if (!streamOk() || video.paused || video.readyState < 2 || sameFrames > 6 || failCount >= 3) { revive(); if (!landmarker || video.readyState < 2) return; }
+  if (!landmarker || landmarker.sim) return;
   let res;
-  try { res = landmarker.detectForVideo(video, performance.now()); } catch { return; }
+  try { res = landmarker.detectForVideo(video, performance.now()); failCount = 0; } catch { failCount++; return; }
   let state;
   if (!res.faceLandmarks?.length) {
     state = 'absent';

@@ -4,7 +4,7 @@ import { loadConfig, getConfig, isPaperOos } from './config.js';
 import { clearDataCache } from './api.js';
 import { session, signOut, authEnabled } from './auth.js';
 import { applyPrefs, setUserTheme } from './prefs.js';
-import { startSync, flush, backfill } from './sync.js';
+import { startSync, flush, backfill, pullMine, outboxItems, forgetSyncKey } from './sync.js';
 import login from './views/login.js';
 import home from './views/home.js';
 import dpps from './views/dpps.js';
@@ -171,12 +171,32 @@ export function onSignedIn(s) {
   store.init(s.uid, resetAtOf(s.uid));
   store.recordLogin();
   buildNav();
-  if (me.role !== 'admin') { startSync(s.uid); applyMentorOos(); backfill(s.uid, store.get()); store.logActivity('open', { how: 'signed in' }); refreshNotifications(); }
+  if (me.role !== 'admin') { startSync(s.uid); applyMentorOos(); backfill(s.uid, store.get()); store.logActivity('open', { how: 'signed in' }); refreshNotifications(); pullOthers(true); }
   location.hash = s.role === 'admin' ? '#/admin' : '#/today';
+}
+
+// Her progress from her other phone/laptop (cloud) → this device.
+let pulling = null, lastPull = 0;
+function pullOthers(force = false) {
+  if (!me || me.role === 'admin' || pulling || (!force && Date.now() - lastPull < 45000)) return pulling;
+  lastPull = Date.now();
+  const uid = me.uid;
+  pulling = (async () => {
+    const rows = await pullMine(uid);
+    if (!rows || !me || me.uid !== uid) return false;
+    const changed = store.mergeRemote(rows, outboxItems(uid), resetAtOf(uid));
+    if (!changed) return false;
+    applyMentorOos();
+    refreshChrome();
+    if (current !== 'test' && ['today', 'dpps', 'exams', 'mistakes', 'result', 'vault', 'paper'].includes(current)) route();
+    return true;
+  })().finally(() => { pulling = null; });
+  return pulling;
 }
 
 export function doSignOut() {
   flush();
+  if (me && me.role !== 'admin') forgetSyncKey(me.uid);
   signOut();
   me = null;
   location.hash = '#/login';
@@ -208,17 +228,32 @@ async function refreshData(force = false) {
   if (me && me.role !== 'admin') refreshNotifications();
   if (me && store.applyReset(resetAtOf(me.uid))) { refreshChrome(); if (current !== 'test') route(); return; }
   const remarked = me && me.role !== 'admin' ? applyMentorOos() : 0;
-  if (me && me.role !== 'admin') { backfill(me.uid, store.get()); flush(); } // sync just switched on, or retry
+  if (me && me.role !== 'admin') { backfill(me.uid, store.get()); flush(); pullOthers(); } // sync just switched on, or retry
   if ((before !== after && ['today', 'dpps', 'exams'].includes(current)) || (remarked && ['today', 'dpps', 'exams', 'result', 'mistakes'].includes(current))) route();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); });
 setInterval(() => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); }, 5 * 60000);
 
+// Home-screen app on phones that draw it under the status bar but report no safe area (some Android versions):
+// keep the top bar below the clock/battery so its buttons stay tappable.
+function fixStatusBar() {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden';
+  document.body.append(probe);
+  const env = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+  probe.remove();
+  const under = standalone && env === 0 && innerHeight >= screen.height - 8 && innerWidth < 1024;
+  document.documentElement.style.setProperty('--sat', under ? '28px' : 'env(safe-area-inset-top, 0px)');
+}
+fixStatusBar();
+addEventListener('resize', fixStatusBar);
+
 (async function boot() {
   applyPrefs();
   await loadConfig();
   me = session();
-  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid, resetAtOf(me.uid)); buildNav(); if (me.role !== 'admin') { startSync(me.uid); applyMentorOos(); backfill(me.uid, store.get()); store.logActivity('open', { how: 'opened the app' }); initNotify(); refreshNotifications(); } }
+  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid, resetAtOf(me.uid)); buildNav(); if (me.role !== 'admin') { startSync(me.uid); applyMentorOos(); backfill(me.uid, store.get()); store.logActivity('open', { how: 'opened the app' }); initNotify(); refreshNotifications(); pullOthers(true); } }
   if (!authEnabled() && me) { /* open mode */ }
   window.addEventListener('hashchange', route);
   window.addEventListener('storage', e => { if (e.key?.startsWith('neet27:')) refreshChrome(); });

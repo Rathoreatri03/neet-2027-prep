@@ -39,7 +39,7 @@ export default function test(view) {
   const camBubble = h('div', { class: 'cam-bubble hidden', title: 'Focus tracker' });
   const qCounter = h('div', { class: 'text-xs font-bold muted truncate' });
   const progress = h('i', { style: { background: 'linear-gradient(90deg,#a78bfa,#38bdf8)', width: '0%' } });
-  const nudge = h('div', { class: 'hidden fixed top-20 inset-x-0 z-40 flex justify-center px-4 pointer-events-none' },
+  const nudge = h('div', { style: { top: 'calc(var(--sat) + 5rem)' }, class: 'hidden fixed inset-x-0 z-40 flex justify-center px-4 pointer-events-none' },
     h('div', { class: 'toast warn' }, '👀 Eyes on the question! Your focus is drifting.'));
   const alertHead = h('div', { class: 'font-extrabold text-[0.95rem] leading-tight' }, '👀 Look at the screen!');
   const alertSub = h('div', { class: 'text-xs font-semibold leading-snug mt-0.5' });
