@@ -165,6 +165,12 @@
         "id": "n_mxp2j0eg_8du0",
         "at": 1797361327816,
         "text": "{nick} wake up for study"
+      },
+      {
+        "id": "n_mxp2leso_brj0",
+        "at": 1797361439784,
+        "text": "⏰ Study time, {nick}! Open today's DPP and start now.",
+        "alarm": true
       }
     ]
   }
