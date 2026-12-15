@@ -48,7 +48,7 @@ export function session() {
   if (!s) return null;
   const u = (getConfig().users || []).find(x => x.id === s.uid);
   if (!u || u.hash.slice(0, 16) !== s.fp || Date.now() - s.at > MAX_AGE) { signOut(); return null; }
-  return { ...s, name: u.name, nickname: u.nickname || '', role: u.role };
+  return { ...s, name: u.name, nickname: u.nickname || '', theme: u.theme || '', role: u.role };
 }
 
 export function signOut() {

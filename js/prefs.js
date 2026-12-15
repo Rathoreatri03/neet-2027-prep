@@ -10,9 +10,13 @@ export const THEMES = [
 export const SIZES = [{ id: 's', name: 'Small' }, { id: 'm', name: 'Normal' }, { id: 'l', name: 'Large' }, { id: 'xl', name: 'Extra large' }];
 const PX = { s: '15px', m: '16px', l: '17.5px', xl: '19px' };
 
+// The admin can give each user a default theme (config users[].theme); her own choice always wins.
+let userTheme = null;
+export function setUserTheme(t) { userTheme = THEMES.some(x => x.id === t) ? t : null; }
 export function getPrefs() {
-  try { return { theme: 'midnight', size: 'm', motion: 'full', ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
-  catch { return { theme: 'midnight', size: 'm', motion: 'full' }; }
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
+  return { size: 'm', motion: 'full', ...saved, theme: saved.theme || userTheme || 'midnight' };
 }
 export function setPrefs(patch) {
   const p = { ...getPrefs(), ...patch };
@@ -24,6 +28,7 @@ export function applyPrefs(p = getPrefs()) {
   const t = THEMES.find(x => x.id === p.theme) || THEMES[0];
   const el = document.documentElement;
   el.setAttribute('data-theme', t.id);
+  try { localStorage.setItem('neet27:themeCache', t.id); } catch {}
   el.setAttribute('data-mode', t.mode);
   el.style.fontSize = PX[p.size] || PX.m;
   if (p.motion === 'reduce') el.setAttribute('data-motion', 'reduce'); else el.removeAttribute('data-motion');

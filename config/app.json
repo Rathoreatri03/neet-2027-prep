@@ -41,14 +41,15 @@
       "role": "student",
       "salt": "86705ef86e97e89a8b8434c2cd9bafe0",
       "hash": "f5492f6bf40f42a3693c3567e64272ecf3f7b6172c427bd119b17a32dda46e00",
-      "nickname": "Radha"
+      "nickname": "Radha",
+      "theme": "mint"
     },
     {
       "id": "admin",
       "name": "Admin",
       "role": "admin",
-      "salt": "45c0a7e6cbb9357aa9cb082dbe86ca7f",
-      "hash": "d5ad577c4d34297673b808d4cb55e40463f366d60dd67634b70574f8bf5a3322"
+      "salt": "4896c85a7523124b4b4e898313819fac",
+      "hash": "15184d6ba41db41067552e7f85cfea505715668b7a22ec0ff83e2b612e407c6d"
     }
   ],
   "rules": {

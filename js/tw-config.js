@@ -5,7 +5,9 @@
   var SIZES = { s: '15px', m: '16px', l: '17.5px', xl: '19px' };
   var p = {};
   try { p = JSON.parse(localStorage.getItem('neet27:prefs:v1') || '{}') || {}; } catch (e) {}
-  var theme = THEMES[p.theme] ? p.theme : 'midnight';
+  var cached = null;
+  try { cached = localStorage.getItem('neet27:themeCache'); } catch (e) {}
+  var theme = THEMES[p.theme] ? p.theme : THEMES[cached] ? cached : 'midnight';
   var el = document.documentElement;
   el.setAttribute('data-theme', theme);
   el.setAttribute('data-mode', THEMES[theme]);

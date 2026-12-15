@@ -30,13 +30,24 @@ The token stays only on that device. Do this once on each device you manage from
 
 You can make as many DPPs per topic as you like; just keep the id unique (for example `2026-12-16-phy-ch1-t1-b`).
 
+## 2b. Assign a new exam (step by step, tested end to end)
+1. **Create** → choose **🏆 Test / Exam**. Tick chapters: one chapter, several, or **☑ Whole syllabus**. You can tick single topics inside a chapter by opening it with ›.
+2. Set **Questions** (e.g. 45 or 180), the **Date**, and **Opens at (IST)**. Optionally add a title and instructions.
+3. Get the questions:
+   - **🤖 Copy AI prompt** → paste it into the AI → copy its JSON → **Upload** → paste.
+   - **🔀 Shuffle from my question bank** → goes straight to Upload, already filled in.
+4. **Upload** checks everything and shows each question with its answer. Leave **"Also add to the daily task on <date>"** ticked → **Publish**.
+5. She sees it in that day's task and under **Exams → Upcoming** with a countdown. It stays **locked** until the opening time, then unlocks on its own. When it's done, it is scored out of 4 × the number of questions (−1 per wrong answer, out-of-syllabus flags excluded) and appears on your Dashboard.
+
+You don't need to ask her to reload. An open app picks up new tasks, DPPs and exams within about a minute, and immediately whenever she switches back to it.
+
 ## 3. Personal touches
 In **Controls → Home screen**:
 - **Announcement**, **quotes** and **cheering messages**. `{nick}` becomes her nickname (Radha) and `{name}` her full name (Dr. Sonali Gupta).
 - **Daily goals**: study minutes and questions. These can be overridden per day in the task editor.
 - **All wording** on her home screen (task badge, all-done message, no-task message).
 
-In **Controls → Users**, use **Edit** to change the display name or nickname, and **Reset password** to change her password. Her ID and password are managed only by you; she cannot change them.
+In **Controls → Users**, **Edit** changes the display name, nickname and **default theme** (hers is `mint`; she can still pick another in Settings). **Reset password** changes a password and signs that person out everywhere. Her ID and password are managed only by you; she cannot change them.
 
 ## 4. Test rules
 In **Controls → Test rules**, set these separately for DPPs and for exams:
@@ -44,6 +55,14 @@ In **Controls → Test rules**, set these separately for DPPs and for exams:
 - forced fullscreen
 - how many exits before the test is auto-submitted
 - the focus camera (off, optional or required)
+
+## 4b. What she sees
+- **Today:** greeting with her nickname, your announcement, today's task (with goals) and a small progress card.
+- **DPP:** search box, date chips (Today, Yesterday, recent days) plus a date picker, subject and status filters, grouped by day.
+- **Exams:** Open / Upcoming (locked, with countdown and syllabus) / Done.
+- **Syllabus:** every NCERT chapter and topic, PDFs, and "mark out of syllabus".
+- **Mistakes:** everything she got wrong, to re-practise.
+- **Settings:** theme, text size and animations only.
 
 ## 5. Monitoring (Dashboard)
 The dashboard shows:

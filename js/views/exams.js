@@ -58,6 +58,11 @@ export default async function exams(view) {
 
   const body = h('div');
   view.append(body);
+  {
+    const doneIds = new Set(store.get().attempts.map(a => a.dppId));
+    const hasOpen = list.some(e => isOpen(e) && !doneIds.has(e.id));
+    if (tab === 'open' && !hasOpen) tab = list.some(e => !isOpen(e)) ? 'upcoming' : 'done';
+  }
   const render = () => {
     const done = new Set(store.get().attempts.map(a => a.dppId));
     const groups = {

@@ -387,11 +387,14 @@ async function controls(view) {
   const userBox = h('div', { class: 'space-y-2' });
   const me = session();
   const drawUsers = () => userBox.replaceChildren(...(draft.users ||= []).map((u, i) => h('div', { class: 'flex items-center gap-2 rounded-xl px-3 py-2', style: { background: 'rgb(var(--line) / .04)' } },
-    h('div', { class: 'min-w-0 flex-1' }, h('div', { class: 'font-bold text-sm truncate' }, u.name), h('div', { class: 'text-[0.7rem] muted' }, `ID ${u.id} · ${u.role}${u.nickname ? ` · nickname “${u.nickname}”` : ''}`)),
+    h('div', { class: 'min-w-0 flex-1' }, h('div', { class: 'font-bold text-sm truncate' }, u.name), h('div', { class: 'text-[0.7rem] muted' }, `ID ${u.id} · ${u.role}${u.nickname ? ` · “${u.nickname}”` : ''}${u.theme ? ` · ${u.theme} theme` : ''}`)),
     h('button', { class: 'btn btn-ghost py-1.5 text-xs', onclick: async () => {
       const name = await askText('Display name', 'Shown on her home screen, e.g. "Dr. Sonali Gupta".', 'text', u.name); if (name == null) return;
       const nick = await askText('Nickname', 'Used in cheering messages ({nick}), e.g. "Radha". Leave empty for none.', 'text', u.nickname || ''); if (nick == null) return;
-      u.name = name.trim() || u.name; if (nick.trim()) u.nickname = nick.trim(); else delete u.nickname; toast('Updated. Save to apply.', 'ok'); drawUsers();
+      const th = await askText('Default theme', 'midnight, ocean, blossom, daylight or mint (she can still change it). Leave empty for midnight.', 'text', u.theme || ''); if (th == null) return;
+      const theme = th.trim().toLowerCase();
+      if (theme && !['midnight', 'ocean', 'blossom', 'daylight', 'mint'].includes(theme)) { toast('Unknown theme', 'bad'); return; }
+      u.name = name.trim() || u.name; if (nick.trim()) u.nickname = nick.trim(); else delete u.nickname; if (theme) u.theme = theme; else delete u.theme; toast('Updated. Save to apply.', 'ok'); drawUsers();
     } }, 'Edit'),
     h('button', { class: 'btn btn-ghost py-1.5 text-xs', onclick: async () => {
       const pw = await askText(`New password for ${u.name}`, 'At least 8 characters. Their current sign-in will end.', 'text');

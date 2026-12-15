@@ -1,19 +1,22 @@
 // Loads the static data served from /data.
-const cache = new Map();
+const cache = new Map();   // url -> { p, at }
 
-async function getJSON(url) {
-  if (cache.has(url)) return cache.get(url);
+/** ttl in ms: the index is re-checked so newly published DPPs/exams appear without a reload. */
+async function getJSON(url, ttl = Infinity) {
+  const hit = cache.get(url);
+  if (hit && Date.now() - hit.at < ttl) return hit.p;
   const p = fetch(url, { cache: 'no-cache' }).then(r => {
     if (!r.ok) throw new Error(`Could not load ${url} (${r.status})`);
     return r.json();
   });
-  cache.set(url, p);
+  cache.set(url, { p, at: Date.now() });
   p.catch(() => cache.delete(url));
   return p;
 }
+export function clearDataCache() { cache.clear(); }
 
 export async function getIndex() {
-  const i = await getJSON('data/index.json');
+  const i = await getJSON('data/index.json', 30000);
   return { dpps: i.dpps || [], exams: i.exams || [] };
 }
 export const getSyllabus = () => getJSON('data/syllabus.json');
@@ -21,7 +24,7 @@ export const getSyllabus = () => getJSON('data/syllabus.json');
 /** kind: 'dpp' | 'exam' */
 export async function getPaper(kind, id) {
   if (!/^[a-z0-9-]+$/.test(id)) throw new Error('Bad id');
-  const doc = await getJSON(`data/${kind === 'exam' ? 'exams' : 'dpps'}/${id}.json`);
+  const doc = await getJSON(`data/${kind === 'exam' ? 'exams' : 'dpps'}/${id}.json`, 30000);
   doc.questions.forEach(q => { q.dppId = id; q.uid = `${id}::${q.id}`; });
   return doc;
 }

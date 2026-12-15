@@ -1,8 +1,9 @@
 import { h, clear, icon, emptyState, toast } from './ui.js';
 import * as store from './store.js';
-import { loadConfig } from './config.js';
+import { loadConfig, getConfig } from './config.js';
+import { clearDataCache } from './api.js';
 import { session, signOut, authEnabled } from './auth.js';
-import { applyPrefs } from './prefs.js';
+import { applyPrefs, setUserTheme } from './prefs.js';
 import { startSync, flush } from './sync.js';
 import login from './views/login.js';
 import home from './views/home.js';
@@ -138,7 +139,8 @@ async function route() {
 
 /** Called by the login view after a successful sign-in. */
 export function onSignedIn(s) {
-  me = s;
+  me = session() || s;
+  setUserTheme(me.theme); applyPrefs();
   store.init(s.uid);
   store.recordLogin();
   buildNav();
@@ -164,11 +166,26 @@ setInterval(() => {
 }, 30000);
 document.addEventListener('visibilitychange', () => { lastBeat = Date.now(); });
 
+// Pick up new tasks / DPPs / exams the admin publishes while the app stays open.
+let lastFresh = Date.now();
+async function refreshData(force = false) {
+  if (!force && Date.now() - lastFresh < 60000) return;
+  lastFresh = Date.now();
+  const before = JSON.stringify(getConfig().tasks || {}) + (getConfig().announcement || '');
+  await loadConfig(true);
+  clearDataCache();
+  const after = JSON.stringify(getConfig().tasks || {}) + (getConfig().announcement || '');
+  if (!session()) { location.replace('#/login'); return; }
+  if (before !== after && ['today', 'dpps', 'exams'].includes(current)) route();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); });
+setInterval(() => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); }, 5 * 60000);
+
 (async function boot() {
   applyPrefs();
   await loadConfig();
   me = session();
-  if (me) { store.init(me.uid); buildNav(); startSync(me.uid); }
+  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid); buildNav(); startSync(me.uid); }
   if (!authEnabled() && me) { /* open mode */ }
   window.addEventListener('hashchange', route);
   window.addEventListener('storage', e => { if (e.key?.startsWith('neet27:')) refreshChrome(); });

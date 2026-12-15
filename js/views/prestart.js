@@ -75,7 +75,7 @@ function render(view, cfg) {
     cfg.topic ? h('p', { class: 'text-white/80 text-sm mt-1.5' }, cfg.topic) : null,
     h('div', { class: 'grid grid-cols-4 gap-2 mt-5' },
       [['Questions', n], ['Minutes', cfg.durationMinutes], ['Correct', '+4'], ['Wrong', '−1']].map(([k, v], i) =>
-        h('div', { class: 'hero-stat pop-in', style: { '--i': i } }, h('div', { class: 'text-lg font-extrabold' }, String(v)), h('div', { class: 'text-[0.6rem] uppercase tracking-wider text-white/75 font-bold' }, k)))),
+        h('div', { class: 'hero-stat pop-in', style: { '--i': i } }, h('div', { class: 'text-lg font-extrabold leading-tight' }, String(v)), h('div', { class: 'text-[0.66rem] text-white/80 font-semibold leading-tight truncate' }, k)))),
     h('div', { class: 'flex gap-3 mt-4 text-xs font-bold text-white/90 flex-wrap' },
       h('span', null, `🟢 Easy ${diff.Easy}`), h('span', null, `🟡 Medium ${diff.Medium}`), h('span', null, `🔴 Hard ${diff.Hard}`), h('span', { class: 'ml-auto' }, `Max ${n * 4}`))));
 
