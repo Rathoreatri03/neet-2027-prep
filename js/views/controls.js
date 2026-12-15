@@ -7,7 +7,7 @@ import { ghToken } from '../github.js';
 import { getIndex } from '../api.js';
 import { getDraft, changed, saveBar, discardDraft } from './admin-draft.js';
 import { askText, tokenNotice, pickStudent } from './admin.js';
-import { viewersOf, givePaper, setAutoPapers } from './papers.js';
+import { viewersOf, givePaper, setAutoPapers, enrollNew } from './papers.js';
 import { messageCard, angryStudentCard, angryListCard } from './mentor-notes.js';
 
 const THEMES = ['mint', 'midnight', 'ocean', 'blossom', 'daylight'];
@@ -257,6 +257,7 @@ function addUserForm(draft, done) {
         if (f.nick.trim()) u.nickname = f.nick.trim();
         if (f.role !== 'admin') u.theme = 'mint';
         (draft.users ||= []).push(u);
+        if (u.role !== 'admin') enrollNew(draft, u.id); // gets what everyone else on "All papers" has
         changed(); adding = false; selUser = id; done();
         toast(`${u.name} added. Save & publish so they can sign in.`, 'ok', 4000);
       } }, 'Add user')));

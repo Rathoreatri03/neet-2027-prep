@@ -74,6 +74,14 @@ export function setAutoPapers(draft, uid, on, paperIds, giveExisting = false) {
     if (!same || Array.isArray(draft.papers?.[id]?.only)) writeOnly(draft, id, want, false);
   }
 }
+/** A new student who gets all papers: also give them every paper that all the other "gets all papers" students have. */
+export function enrollNew(draft, uid) {
+  const auto = students(draft).filter(u => u.id !== uid && u.allPapers !== false);
+  if (!auto.length) return;
+  for (const [id, p] of Object.entries(draft.papers || {})) {
+    if (Array.isArray(p.only) && !p.only.includes(uid) && auto.every(u => p.only.includes(u.id))) givePaper(draft, id, uid, true);
+  }
+}
 function setHidden(draft, id, on) {
   draft.papers ||= {};
   const p = (draft.papers[id] ||= {});
