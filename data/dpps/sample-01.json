@@ -1,0 +1,107 @@
+{
+  "id": "sample-01",
+  "title": "Demo DPP · Mixed Warm-up",
+  "date": "2026-12-15",
+  "subject": "Mixed",
+  "chapter": "Mixed",
+  "topic": "Kinematics · Rolling · Mole Concept · Kinetics · DNA · C4 Pathway",
+  "durationMinutes": 9,
+  "questions": [
+    {
+      "id": "q1",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Motion under gravity",
+      "difficulty": "Easy",
+      "question": "A ball is thrown vertically upward from the ground with a speed of $20\\,\\text{m s}^{-1}$. Taking $g = 10\\,\\text{m s}^{-2}$ and neglecting air resistance, the maximum height reached and the total time of flight are respectively:",
+      "options": [
+        "$20\\,\\text{m}$ and $2\\,\\text{s}$",
+        "$20\\,\\text{m}$ and $4\\,\\text{s}$",
+        "$40\\,\\text{m}$ and $4\\,\\text{s}$",
+        "$10\\,\\text{m}$ and $2\\,\\text{s}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "Step 1 – Maximum height: at the top, $v = 0$. Using $v^2 = u^2 - 2gH$:\n$$H = \\frac{u^2}{2g} = \\frac{(20)^2}{2 \\times 10} = 20\\,\\text{m}$$\nStep 2 – Time to reach the top: $v = u - gt \\Rightarrow t_{up} = \\frac{u}{g} = \\frac{20}{10} = 2\\,\\text{s}$.\nStep 3 – Without air resistance, the time to come down equals the time to go up, so\n$$T = \\frac{2u}{g} = 4\\,\\text{s}$$\nTrap: option (A) gives only the time of ascent, not the total time of flight."
+    },
+    {
+      "id": "q2",
+      "subject": "Physics",
+      "chapter": "Rotational Motion",
+      "topic": "Rolling motion on an incline",
+      "difficulty": "Hard",
+      "question": "A uniform solid sphere is placed on a rough inclined plane of inclination $30^\\circ$. The minimum coefficient of static friction required so that the sphere rolls down without slipping is:",
+      "options": [
+        "$\\dfrac{1}{2\\sqrt{3}}$",
+        "$\\dfrac{1}{3\\sqrt{3}}$",
+        "$\\dfrac{2}{7\\sqrt{3}}$",
+        "$\\dfrac{2}{7}$"
+      ],
+      "correctIndex": 2,
+      "explanation": "Step 1 – For rolling without slipping down an incline, with $k$ = radius of gyration:\n$$a = \\frac{g\\sin\\theta}{1 + \\frac{k^2}{R^2}}$$\nStep 2 – Friction provides the torque: $fR = I\\alpha = mk^2 \\frac{a}{R} \\Rightarrow f = \\frac{mg\\sin\\theta \\, (k^2/R^2)}{1 + k^2/R^2}$.\nStep 3 – Condition $f \\le \\mu_s mg\\cos\\theta$ gives\n$$\\mu_{min} = \\frac{\\tan\\theta}{1 + \\frac{R^2}{k^2}}$$\nStep 4 – For a solid sphere, $\\frac{k^2}{R^2} = \\frac{2}{5}$, so $\\frac{R^2}{k^2} = \\frac{5}{2}$:\n$$\\mu_{min} = \\frac{\\tan 30^\\circ}{1 + \\frac{5}{2}} = \\frac{2}{7} \\cdot \\frac{1}{\\sqrt{3}} = \\frac{2}{7\\sqrt{3}}$$\nCross-check the distractors: (A) is the answer for a ring ($k^2/R^2 = 1$), (B) is for a disc ($k^2/R^2 = \\tfrac{1}{2}$), and (D) forgets the factor $\\tan 30^\\circ$."
+    },
+    {
+      "id": "q3",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Mole concept",
+      "difficulty": "Easy",
+      "question": "The number of moles of oxygen atoms present in $4.4\\,\\text{g}$ of $\\ce{CO2}$ is: (Molar mass of $\\ce{CO2}$ = $44\\,\\text{g mol}^{-1}$)",
+      "options": [
+        "$0.1$",
+        "$0.4$",
+        "$0.2$",
+        "$0.05$"
+      ],
+      "correctIndex": 2,
+      "explanation": "Step 1 – Moles of $\\ce{CO2}$:\n$$n = \\frac{\\text{mass}}{\\text{molar mass}} = \\frac{4.4}{44} = 0.1\\,\\text{mol}$$\nStep 2 – Each molecule of $\\ce{CO2}$ contains 2 oxygen atoms, so\n$$n(\\ce{O}) = 2 \\times 0.1 = 0.2\\,\\text{mol}$$\nTrap: $0.1$ is the number of moles of $\\ce{CO2}$ molecules (or of C atoms), not of O atoms."
+    },
+    {
+      "id": "q4",
+      "subject": "Chemistry",
+      "chapter": "Chemical Kinetics",
+      "topic": "First-order reactions & half-life",
+      "difficulty": "Medium",
+      "question": "For a first-order reaction, the time required for $99.9\\%$ completion is approximately how many times its half-life ($t_{1/2}$)?",
+      "options": [
+        "$2$ times",
+        "$5$ times",
+        "$100$ times",
+        "$10$ times"
+      ],
+      "correctIndex": 3,
+      "explanation": "Step 1 – For a first-order reaction: $t = \\frac{2.303}{k}\\log\\frac{[A]_0}{[A]}$.\nStep 2 – For $99.9\\%$ completion, $[A] = 0.001[A]_0$, so $\\frac{[A]_0}{[A]} = 1000$ and $\\log 1000 = 3$:\n$$t_{99.9\\%} = \\frac{2.303 \\times 3}{k} = \\frac{6.909}{k}$$\nStep 3 – Half-life: $t_{1/2} = \\frac{0.693}{k}$.\n$$\\frac{t_{99.9\\%}}{t_{1/2}} = \\frac{6.909}{0.693} \\approx 10$$\nShortcut to remember: after $n$ half-lives the fraction left is $(1/2)^n$, and $(1/2)^{10} = \\frac{1}{1024} \\approx 0.001$, which means $99.9\\%$ is complete after about 10 half-lives."
+    },
+    {
+      "id": "q5",
+      "subject": "Biology",
+      "chapter": "Molecular Basis of Inheritance",
+      "topic": "DNA structure & Chargaff's rule",
+      "difficulty": "Medium",
+      "question": "A double-stranded DNA segment has $1000$ base pairs, and $30\\%$ of its nitrogenous bases are adenine. The total number of hydrogen bonds between the two strands of this segment is:",
+      "options": [
+        "$2400$",
+        "$2600$",
+        "$3000$",
+        "$2200$"
+      ],
+      "correctIndex": 0,
+      "explanation": "Step 1 – $1000$ base pairs means $2000$ nucleotides in total.\nStep 2 – Adenine is $30\\%$ of $2000 = 600$. By Chargaff's rule $A = T$, so there are $600$ A–T base pairs.\nStep 3 – The remaining base pairs are G–C pairs: $1000 - 600 = 400$.\nStep 4 – A–T pairs are held by 2 hydrogen bonds and G–C pairs by 3:\n$$\\text{H-bonds} = (600 \\times 2) + (400 \\times 3) = 1200 + 1200 = 2400$$\nTrap: $2600$ comes from swapping the bond counts (2 for G–C, 3 for A–T). $3000$ assumes every pair has 3 bonds."
+    },
+    {
+      "id": "q6",
+      "subject": "Biology",
+      "chapter": "Photosynthesis in Higher Plants",
+      "topic": "C4 pathway & Kranz anatomy",
+      "difficulty": "Hard",
+      "question": "Read the following statements about $\\text{C}_4$ plants:\nI. The primary $\\ce{CO2}$ acceptor in mesophyll cells is phosphoenolpyruvate (PEP), a 3-carbon compound.\nII. RuBisCO is abundantly present in the mesophyll cells.\nIII. Bundle sheath cells have many chloroplasts, thick walls impervious to gaseous exchange and no intercellular spaces.\nIV. The first stable product of $\\ce{CO2}$ fixation is oxaloacetic acid (OAA), a 4-carbon compound.\nV. $\\text{C}_4$ plants show a higher rate of photorespiration than $\\text{C}_3$ plants.\nChoose the correct option:",
+      "options": [
+        "I, II and IV only",
+        "I, III and IV only",
+        "II, III and V only",
+        "I and IV only"
+      ],
+      "correctIndex": 1,
+      "explanation": "I – Correct. PEP (3C) is the primary $\\ce{CO2}$ acceptor in mesophyll cells. The enzyme is PEP carboxylase (PEPcase).\nII – Incorrect. NCERT states that mesophyll cells of $\\text{C}_4$ plants lack RuBisCO. RuBisCO is found in the bundle sheath cells, where the Calvin cycle runs.\nIII – Correct. These are the features of Kranz anatomy in bundle sheath cells.\nIV – Correct. OAA (4C) is the first stable product, which gives the pathway its name.\nV – Incorrect. $\\text{C}_4$ plants concentrate $\\ce{CO2}$ around RuBisCO in the bundle sheath, so photorespiration is minimised. This is why they are more productive at high temperature and light.\nSo only I, III and IV are correct.\nNEET tip: in multi-statement questions, find one definitely wrong statement first. Here II is wrong, which removes options (A) and (C) at once."
+    }
+  ]
+}

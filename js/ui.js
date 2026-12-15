@@ -1,0 +1,210 @@
+// DOM helpers. All user/data text goes in via text nodes (never innerHTML),
+// then KaTeX renders $…$ math with trust disabled, so data cannot inject HTML.
+
+export function h(tag, props, ...children) {
+  const el = document.createElement(tag);
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === 'dataset') Object.assign(el.dataset, v);
+      else if (k === 'value' && 'value' in el) el.value = v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+  }
+  append(el, children);
+  return el;
+}
+
+export function append(el, children) {
+  for (const c of [children].flat(Infinity)) {
+    if (c == null || c === false || c === '') continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+
+export function clear(el) { while (el.firstChild) el.firstChild.remove(); return el; }
+
+/** Like el.replaceChildren(), but skips null/false (replaceChildren would print "null"). */
+export function fill(el, ...children) { clear(el); return append(el, children); }
+
+/** Text that may contain $…$ / $$…$$ LaTeX (incl. \ce{} via mhchem). */
+export function rich(tag, cls, text) {
+  const el = h(tag, { class: cls }, text ?? '');
+  mathify(el);
+  return el;
+}
+
+export function mathify(el) {
+  if (typeof window.renderMathInElement !== 'function') return el;
+  try {
+    window.renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\(', right: '\\)', display: false },
+        { left: '$', right: '$', display: false },
+      ],
+      throwOnError: false,
+      strict: 'ignore',
+      trust: false,
+    });
+  } catch { /* leave raw text */ }
+  return el;
+}
+
+// ---------- icons (lucide-style strokes) ----------
+const NS = 'http://www.w3.org/2000/svg';
+const C = (cx, cy, r) => ({ t: 'circle', cx, cy, r });
+const ICONS = {
+  sun: [C(12, 12, 4), 'M12 2v2', 'M12 20v2', 'm4.93 4.93 1.41 1.41', 'm17.66 17.66 1.41 1.41', 'M2 12h2', 'M20 12h2', 'm6.34 17.66-1.41 1.41', 'm19.07 4.93-1.41 1.41'],
+  archive: ['M3 4h18v4H3z', 'M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8', 'M10 12h4'],
+  target: [C(12, 12, 10), C(12, 12, 6), C(12, 12, 2)],
+  settings: ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M1 14h6', 'M9 8h6', 'M17 16h6'],
+  clock: [C(12, 12, 10), 'M12 6v6l4 2'],
+  bookmark: ['m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'],
+  grid: ['M3 3h7v7H3z', 'M14 3h7v7h-7z', 'M14 14h7v7h-7z', 'M3 14h7v7H3z'],
+  left: ['m15 18-6-6 6-6'],
+  right: ['m9 18 6-6-6-6'],
+  check: ['M20 6 9 17l-5-5'],
+  x: ['M18 6 6 18', 'm6 6 12 12'],
+  play: ['M6 3l14 9-14 9V3z'],
+  download: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M7 10l5 5 5-5', 'M12 15V3'],
+  upload: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M17 8l-5-5-5 5', 'M12 3v12'],
+  flame: ['M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z'],
+  eye: ['M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z', C(12, 12, 3)],
+  camera: ['M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z', C(12, 13, 4)],
+  trash: ['M3 6h18', 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6', 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'],
+  refresh: ['M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8', 'M21 3v5h-5', 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16', 'M8 16H3v5'],
+  shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+  trophy: ['M8 21h8', 'M12 17v4', 'M7 4h10v5a5 5 0 0 1-10 0V4z', 'M17 5h3v2a3 3 0 0 1-3 3', 'M7 5H4v2a3 3 0 0 0 3 3'],
+  alert: ['M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z', 'M12 9v4', 'M12 17h.01'],
+  book: ['M4 19.5A2.5 2.5 0 0 1 6.5 17H20', 'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'],
+  zap: ['M13 2 3 14h9l-1 8 10-12h-9l1-8z'],
+  flag: ['M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z', 'M4 22v-7'],
+  maximize: ['M8 3H5a2 2 0 0 0-2 2v3', 'M21 8V5a2 2 0 0 0-2-2h-3', 'M3 16v3a2 2 0 0 0 2 2h3', 'M16 21h3a2 2 0 0 0 2-2v-3'],
+  calendar: ['M3 5h18v16H3z', 'M16 3v4', 'M8 3v4', 'M3 10h18'],
+  sparkles: ['M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z', 'M19 3v4', 'M21 5h-4'],
+  filter: ['M22 3H2l8 9.46V19l4 2v-8.54L22 3z'],
+  list: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01'],
+};
+
+export function icon(name, cls = 'w-5 h-5') {
+  const svg = document.createElementNS(NS, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: cls, 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  for (const p of ICONS[name] || []) {
+    const el = document.createElementNS(NS, typeof p === 'string' ? 'path' : p.t);
+    if (typeof p === 'string') el.setAttribute('d', p);
+    else for (const [k, v] of Object.entries(p)) if (k !== 't') el.setAttribute(k, v);
+    svg.append(el);
+  }
+  return svg;
+}
+
+export function hydrateIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach(el => { if (!el.firstChild) el.append(icon(el.dataset.icon)); });
+}
+
+// ---------- formatting ----------
+export const fmtClock = sec => {
+  sec = Math.max(0, Math.round(sec));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+};
+export const fmtDur = sec => {
+  sec = Math.max(0, Math.round(sec));
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return s ? `${m}m ${s}s` : `${m}m`;
+};
+export const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+export const LETTERS = ['A', 'B', 'C', 'D'];
+export function localDate(d = new Date()) {
+  const z = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+}
+export function niceDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+export function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// ---------- chips ----------
+export const subjChip = s => h('span', { class: `chip subj-chip subj-${s}` }, s);
+export const diffChip = d => h('span', { class: `chip diff-${d}` }, d);
+
+// ---------- toast ----------
+export function toast(msg, kind = '', ms = 2600) {
+  const root = document.getElementById('toast-root');
+  const t = h('div', { class: `toast ${kind}`, role: 'status' }, msg);
+  root.append(t);
+  setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, ms);
+}
+
+// ---------- modal / sheet ----------
+export function openOverlay({ kind = 'modal', content, dismissible = true, onClose }) {
+  const root = document.getElementById('overlay-root');
+  const backdrop = h('div', { class: 'backdrop' });
+  const box = h('div', { class: kind, role: 'dialog', 'aria-modal': 'true' }, kind === 'sheet' ? h('div', { class: 'grab' }) : null, content);
+  let closed = false;
+  const close = () => {
+    if (closed) return; closed = true;
+    backdrop.remove(); box.remove();
+    document.removeEventListener('keydown', onKey);
+    onClose?.();
+  };
+  const onKey = e => { if (e.key === 'Escape' && dismissible) close(); };
+  if (dismissible) backdrop.addEventListener('click', close);
+  document.addEventListener('keydown', onKey);
+  root.append(backdrop, box);
+  mathify(box);
+  return { close, box };
+}
+
+export function confirmDialog({ title, body, ok = 'Confirm', cancel = 'Cancel', danger = false, iconName = 'alert' }) {
+  return new Promise(resolve => {
+    let result = false;
+    const ov = openOverlay({
+      content: h('div', null,
+        h('div', { class: `w-12 h-12 rounded-2xl grid place-items-center mb-3 ${danger ? 'bg-rose-500/15 text-rose-300' : 'bg-brand-500/15 text-brand-300'}` }, icon(iconName, 'w-6 h-6')),
+        h('h3', { class: 'text-lg font-extrabold mb-1' }, title),
+        typeof body === 'string' ? h('p', { class: 'muted text-sm leading-relaxed' }, body) : body,
+        h('div', { class: 'grid grid-cols-2 gap-2 mt-5' },
+          h('button', { class: 'btn btn-ghost', onclick: () => ov.close() }, cancel),
+          h('button', { class: `btn ${danger ? 'btn-danger' : 'btn-primary'}`, onclick: () => { result = true; ov.close(); } }, ok)),
+      ),
+      onClose: () => resolve(result),
+    });
+  });
+}
+
+export function emptyState(iconName, title, text, action) {
+  return h('div', { class: 'card card-pad text-center py-10 fade-up' },
+    h('div', { class: 'w-14 h-14 mx-auto rounded-2xl grid place-items-center bg-white/5 text-slate-300 mb-3' }, icon(iconName, 'w-7 h-7')),
+    h('h3', { class: 'font-extrabold text-lg' }, title),
+    h('p', { class: 'muted text-sm mt-1 max-w-xs mx-auto' }, text),
+    action ? h('div', { class: 'mt-4' }, action) : null);
+}
+
+export function statTile(label, value, sub, accent = 'text-white') {
+  return h('div', { class: 'card px-3 py-3' },
+    h('div', { class: 'text-[0.68rem] uppercase tracking-wider font-bold muted' }, label),
+    h('div', { class: `text-xl font-extrabold tabular mt-0.5 ${accent}` }, value),
+    sub ? h('div', { class: 'text-[0.7rem] muted mt-0.5' }, sub) : null);
+}
+
+export function toggle(checked, onChange, label) {
+  const b = h('button', { type: 'button', role: 'switch', class: 'switch', 'aria-checked': String(!!checked), 'aria-label': label });
+  b.addEventListener('click', () => {
+    const v = b.getAttribute('aria-checked') !== 'true';
+    b.setAttribute('aria-checked', String(v));
+    onChange(v);
+  });
+  return b;
+}

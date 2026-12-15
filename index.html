@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0f1e">
+  <meta name="description" content="Daily NEET 2027 practice problems: timed tests, per-question stopwatch, mistake bank and analytics.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>NEET 2027 · Daily DPP</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+
+  <!-- Tailwind Play CDN does not send CORS headers, so SRI is impossible; the CSP limits scripts to this pinned origin. -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="js/tw-config.js"></script>
+  <link rel="stylesheet" href="css/app.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js" integrity="sha384-ifpG+NlgMq0kvOSGqGQxW1mJKpjjMDmZdpKGq3tbvD3WPhyshCEEYClriK/wRVU0" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body class="bg-ink-950 text-slate-100 font-sans antialiased">
+  <div id="app" class="min-h-[100dvh] flex flex-col">
+    <header id="topbar" class="sticky top-0 z-30 glass-bar border-b border-white/5 safe-top">
+      <div class="max-w-2xl mx-auto flex items-center justify-between px-4 h-14">
+        <a href="#/today" class="flex items-center gap-2 font-extrabold tracking-tight">
+          <img src="icon.svg" alt="" class="w-8 h-8 rounded-xl">
+          <span>NEET<span class="text-brand-400">'27</span> <span class="text-slate-400 font-semibold">DPP</span></span>
+        </a>
+        <div class="flex items-center gap-2">
+          <a id="streakChip" href="#/today" class="chip bg-orange-500/15 text-orange-300 border border-orange-400/20" aria-label="Daily streak"></a>
+          <a href="#/settings" class="icon-btn" aria-label="Settings" id="settingsBtn"></a>
+        </div>
+      </div>
+    </header>
+
+    <main id="view" class="flex-1 w-full max-w-2xl mx-auto px-4 pt-4 pb-28" tabindex="-1">
+      <div class="py-24 text-center text-slate-400">Loading…</div>
+    </main>
+
+    <nav id="bottomnav" class="fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-white/5 safe-bottom" aria-label="Main">
+      <div class="max-w-2xl mx-auto grid grid-cols-3 h-16">
+        <a href="#/today" data-tab="today" class="nav-tab"><span data-icon="sun"></span><span>Today's DPP</span></a>
+        <a href="#/vault" data-tab="vault" class="nav-tab"><span data-icon="archive"></span><span>Chapter Vault</span></a>
+        <a href="#/mistakes" data-tab="mistakes" class="nav-tab"><span data-icon="target"></span><span>Mistake Bank</span><b id="mistakeBadge" class="nav-badge hidden"></b></a>
+      </div>
+    </nav>
+  </div>
+  <div id="overlay-root"></div>
+  <div id="toast-root" class="fixed top-3 inset-x-0 z-[90] flex flex-col items-center gap-2 pointer-events-none px-4"></div>
+  <noscript><p style="padding:2rem;text-align:center">This app needs JavaScript enabled.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-15",
+  "total": 1,
+  "dpps": [
+    {
+      "id": "sample-01",
+      "title": "Demo DPP · Mixed Warm-up",
+      "date": "2026-12-15",
+      "subject": "Mixed",
+      "subjects": [
+        "Physics",
+        "Chemistry",
+        "Biology"
+      ],
+      "chapter": "Mixed",
+      "chapters": [
+        "Kinematics",
+        "Rotational Motion",
+        "Some Basic Concepts in Chemistry",
+        "Chemical Kinetics",
+        "Molecular Basis of Inheritance",
+        "Photosynthesis in Higher Plants"
+      ],
+      "topic": "Kinematics · Rolling · Mole Concept · Kinetics · DNA · C4 Pathway",
+      "questionCount": 6,
+      "durationMinutes": 9,
+      "difficulty": {
+        "Easy": 2,
+        "Medium": 2,
+        "Hard": 2
+      }
+    }
+  ]
+}

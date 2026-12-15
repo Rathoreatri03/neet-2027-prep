@@ -1,0 +1,371 @@
+{
+  "source": "NMC NEET-UG syllabus (notified Dec 2024, used for NEET 2025 & 2026). No separate NEET 2027 syllabus had been released as of Dec 2026 — re-check nmc.org.in / neet.nta.nic.in.",
+  "subjects": {
+    "Physics": [
+      {
+        "name": "Physics and Measurement",
+        "class": "11",
+        "unit": "Physics"
+      },
+      {
+        "name": "Kinematics",
+        "class": "11",
+        "unit": "Physics"
+      },
+      {
+        "name": "Laws of Motion",
+        "class": "11",
+        "unit": "Physics"
+      },
+      {
+        "name": "Work, Energy and Power",
+        "class": "11",
+        "unit": "Physics"
+      },
+      {
+        "name": "Rotational Motion",
+        "class": "11",
+        "unit": "Physics"
+      },
+      {
+        "name": "Gravitation",
+        "class": "11",
+        "unit": "Physics"
+      },
+      {
+        "name": "Properties of Solids and Liquids",
+        "class": "11",
+        "unit": "Physics"
+      },
+      {
+        "name": "Thermodynamics",
+        "class": "11",
+        "unit": "Physics"
+      },
+      {
+        "name": "Kinetic Theory of Gases",
+        "class": "11",
+        "unit": "Physics"
+      },
+      {
+        "name": "Oscillations and Waves",
+        "class": "11",
+        "unit": "Physics"
+      },
+      {
+        "name": "Electrostatics",
+        "class": "12",
+        "unit": "Physics"
+      },
+      {
+        "name": "Current Electricity",
+        "class": "12",
+        "unit": "Physics"
+      },
+      {
+        "name": "Magnetic Effects of Current and Magnetism",
+        "class": "12",
+        "unit": "Physics"
+      },
+      {
+        "name": "Electromagnetic Induction and Alternating Currents",
+        "class": "12",
+        "unit": "Physics"
+      },
+      {
+        "name": "Electromagnetic Waves",
+        "class": "12",
+        "unit": "Physics"
+      },
+      {
+        "name": "Optics",
+        "class": "12",
+        "unit": "Physics"
+      },
+      {
+        "name": "Dual Nature of Matter and Radiation",
+        "class": "12",
+        "unit": "Physics"
+      },
+      {
+        "name": "Atoms and Nuclei",
+        "class": "12",
+        "unit": "Physics"
+      },
+      {
+        "name": "Electronic Devices",
+        "class": "12",
+        "unit": "Physics"
+      },
+      {
+        "name": "Experimental Skills",
+        "class": "11-12",
+        "unit": "Physics"
+      }
+    ],
+    "Chemistry": [
+      {
+        "name": "Some Basic Concepts in Chemistry",
+        "class": "11",
+        "unit": "Physical"
+      },
+      {
+        "name": "Atomic Structure",
+        "class": "11",
+        "unit": "Physical"
+      },
+      {
+        "name": "Chemical Bonding and Molecular Structure",
+        "class": "11",
+        "unit": "Physical"
+      },
+      {
+        "name": "Chemical Thermodynamics",
+        "class": "11",
+        "unit": "Physical"
+      },
+      {
+        "name": "Solutions",
+        "class": "12",
+        "unit": "Physical"
+      },
+      {
+        "name": "Equilibrium",
+        "class": "11",
+        "unit": "Physical"
+      },
+      {
+        "name": "Redox Reactions and Electrochemistry",
+        "class": "11-12",
+        "unit": "Physical"
+      },
+      {
+        "name": "Chemical Kinetics",
+        "class": "12",
+        "unit": "Physical"
+      },
+      {
+        "name": "Classification of Elements and Periodicity in Properties",
+        "class": "11",
+        "unit": "Inorganic"
+      },
+      {
+        "name": "p-Block Elements",
+        "class": "11-12",
+        "unit": "Inorganic"
+      },
+      {
+        "name": "d- and f-Block Elements",
+        "class": "12",
+        "unit": "Inorganic"
+      },
+      {
+        "name": "Coordination Compounds",
+        "class": "12",
+        "unit": "Inorganic"
+      },
+      {
+        "name": "Purification and Characterisation of Organic Compounds",
+        "class": "11",
+        "unit": "Organic"
+      },
+      {
+        "name": "Some Basic Principles of Organic Chemistry",
+        "class": "11",
+        "unit": "Organic"
+      },
+      {
+        "name": "Hydrocarbons",
+        "class": "11",
+        "unit": "Organic"
+      },
+      {
+        "name": "Organic Compounds Containing Halogens",
+        "class": "12",
+        "unit": "Organic"
+      },
+      {
+        "name": "Organic Compounds Containing Oxygen",
+        "class": "12",
+        "unit": "Organic"
+      },
+      {
+        "name": "Organic Compounds Containing Nitrogen",
+        "class": "12",
+        "unit": "Organic"
+      },
+      {
+        "name": "Biomolecules",
+        "class": "12",
+        "unit": "Organic"
+      },
+      {
+        "name": "Principles Related to Practical Chemistry",
+        "class": "11-12",
+        "unit": "Organic"
+      }
+    ],
+    "Biology": [
+      {
+        "name": "The Living World",
+        "class": "11",
+        "unit": "Diversity in Living World"
+      },
+      {
+        "name": "Biological Classification",
+        "class": "11",
+        "unit": "Diversity in Living World"
+      },
+      {
+        "name": "Plant Kingdom",
+        "class": "11",
+        "unit": "Diversity in Living World"
+      },
+      {
+        "name": "Animal Kingdom",
+        "class": "11",
+        "unit": "Diversity in Living World"
+      },
+      {
+        "name": "Morphology of Flowering Plants",
+        "class": "11",
+        "unit": "Structural Organisation in Plants and Animals"
+      },
+      {
+        "name": "Anatomy of Flowering Plants",
+        "class": "11",
+        "unit": "Structural Organisation in Plants and Animals"
+      },
+      {
+        "name": "Structural Organisation in Animals",
+        "class": "11",
+        "unit": "Structural Organisation in Plants and Animals"
+      },
+      {
+        "name": "Cell: The Unit of Life",
+        "class": "11",
+        "unit": "Cell Structure and Function"
+      },
+      {
+        "name": "Biomolecules",
+        "class": "11",
+        "unit": "Cell Structure and Function"
+      },
+      {
+        "name": "Cell Cycle and Cell Division",
+        "class": "11",
+        "unit": "Cell Structure and Function"
+      },
+      {
+        "name": "Photosynthesis in Higher Plants",
+        "class": "11",
+        "unit": "Plant Physiology"
+      },
+      {
+        "name": "Respiration in Plants",
+        "class": "11",
+        "unit": "Plant Physiology"
+      },
+      {
+        "name": "Plant Growth and Development",
+        "class": "11",
+        "unit": "Plant Physiology"
+      },
+      {
+        "name": "Breathing and Exchange of Gases",
+        "class": "11",
+        "unit": "Human Physiology"
+      },
+      {
+        "name": "Body Fluids and Circulation",
+        "class": "11",
+        "unit": "Human Physiology"
+      },
+      {
+        "name": "Excretory Products and their Elimination",
+        "class": "11",
+        "unit": "Human Physiology"
+      },
+      {
+        "name": "Locomotion and Movement",
+        "class": "11",
+        "unit": "Human Physiology"
+      },
+      {
+        "name": "Neural Control and Coordination",
+        "class": "11",
+        "unit": "Human Physiology"
+      },
+      {
+        "name": "Chemical Coordination and Integration",
+        "class": "11",
+        "unit": "Human Physiology"
+      },
+      {
+        "name": "Sexual Reproduction in Flowering Plants",
+        "class": "12",
+        "unit": "Reproduction"
+      },
+      {
+        "name": "Human Reproduction",
+        "class": "12",
+        "unit": "Reproduction"
+      },
+      {
+        "name": "Reproductive Health",
+        "class": "12",
+        "unit": "Reproduction"
+      },
+      {
+        "name": "Principles of Inheritance and Variation",
+        "class": "12",
+        "unit": "Genetics and Evolution"
+      },
+      {
+        "name": "Molecular Basis of Inheritance",
+        "class": "12",
+        "unit": "Genetics and Evolution"
+      },
+      {
+        "name": "Evolution",
+        "class": "12",
+        "unit": "Genetics and Evolution"
+      },
+      {
+        "name": "Human Health and Disease",
+        "class": "12",
+        "unit": "Biology and Human Welfare"
+      },
+      {
+        "name": "Microbes in Human Welfare",
+        "class": "12",
+        "unit": "Biology and Human Welfare"
+      },
+      {
+        "name": "Biotechnology: Principles and Processes",
+        "class": "12",
+        "unit": "Biotechnology and its Applications"
+      },
+      {
+        "name": "Biotechnology and its Applications",
+        "class": "12",
+        "unit": "Biotechnology and its Applications"
+      },
+      {
+        "name": "Organisms and Populations",
+        "class": "12",
+        "unit": "Ecology and Environment"
+      },
+      {
+        "name": "Ecosystem",
+        "class": "12",
+        "unit": "Ecology and Environment"
+      },
+      {
+        "name": "Biodiversity and Conservation",
+        "class": "12",
+        "unit": "Ecology and Environment"
+      }
+    ]
+  }
+}
