@@ -153,6 +153,12 @@
         "id": "n_mxp3rgps_yy0n",
         "at": 1797363401824,
         "text": "{nick} hii"
+      },
+      {
+        "id": "n_mxp3rszc_db8s",
+        "at": 1797363417720,
+        "text": "📚 {nick}, 45 focused minutes. Phone face down, books open.",
+        "alarm": true
       }
     ]
   }
