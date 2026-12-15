@@ -229,7 +229,7 @@ let lastFresh = Date.now();
 // everything in config that changes what her pages show (tasks, texts, greetings, nickname…)
 const shownConfig = () => { const c = getConfig(); return JSON.stringify([paperOosOf(c), c.tasks, c.announcement, c.texts, c.cheers, c.quotes, c.goals, c.examDate, (c.users || []).map(u => [u.id, u.name, u.nickname, u.greetings, u.theme])]); };
 async function refreshData(force = false) {
-  if (!force && Date.now() - lastFresh < 60000) return;
+  if (!force && Date.now() - lastFresh < 25000) return;
   lastFresh = Date.now();
   const before = shownConfig();
   await loadConfig(true);
@@ -243,7 +243,7 @@ async function refreshData(force = false) {
   if ((before !== after && ['today', 'dpps', 'exams'].includes(current)) || (remarked && ['today', 'dpps', 'exams', 'result', 'mistakes'].includes(current))) route();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); });
-setInterval(() => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); }, 2 * 60000); // also how fast a "Ring now" alarm arrives
+setInterval(() => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); }, 30000); // also how fast a "Ring now" reaches an open app (GitHub answers 304 when nothing changed)
 
 // Home-screen app on phones that draw it under the status bar but report no safe area (some Android versions):
 // keep the top bar below the clock/battery so its buttons stay tappable.
