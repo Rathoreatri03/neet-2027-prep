@@ -59,7 +59,14 @@
       "name": "Admin",
       "role": "admin",
       "salt": "4896c85a7523124b4b4e898313819fac",
-      "hash": "15184d6ba41db41067552e7f85cfea505715668b7a22ec0ff83e2b612e407c6d"
+      "hash": "15184d6ba41db41067552e7f85cfea505715668b7a22ec0ff83e2b612e407c6d",
+      "vault": {
+        "v": 1,
+        "it": 600000,
+        "salt": "5be1577a78e1ceb053794c74ba454d52",
+        "iv": "071d3ae386351eac0bc4cd4b",
+        "ct": "5e52a58ac7772490d22ca381806784effd267c4fd038edea574e74fb0db9e92b69d2100f891911df49c4ca0ada72a151569898e8454916f2c85721e76399856133ec67df3a4f021ca692e3a0360edc77b03988558ecf48db1d00c8bac1b4558e5ce6539d6c437d4b26c5daa2e2"
+      }
     }
   ],
   "rules": {
