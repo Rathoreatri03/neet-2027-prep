@@ -124,7 +124,10 @@ async function route() {
   refreshChrome();
 
   try {
-    const c = await fn(view, ...m.slice(1));
+    // each navigation renders into its own container; a slow, superseded page then draws into a detached node
+    const pageEl = h('div', { class: 'contents' });
+    view.append(pageEl);
+    const c = await fn(pageEl, ...m.slice(1));
     if (my === seq) cleanup = typeof c === 'function' ? c : null;
     else if (typeof c === 'function') c();
   } catch (e) {

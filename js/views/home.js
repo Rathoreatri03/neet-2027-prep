@@ -50,7 +50,8 @@ function showTaskPopup(task, me) {
         h('h2', { class: 'text-xl font-extrabold' }, personalize(task.title, me)),
         task.message ? h('p', { class: 'muted text-sm mt-1 max-w-sm mx-auto' }, personalize(task.message, me)) : null),
       taskList(task, () => { ov.close(); location.reload(); }),
-      h('button', { class: 'btn btn-primary w-full mt-5', onclick: () => ov.close() }, "Let's go! 💪")),
+      h('button', { class: 'btn btn-primary w-full mt-5', onclick: () => ov.close() }, "Let's go! 💪"),
+      quoteFor(localDate()) ? h('p', { class: 'text-xs italic muted text-center mt-3' }, `“${quoteFor(localDate())}”`) : null),
   });
 }
 
@@ -58,119 +59,76 @@ export default async function home(view) {
   const me = session();
   const st = store.get();
   const streak = store.streak();
-  const attempts = [...st.attempts].sort((a, b) => b.submittedAt - a.submittedAt);
+  const attempts = st.attempts;
   const totals = attempts.reduce((acc, a) => { acc.c += a.result.correct; acc.t += a.result.attempted; return acc; }, { c: 0, t: 0 });
   const today = localDate();
   const studied = st.usage[today] || 0;
+  const T = texts(me);
 
   let index;
   try { index = await getIndex(); } catch (e) { view.append(emptyState('alert', 'Could not load', e.message)); return; }
   const task = todayTask(index, st);
 
-  // ---------- header
-  view.append(h('div', { class: 'flex items-end justify-between mb-5 fade-up' },
-    h('div', null,
+  // ---------- 1. greeting
+  view.append(h('div', { class: 'flex items-end justify-between gap-3 mb-4 fade-up' },
+    h('div', { class: 'min-w-0' },
       h('p', { class: 'muted text-sm font-semibold' }, `${greeting()}, ${personalize('{nick}', me)} 💜`),
-      h('h1', { class: 'text-2xl lg:text-3xl font-extrabold tracking-tight' }, (me?.name && me.name !== 'local' ? me.name : 'Future Doctor') + ' 👋')),
-    h('div', { class: 'text-right' },
-      h('div', { class: 'text-3xl font-extrabold tabular text-brand-300' }, String(daysTo(examDate()))),
-      h('div', { class: 'text-[0.65rem] uppercase tracking-wider font-bold muted' }, 'days to NEET'))));
+      h('h1', { class: 'text-2xl lg:text-3xl font-extrabold tracking-tight truncate' }, me?.name && me.name !== 'local' ? me.name : 'Future Doctor')),
+    h('div', { class: 'text-right flex-none' },
+      h('div', { class: 'text-3xl font-extrabold tabular text-brand-300 leading-none' }, String(daysTo(examDate()))),
+      h('div', { class: 'text-[0.65rem] uppercase tracking-wider font-bold muted mt-1' }, 'days to NEET'))));
 
-  const quote = quoteFor(today);
-  if (quote) view.append(h('p', { class: 'text-sm italic muted -mt-3 mb-4 fade-up' }, `“${quote}”`));
-  const T = texts(me);
-  const cheer = cheerFor(today, me);
-  if (cheer) view.append(h('div', { class: 'card px-4 py-3 mb-4 flex gap-3 items-center fade-up' }, h('span', { class: 'text-2xl pop-in' }, '🌸'), h('p', { class: 'text-sm font-semibold leading-relaxed' }, cheer)));
-  const ann = personalize(getConfig().announcement, me);
-  if (ann) view.append(h('div', { class: 'card px-4 py-3 mb-4 flex gap-3 items-start fade-up', style: { borderColor: 'rgb(var(--b400) / .35)' } },
-    h('span', { class: 'text-xl' }, '📣'), h('p', { class: 'text-sm leading-relaxed' }, ann)));
+  // ---------- 2. one message (announcement, else today's cheer)
+  const msg = personalize(getConfig().announcement, me) || cheerFor(today, me);
+  if (msg) view.append(h('p', { class: 'text-sm leading-relaxed mb-5 px-4 py-3 rounded-2xl fade-up', style: { background: 'rgb(var(--b500) / .1)' } }, msg));
 
-  const left = h('div', { class: 'space-y-4 lg:col-span-2' });
+  const left = h('div', { class: 'lg:col-span-2' });
   const right = h('div', { class: 'space-y-4' });
   view.append(h('div', { class: 'grid gap-4 lg:grid-cols-3 items-start' }, left, right));
 
-  // ---------- today's task
+  // ---------- 3. today's task (with goals inside)
+  const goals = goalsFor(today);
+  const qsToday = attempts.filter(a => localDate(new Date(a.submittedAt)) === today).reduce((s, a) => s + (a.result.attempted || 0), 0);
+  const goalRows = [
+    goals.studyMinutes > 0 ? ['⏱️ Study', Math.round(studied / 60), goals.studyMinutes, 'min'] : null,
+    goals.questions > 0 ? ['✍️ Questions', qsToday, goals.questions, ''] : null,
+  ].filter(Boolean);
+  const goalBox = goalRows.length ? h('div', { class: 'grid grid-cols-2 gap-3 mt-4' }, goalRows.map(([label, v, goal, unit]) => h('div', null,
+    h('div', { class: 'flex justify-between text-xs font-bold text-white/90 mb-1' }, h('span', null, label), h('span', { class: 'tabular' }, `${v}/${goal}${unit ? ' ' + unit : ''}${v >= goal ? ' ✓' : ''}`)),
+    h('div', { class: 'h-1.5 rounded-full bg-black/25 overflow-hidden' }, h('i', { class: 'block h-full rounded-full bg-white', style: { width: `${Math.min(100, pct(v, goal))}%` } }))))) : null;
+
   if (task) {
-    const pctDone = pct(task.doneCount, task.items.length);
+    const allDone = task.doneCount === task.items.length && task.items.length;
     left.append(h('div', { class: 'hero p-5 lg:p-6 fade-up shadow-glow' },
       h('div', { class: 'flex items-center justify-between mb-1' },
         h('span', { class: 'chip bg-white/15 text-white' }, icon('sparkles', 'w-3.5 h-3.5'), T.taskChip),
         h('span', { class: 'text-xs font-bold text-white/85' }, `${task.doneCount}/${task.items.length} done`)),
       h('h2', { class: 'text-xl lg:text-2xl font-extrabold mt-2' }, personalize(task.title, me)),
       task.message ? h('p', { class: 'text-white/85 text-sm mt-1' }, personalize(task.message, me)) : null,
-      h('div', { class: 'h-2 rounded-full bg-black/25 mt-4 overflow-hidden' }, h('i', { class: 'block h-full rounded-full bg-white transition-all', style: { width: `${pctDone}%` } })),
+      goalBox,
       h('div', { class: 'mt-4 [&_.bg-white\\/5]:bg-black/20' }, taskList(task, () => location.reload())),
-      task.doneCount === task.items.length && task.items.length ? h('p', { class: 'mt-4 font-extrabold text-center pop-in' }, T.allDone) : null));
+      allDone ? h('p', { class: 'mt-4 font-extrabold text-center pop-in' }, T.allDone) : null));
     const seenKey = `neet27:taskSeen:${store.currentUid()}`;
-    if (localStorage.getItem(seenKey) !== today && task.doneCount < task.items.length) {
+    if (localStorage.getItem(seenKey) !== today && !allDone) {
       localStorage.setItem(seenKey, today);
       setTimeout(() => showTaskPopup(task, me), 450);
     }
-  } else left.append(h('div', { class: 'card card-pad fade-up text-sm muted' }, '🌿 ', T.noTask));
-
-  // ---------- quick actions
-  const latestDpp = index.dpps[0];
-  const openExams = index.exams.filter(isOpen);
-  const upcoming = index.exams.filter(e => !isOpen(e)).sort((a, b) => Date.parse(a.availableFrom) - Date.parse(b.availableFrom))[0];
-  left.append(h('div', { class: 'grid grid-cols-2 gap-3' }, stagger([
-    latestDpp ? h('a', { href: `#/dpp/${latestDpp.id}`, class: 'card card-pad tap fade-up' },
-      h('div', { class: 'w-10 h-10 rounded-2xl grid place-items-center bg-brand-500/15 text-brand-300 mb-3' }, icon('zap')),
-      h('div', { class: 'font-extrabold' }, 'Latest DPP'), h('div', { class: 'text-xs muted clamp-2 mt-0.5' }, latestDpp.title)) : null,
-    h('a', { href: '#/exams', class: 'card card-pad tap fade-up' },
-      h('div', { class: 'w-10 h-10 rounded-2xl grid place-items-center bg-amber-500/15 text-amber-300 mb-3' }, icon('trophy')),
-      h('div', { class: 'font-extrabold' }, 'Exams'), h('div', { class: 'text-xs muted mt-0.5' }, `${openExams.length} open${upcoming ? ' · 1 upcoming' : ''}`)),
-    h('a', { href: '#/vault', class: 'card card-pad tap fade-up' },
-      h('div', { class: 'w-10 h-10 rounded-2xl grid place-items-center bg-emerald-500/15 text-emerald-300 mb-3' }, icon('book')),
-      h('div', { class: 'font-extrabold' }, 'Syllabus'), h('div', { class: 'text-xs muted mt-0.5' }, 'NCERT chapters & topics')),
-    h('a', { href: '#/mistakes', class: 'card card-pad tap fade-up' },
-      h('div', { class: 'w-10 h-10 rounded-2xl grid place-items-center bg-rose-500/15 text-rose-300 mb-3' }, icon('target')),
-      h('div', { class: 'font-extrabold' }, 'Mistakes'), h('div', { class: 'text-xs muted mt-0.5' }, `${store.activeMistakeCount()} to fix`)),
-  ].filter(Boolean))));
-
-  // ---------- recent attempts
-  if (attempts.length) {
-    left.append(h('div', { class: 'section-title' }, 'Recent attempts'));
-    left.append(h('div', { class: 'space-y-2' }, stagger(attempts.slice(0, 4).map(a => {
-      const r = a.result, p = r.max ? r.score / r.max : 0;
-      return h('a', { href: `#/result/${a.id}`, class: 'card px-4 py-3 flex items-center gap-3 tap fade-up' },
-        h('div', { class: `w-11 h-11 rounded-2xl grid place-items-center font-extrabold text-sm ${p >= 0.65 ? 'bg-emerald-500/15 text-emerald-300' : p >= 0.4 ? 'bg-amber-500/15 text-amber-300' : 'bg-rose-500/15 text-rose-300'}` }, `${pct(Math.max(0, r.score), r.max)}%`),
-        h('div', { class: 'flex-1 min-w-0' },
-          h('div', { class: 'font-bold truncate' }, a.title),
-          h('div', { class: 'text-xs muted' }, `${new Date(a.submittedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · ${r.score}/${r.max} · ${r.correct}✓ ${r.wrong}✗`)),
-        icon('right', 'w-4 h-4 muted'));
-    }))));
+  } else {
+    left.append(h('div', { class: 'hero p-5 fade-up' }, h('p', { class: 'font-bold' }, '🌿 ', T.noTask), goalBox,
+      index.dpps[0] ? h('a', { href: `#/dpp/${index.dpps[0].id}`, class: 'btn bg-white/20 text-white mt-4' }, icon('play', 'w-4 h-4'), 'Latest DPP') : null));
   }
 
-  // ---------- right column: stats, week, upcoming exam
-  right.append(h('div', { class: 'grid grid-cols-2 gap-2' }, stagger([
-    statTile('Streak', `${streak.current}🔥`, `best ${streak.best}`),
-    statTile('Studied today', fmtDur(studied), 'in the app'),
-    statTile('Tests done', String(attempts.length), 'DPPs + exams'),
-    statTile('Accuracy', totals.t ? `${pct(totals.c, totals.t)}%` : '–', 'overall'),
-  ].map(t => { t.classList.add('pop-in'); return t; }))));
+  // ---------- 4. compact progress + next exam
+  const stat = (emoji, value, label) => h('div', { class: 'text-center flex-1' }, h('div', { class: 'text-xl font-extrabold tabular' }, `${emoji} ${value}`), h('div', { class: 'text-[0.68rem] font-bold muted uppercase tracking-wider mt-0.5' }, label));
   right.append(h('div', { class: 'card card-pad fade-up' },
-    h('div', { class: 'flex items-center justify-between mb-3' },
-      h('span', { class: 'font-extrabold text-sm' }, 'This week'),
-      h('span', { class: `chip ${streak.doneToday ? 'bg-emerald-500/15 text-emerald-300' : 'bg-orange-500/15 text-orange-300'}` }, streak.doneToday ? '✓ Today done' : 'Keep the streak alive!')),
-    weekStrip(streak.days)));
-  const goals = goalsFor(today);
-  const qsToday = attempts.filter(a => localDate(new Date(a.submittedAt)) === today).reduce((s, a) => s + (a.result.attempted || 0), 0);
-  const goalRows = [
-    goals.studyMinutes > 0 ? ['⏱️ Study time', Math.round(studied / 60), goals.studyMinutes, 'min'] : null,
-    goals.questions > 0 ? ['✍️ Questions solved', qsToday, goals.questions, 'Qs'] : null,
-  ].filter(Boolean);
-  if (goalRows.length) right.prepend(h('div', { class: 'card card-pad fade-up' },
-    h('div', { class: 'font-extrabold text-sm mb-3' }, T.goalTitle),
-    h('div', { class: 'space-y-3' }, goalRows.map(([label, v, goal, unit]) => h('div', null,
-      h('div', { class: 'flex justify-between text-sm mb-1' }, h('span', { class: 'font-semibold' }, label), h('span', { class: `tabular text-xs font-bold ${v >= goal ? 'text-emerald-300' : 'muted'}` }, `${v}/${goal} ${unit}${v >= goal ? ' ✓' : ''}`)),
-      h('div', { class: 'bar' }, h('i', { style: { width: `${Math.min(100, pct(v, goal))}%`, background: v >= goal ? '#10b981' : 'rgb(var(--b500))' } })))))));
-  if (upcoming) {
-    const ms = Date.parse(upcoming.availableFrom) - Date.now();
-    right.append(h('a', { href: '#/exams', class: 'card card-pad block tap fade-up', style: { borderColor: 'rgb(245 158 11 / .35)' } },
-      h('div', { class: 'flex items-center gap-2 mb-2' }, h('span', { class: 'chip bg-amber-500/15 text-amber-300' }, '⏳ Upcoming exam'), h('span', { class: 'text-xs muted ml-auto' }, `in ${Math.ceil(ms / 86400000)} day(s)`)),
-      h('div', { class: 'font-extrabold' }, upcoming.title),
-      h('div', { class: 'text-xs muted mt-1' }, `${niceDate(upcoming.date)} · ${upcoming.questionCount} Qs · tap to see the syllabus`)));
-  }
+    h('div', { class: 'flex divide-x divide-white/10' },
+      stat('🔥', streak.current, 'streak'), stat('⏱️', fmtDur(studied), 'today'), stat('🎯', totals.t ? `${pct(totals.c, totals.t)}%` : '–', 'accuracy')),
+    h('div', { class: 'mt-4' }, weekStrip(streak.days))));
+
+  const upcoming = index.exams.filter(e => !isOpen(e)).sort((a, b) => Date.parse(a.availableFrom) - Date.parse(b.availableFrom))[0];
+  const openNotDone = index.exams.filter(e => isOpen(e) && !store.attemptsFor(e.id).length);
+  if (openNotDone.length) right.append(h('a', { href: '#/exams', class: 'card px-4 py-3 flex items-center gap-3 tap fade-up' }, h('span', { class: 'text-2xl' }, '🏆'), h('div', { class: 'flex-1 min-w-0' }, h('div', { class: 'font-bold text-sm' }, `${openNotDone.length} test(s) open`), h('div', { class: 'text-xs muted truncate' }, openNotDone[0].title)), icon('right', 'w-4 h-4 muted')));
+  else if (upcoming) right.append(h('a', { href: '#/exams', class: 'card px-4 py-3 flex items-center gap-3 tap fade-up' }, h('span', { class: 'text-2xl' }, '⏳'), h('div', { class: 'flex-1 min-w-0' }, h('div', { class: 'font-bold text-sm truncate' }, upcoming.title), h('div', { class: 'text-xs muted' }, `opens in ${Math.max(1, Math.ceil((Date.parse(upcoming.availableFrom) - Date.now()) / 86400000))} day(s)`)), icon('right', 'w-4 h-4 muted')));
 }
 
 export function dppCard(d, i = 0) {
