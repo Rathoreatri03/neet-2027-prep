@@ -52,7 +52,8 @@
       "salt": "f57446354c908dee6e122ff4bb064764",
       "hash": "9cd27159ccc76dbd93349264461ee4d2776234d238d3862507cd116d4ccd8cf9",
       "nickname": "Tester",
-      "theme": "mint"
+      "theme": "mint",
+      "resetAt": 1797339351900
     },
     {
       "id": "admin",
