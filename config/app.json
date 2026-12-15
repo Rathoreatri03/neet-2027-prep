@@ -148,6 +148,11 @@
         "at": 1797363290516,
         "text": "⏰ Study time, {nick}! Open today's DPP and start now.",
         "alarm": true
+      },
+      {
+        "id": "n_mxp3rgps_yy0n",
+        "at": 1797363401824,
+        "text": "{nick} hii"
       }
     ]
   }
