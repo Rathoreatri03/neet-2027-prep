@@ -1,17 +1,16 @@
 // Admin area: monitor the student (dashboard), upload DPPs/exams, and control everything in config/app.json.
-import { h, icon, rich, toast, emptyState, statTile, fmtDur, pct, localDate, niceDate, tabs, stagger, openOverlay, confirmDialog, relTime, pager, pageSlice, toggle, subjChip, diffChip, LETTERS } from '../ui.js';
+import { h, icon, rich, toast, emptyState, statTile, fmtDur, pct, localDate, niceDate, tabs, stagger, openOverlay, relTime, pager, pageSlice, toggle, subjChip, diffChip, LETTERS, dropdown } from '../ui.js';
 import * as store from '../store.js';
-import { getConfig, loadConfig, useConfig, GREETING_PRESETS, personalize, isPaperOos } from '../config.js';
+import { getConfig, loadConfig, GREETING_PRESETS, personalize, isPaperOos } from '../config.js';
 import { isOut, applyPaperOos } from '../engine.js';
 import { adminKey, setAdminKey, makeUser, sha256, session } from '../auth.js';
 import { syncEnabled, readAll, testSync, isSyncUrl } from '../sync.js';
-import { ghToken, putFile, getFile, editUrl, repoUrl } from '../github.js';
+import { ghToken, editUrl, repoUrl } from '../github.js';
 import create, { UPLOAD_DRAFT } from './create.js';
 import controls from './controls.js';
 import papers from './papers.js';
-import { patchDraft } from './admin-draft.js';
+import { parsePasted, fillPaper, reviewPanel } from './publish.js';
 import { getIndex, getSyllabus } from '../api.js';
-import { validatePaper } from '../validate.js';
 import { resolveTask } from '../tasks.js';
 import { renderResult } from './result.js';
 
@@ -144,7 +143,7 @@ function pagedList(items, renderItem, { per = 8, sorts = null, empty = 'Nothing 
     const sorted = sorts ? [...items].sort(sorts[sortIdx][1]) : items;
     page = Math.min(page, Math.ceil(sorted.length / per) - 1);
     box.replaceChildren(
-      sorts ? h('div', { class: 'flex justify-end mb-2' }, h('select', { class: 'input py-1 text-xs w-auto', 'aria-label': 'Sort', onchange: e => { sortIdx = +e.target.value; page = 0; draw(); } }, sorts.map(([l], i) => h('option', { value: i, selected: i === sortIdx }, l)))) : null,
+      sorts ? h('div', { class: 'flex justify-end mb-2' }, dropdown({ value: sortIdx, label: 'Sort', size: 'sm', options: sorts.map(([l], i) => ({ value: i, label: l })), onChange: v => { sortIdx = +v; page = 0; draw(); } })) : null,
       h('div', { class: 'space-y-1.5' }, pageSlice(sorted, page, per).map(renderItem)),
       pager(sorted.length, page, per, p => { page = p; draw(); }));
   };
@@ -238,9 +237,10 @@ async function dashboard(view) {
     (() => {
       const ids = [...new Set([...studentIds(), ...Object.keys(source?.users || {})])];
       if (ids.length < 2) return null;
-      const sel = h('select', { class: 'input py-2 text-sm font-bold', 'aria-label': 'Student', onchange: e => { picked = e.target.value; draw(); } },
-        ids.map(id => { const u = source?.users[id]; return h('option', { value: id, selected: id === picked }, `${isOnline(u) ? '🟢 ' : ''}${nameOf(id)}${u?.attempts?.length ? ` · ${u.attempts.length} test(s)` : ' · no data yet'}`); }));
-      return h('label', { class: 'card px-4 py-3 mt-3 flex items-center gap-3' }, h('span', { class: 'text-xs font-bold muted uppercase tracking-wider flex-none' }, 'Student'), h('div', { class: 'flex-1 min-w-0' }, sel));
+      const cu = id => (getConfig().users || []).find(x => x.id === id);
+      const sel = dropdown({ value: picked, label: 'Student', title: 'Choose a student', search: ids.length > 4, onChange: v => { picked = v; draw(); },
+        options: ids.map(id => { const u = source?.users[id], c = cu(id); return { value: id, label: nameOf(id), sub: [c?.nickname ? `“${c.nickname}”` : null, `ID ${id}`, isOnline(u) ? 'online now' : u?.lastSeen ? `seen ${relTime(u.lastSeen)}` : null].filter(Boolean).join(' · '), dot: isOnline(u) ? '#10b981' : u?.attempts?.length ? 'rgb(var(--mut))' : undefined, badge: u?.attempts?.length ? `${u.attempts.length} test${u.attempts.length > 1 ? 's' : ''}` : 'no data yet' }; }) });
+      return h('div', { class: 'card px-4 py-3 mt-3 flex items-center gap-3' }, h('span', { class: 'text-xs font-bold muted uppercase tracking-wider flex-none' }, 'Student'), h('div', { class: 'flex-1 min-w-0' }, sel));
     })(),
     !syncEnabled() ? h('p', { class: 'text-xs muted mt-2 px-1' }, '☁️ Cloud sync is off, so her progress stays on her phone. Set it up once in Controls → Cloud sync (about 5 minutes, free). Until then, she can send you her progress file (Settings → Download my progress file) and you load it with 📄.') : null);
     if (!source) { body.replaceChildren(emptyState('grid', 'Pick a data source', syncEnabled() ? 'Load from the cloud to see her latest progress.' : 'Load a progress file she sent you, or this device\'s data.')); return; }
@@ -358,9 +358,10 @@ async function upload(view) {
       h('li', null, 'Paste the JSON it returns below (or upload the .json file), check the preview, then Publish.')),
     h('div', { class: 'flex gap-2 mt-3 flex-wrap' }, copyBtn, h('a', { class: 'btn btn-ghost', href: `${repoUrl()}/blob/main/docs/AI_PROMPT.md`, target: '_blank', rel: 'noopener' }, 'View prompt ↗'))));
 
-  const ta = h('textarea', { class: 'input', rows: 10, placeholder: '{ "id": "2026-12-16-phy-laws-of-motion", "kind": "dpp", … }', spellcheck: 'false' });
+  const ta = h('textarea', { class: 'input', rows: 10, placeholder: 'Paste the JSON the AI returned. One paper, or several days at once. Missing details (date, id, title, time) are filled in for you.', spellcheck: 'false' });
   const fileIn = h('input', { type: 'file', accept: '.json,application/json,text/plain', class: 'hidden' });
   fileIn.addEventListener('change', async () => { if (fileIn.files[0]) { ta.value = await fileIn.files[0].text(); check(); } });
+  ta.addEventListener('paste', () => setTimeout(check, 50));
   const out = h('div', { class: 'mt-4' });
   view.append(h('div', { class: 'card card-pad fade-up' }, ta,
     h('div', { class: 'grid grid-cols-2 gap-2 mt-2' }, h('button', { class: 'btn btn-ghost', onclick: () => fileIn.click() }, icon('upload', 'w-4 h-4'), 'Choose file'), h('button', { class: 'btn btn-primary', onclick: () => check() }, icon('check', 'w-4 h-4'), 'Check')), fileIn), out);
@@ -368,58 +369,15 @@ async function upload(view) {
   const pre = sessionStorage.getItem(UPLOAD_DRAFT);
   if (pre) { sessionStorage.removeItem(UPLOAD_DRAFT); ta.value = pre; setTimeout(check, 0); }
 
+  let panel = null;
   function check() {
-    let text = ta.value.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
-    const s = text.indexOf('{'), e = text.lastIndexOf('}');
-    if (s > 0 || (e >= 0 && e < text.length - 1)) text = text.slice(s, e + 1);
-    let doc;
-    try { doc = JSON.parse(text); } catch (err) { out.replaceChildren(card(null, h('p', { class: 'text-rose-300 font-bold text-sm' }, `✗ Not valid JSON: ${err.message}`), h('p', { class: 'muted text-xs mt-1' }, 'Ask the AI: "Return only the corrected JSON, nothing else."'))); return; }
-    const { errors, warnings, kind } = validatePaper(doc, syllabus);
-    const path = `data/${kind === 'exam' ? 'exams' : 'dpps'}/${doc.id}.json`;
-    const pretty = JSON.stringify(doc, null, 2) + '\n';
-    const pub = h('button', { class: 'btn btn-primary', disabled: errors.length > 0 }, icon('upload', 'w-4 h-4'), 'Publish to site');
-    const assignOn = h('input', { type: 'checkbox', class: 'w-4 h-4 accent-violet-500' }); assignOn.checked = true;
-    const assignDate = h('input', { class: 'input py-1.5 w-auto', type: 'date', value: doc.date || localDate() });
-    pub.addEventListener('click', async () => {
-      if (!ghToken()) { toast('Add your GitHub token in Settings first.', 'bad', 4000); location.hash = '#/settings'; return; }
-      const idx = await getIndex().catch(() => ({ dpps: [], exams: [] }));
-      const exists = [...idx.dpps, ...idx.exams].some(p => p.id === doc.id);
-      if (exists && !(await confirmDialog({ title: 'Replace existing?', body: `"${doc.id}" is already published. Replace it?`, ok: 'Replace', danger: true }))) return;
-      pub.disabled = true; pub.textContent = 'Publishing…';
-      try {
-        await putFile(path, pretty, `${exists ? 'Update' : 'Add'} ${kind} ${doc.id}`);
-        if (assignOn.checked && assignDate.value) {
-          pub.textContent = 'Adding to task…';
-          const cfg = JSON.parse((await getFile('config/app.json')) || '{}');
-          const t = ((cfg.tasks ||= {})[assignDate.value] ||= { title: `Plan for ${niceDate(assignDate.value)}`, message: 'You can do it, {nick}! 💜', items: [] });
-          t.items ||= [];
-          if (!t.items.some(x => x.id === doc.id)) t.items.push({ type: kind, id: doc.id });
-          await putFile('config/app.json', JSON.stringify(cfg, null, 2) + '\n', `Assign ${doc.id} to ${assignDate.value}`);
-          useConfig(cfg);
-          patchDraft(d => { const dt = ((d.tasks ||= {})[assignDate.value] ||= { title: t.title, message: t.message, items: [] }); dt.items ||= []; if (!dt.items.some(x => x.id === doc.id)) dt.items.push({ type: kind, id: doc.id }); });
-        }
-        toast(`Published${assignOn.checked ? ` and added to ${niceDate(assignDate.value)}'s task` : ''}! Live in about 1–2 minutes.`, 'ok', 6000); pub.textContent = '✓ Published';
-      }
-      catch (err) { toast(err.message, 'bad', 6000); pub.disabled = false; pub.textContent = 'Publish to site'; }
-    });
-    const dl = h('button', { class: 'btn btn-ghost', onclick: () => { const a = h('a', { href: URL.createObjectURL(new Blob([pretty], { type: 'application/json' })), download: `${doc.id || 'paper'}.json` }); document.body.append(a); a.click(); a.remove(); } }, icon('download', 'w-4 h-4'), 'Download');
-    const qs = Array.isArray(doc.questions) ? doc.questions : [];
-    out.replaceChildren(h('div', { class: 'space-y-4' },
-      card(errors.length ? `✗ ${errors.length} problem(s) to fix` : '✓ Looks good',
-        errors.length ? h('ul', { class: 'text-sm text-rose-300 space-y-1 list-disc pl-5' }, errors.slice(0, 30).map(x => h('li', null, x))) : null,
-        warnings.length ? h('ul', { class: 'text-xs text-amber-300 space-y-1 list-disc pl-5 mt-2' }, warnings.slice(0, 20).map(x => h('li', null, x))) : null,
-        h('div', { class: 'flex flex-wrap gap-1.5 mt-3' },
-          h('span', { class: 'chip chip-soft' }, kind === 'exam' ? '🏆 Exam' : '📝 DPP'), h('span', { class: 'chip chip-soft' }, `${qs.length} questions`),
-          doc.date ? h('span', { class: 'chip chip-soft' }, niceDate(doc.date)) : null, doc.availableFrom ? h('span', { class: 'chip chip-soft' }, `opens ${new Date(doc.availableFrom).toLocaleString()}`) : null,
-          h('span', { class: 'chip chip-soft' }, path)),
-        h('label', { class: 'flex items-center gap-2 text-sm mt-3 flex-wrap' }, assignOn, 'Also add to the daily task on', assignDate),
-        errors.length ? h('p', { class: 'text-xs muted mt-2' }, 'Tip: paste these problems back to the AI and ask it to fix them and return only JSON.') : null,
-        h('div', { class: 'grid grid-cols-2 gap-2 mt-3' }, pub, dl)),
-      qs.length ? card(`Preview · ${doc.title || ''}`, h('div', { class: 'space-y-3' }, qs.slice(0, 50).map((q, i) => h('details', { class: 'rounded-xl px-3 py-2', style: { background: 'rgb(var(--line) / .04)' } },
-        h('summary', { class: 'cursor-pointer text-sm font-semibold flex gap-2 items-center flex-wrap' }, `Q${i + 1}`, q.subject ? subjChip(q.subject) : null, q.difficulty ? diffChip(q.difficulty) : null, h('span', { class: 'muted text-xs' }, q.chapter || '')),
-        rich('div', 'qtext text-sm mt-2', q.question || ''),
-        h('div', { class: 'grid gap-1 mt-2' }, (q.options || []).map((o, j) => h('div', { class: `text-sm flex gap-2 ${j === q.correctIndex ? 'text-emerald-300 font-bold' : ''}` }, h('span', null, `${LETTERS[j]}.`), rich('span', '', o)))),
-        rich('div', 'explain text-sm mt-2', q.explanation || ''))))) : null));
+    panel?.stop?.();
+    if (!ta.value.trim()) { out.replaceChildren(); return; }
+    let docs;
+    try { docs = parsePasted(ta.value).map(d => fillPaper(d)); }
+    catch (err) { out.replaceChildren(card(null, h('p', { class: 'text-rose-300 font-bold text-sm' }, `✗ Not valid JSON: ${err.message}`), h('p', { class: 'muted text-xs mt-1' }, 'Ask the AI: "Return only the corrected JSON, nothing else."'))); return; }
+    panel = reviewPanel(docs, { syllabus });
+    out.replaceChildren(panel);
   }
 }
 

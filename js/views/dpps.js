@@ -1,4 +1,4 @@
-import { h, icon, emptyState, localDate, niceDate, stagger, calendar, pager, pageSlice, sideLayout, foldable } from '../ui.js';
+import { h, icon, emptyState, localDate, niceDate, stagger, calendar, pager, pageSlice, sideLayout, foldable, dropdown } from '../ui.js';
 import * as store from '../store.js';
 import { getIndex } from '../api.js';
 import { dppCard } from './home.js';
@@ -45,9 +45,8 @@ export default async function dpps(view) {
     filters.replaceChildren(
       seg([['All', 'All'], ['Physics', 'Physics'], ['Chemistry', 'Chemistry'], ['Biology', 'Biology']], subj, v => { subj = v; }),
       seg([['all', 'Any status'], ['todo', 'Not done'], ['done', 'Done']], show, v => { show = v; }),
-      h('label', { class: 'flex items-center gap-2 text-xs font-bold muted' }, 'Sort',
-        h('select', { class: 'input py-1.5 text-sm flex-1', onchange: e => { sort = e.target.value; page = 0; renderList(); } },
-          [['new', 'Newest first'], ['old', 'Oldest first'], ['title', 'Title A–Z'], ['subject', 'Subject']].map(([v, l]) => h('option', { value: v, selected: sort === v }, l)))));
+      h('div', { class: 'flex items-center gap-2 text-xs font-bold muted' }, 'Sort',
+        h('div', { class: 'flex-1 min-w-0' }, dropdown({ value: sort, label: 'Sort', size: 'sm', className: 'w-full', options: [['new', 'Newest first'], ['old', 'Oldest first'], ['title', 'Title A–Z'], ['subject', 'Subject']].map(([value, label]) => ({ value, label })), onChange: v => { sort = v; page = 0; renderList(); } }))));
   }
 
   function renderList() {

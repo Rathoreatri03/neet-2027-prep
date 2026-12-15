@@ -8,6 +8,8 @@ export const MARK_WRONG = -1;
 const snapshot = q => ({
   uid: q.uid, id: q.id, dppId: q.dppId, subject: q.subject, chapter: q.chapter, topic: q.topic,
   difficulty: q.difficulty, question: q.question, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation,
+  ...(q.type ? { type: q.type } : {}), ...(q.source ? { source: q.source } : {}), ...(q.year ? { year: q.year } : {}),
+  ...(q.pyq ? { pyq: true } : {}), ...(q.sourceUrl ? { sourceUrl: q.sourceUrl } : {}),
 });
 
 export function createSession({ dppId, kind = 'dpp', title, questions, durationSec, settings, attention, paperOos = [] }) {

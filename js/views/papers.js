@@ -1,5 +1,5 @@
 // Admin → Papers: every DPP and exam in one place. Who sees it, hide/show, edit details, add to a day, preview, delete.
-import { h, icon, rich, toast, emptyState, localDate, niceDate, openOverlay, confirmDialog, subjChip, calendar, pager, pageSlice, sideLayout, foldable } from '../ui.js';
+import { h, icon, rich, toast, emptyState, localDate, niceDate, openOverlay, confirmDialog, subjChip, calendar, pager, pageSlice, sideLayout, foldable, dropdown } from '../ui.js';
 import { getIndex, getPaper, clearDataCache } from '../api.js';
 import { canSee, students } from '../config.js';
 import { ghToken, getFile, putFile, deleteFile } from '../github.js';
@@ -201,9 +201,8 @@ export default async function papers(view) {
       seg([['all', 'All'], ['dpp', 'DPPs'], ['exam', 'Exams']], kindF, v => { kindF = v; }),
       seg([['All', 'All'], ['Physics', 'Physics'], ['Chemistry', 'Chemistry'], ['Biology', 'Biology']], subjF, v => { subjF = v; }),
       seg([['all', 'Anyone'], ['shown', 'Given'], ['hidden', 'Hidden']], visF, v => { visF = v; }),
-      h('label', { class: 'flex items-center gap-2 text-xs font-bold muted' }, 'Sort',
-        h('select', { class: 'input py-1.5 text-sm flex-1', onchange: e => { sortF = e.target.value; page = 0; drawList(); } },
-          [['new', 'Newest first'], ['old', 'Oldest first'], ['title', 'Title A–Z'], ['subject', 'Subject']].map(([v, l]) => h('option', { value: v, selected: sortF === v }, l)))));
+      h('div', { class: 'flex items-center gap-2 text-xs font-bold muted' }, 'Sort',
+        h('div', { class: 'flex-1 min-w-0' }, dropdown({ value: sortF, label: 'Sort', size: 'sm', className: 'w-full', options: [['new', 'Newest first'], ['old', 'Oldest first'], ['title', 'Title A–Z'], ['subject', 'Subject']].map(([value, label]) => ({ value, label })), onChange: v => { sortF = v; page = 0; drawList(); } }))));
     const marks = {}; all.filter(p => !removed.has(p.id)).forEach(p => { marks[p.date] = (marks[p.date] || 0) + 1; });
     calLabel.textContent = dayF ? `📅 ${niceDate(dayF)} · tap to change` : '📅 Calendar: pick a day';
     calBox.replaceChildren(calendar({ marks, selected: dayF, title: 'Papers', onPick: d => { dayF = d; page = 0; drawFilters(); drawList(); } }));

@@ -1,6 +1,7 @@
 // Shared validator for DPP / exam JSON. Used by the browser (Admin → Upload) and by scripts/build-index.mjs.
 export const SUBJECTS = ['Physics', 'Chemistry', 'Biology'];
 export const DIFFS = ['Easy', 'Medium', 'Hard'];
+export const TYPES = ['concept', 'numerical', 'assertion-reason', 'statements', 'multi-statement', 'match', 'sequence', 'graph-table', 'diagram', 'ncert-line', 'exception', 'case-based'];
 
 const isStr = v => typeof v === 'string' && v.trim().length > 0;
 // Odd number of unescaped $ → broken LaTeX.
@@ -46,10 +47,17 @@ export function validatePaper(doc, syllabus) {
     if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 3) E(`${at}: correctIndex must be 0, 1, 2 or 3`);
     else spread[q.correctIndex]++;
     if (!isStr(q.explanation) || q.explanation.length < 20) E(`${at}: explanation missing or too short`);
+    if (q.type != null && !TYPES.includes(q.type)) W(`${at}: unknown type "${q.type}" (use one of ${TYPES.join(', ')})`);
+    if (q.source != null && typeof q.source !== 'string') E(`${at}: "source" must be text, e.g. "NEET 2021" or "NCERT Exemplar"`);
+    if (q.year != null && !(Number.isInteger(q.year) && q.year >= 1988 && q.year <= new Date().getFullYear())) E(`${at}: "year" must be a past exam year like 2019`);
+    if (q.pyq === true && !q.year) W(`${at}: marked as a PYQ but has no "year"`);
     for (const [k, v] of [['question', q.question], ['explanation', q.explanation], ...(Array.isArray(q.options) ? q.options : []).map((o, j) => [`option ${'ABCD'[j]}`, o])]) {
       if (typeof v === 'string' && !dollarsOk(v)) E(`${at}: unbalanced $ in ${k}`);
     }
   });
+  const noSrc = doc.questions.filter(q => q && !q.source).length;
+  if (noSrc) W(`${noSrc} question(s) have no "source" (e.g. "NEET 2021", "NCERT Exemplar", "Practice")`);
+  if (doc.questions.length >= 10 && new Set(doc.questions.map(q => q?.type).filter(Boolean)).size < 4) W('little variety: fewer than 4 question types');
   if (doc.questions.length >= 8 && spread.some(n => n === 0)) W(`answer key never uses some option (A/B/C/D = ${spread.join('/')})`);
   return { errors, warnings, kind };
 }

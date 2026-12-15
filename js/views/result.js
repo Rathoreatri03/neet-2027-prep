@@ -1,4 +1,4 @@
-import { h, icon, rich, subjChip, diffChip, statTile, fmtDur, pct, toast, emptyState, LETTERS, shuffle, tabs, openOverlay, confetti, stagger } from '../ui.js';
+import { h, icon, rich, subjChip, diffChip, srcChip, typeChip, statTile, fmtDur, pct, toast, emptyState, LETTERS, shuffle, tabs, openOverlay, confetti, stagger } from '../ui.js';
 import * as store from '../store.js';
 import { buildMessage } from '../motivation.js';
 import { buildSolutionSheet, downloadPdf } from '../pdf.js';
@@ -65,7 +65,7 @@ function openQuestion(a, start, order, onChange) {
     const i = order[pos], q = a.questions[i], ans = a.answers[i], st = statusOf(a, i);
     const focusQ = a.attention?.enabled ? a.attention.perQ?.[i] : null;
     body.replaceChildren(h('div', { class: dir > 0 ? 'slide-left' : dir < 0 ? 'slide-right' : 'fade-up' },
-      h('div', { class: 'flex items-center gap-1.5 flex-wrap mb-2 pr-10' }, h('span', { class: 'chip bg-brand-500/20 text-brand-300' }, `Q${i + 1}`), subjChip(q.subject), diffChip(q.difficulty), h('span', { class: `chip ${st.cls}` }, st.label)),
+      h('div', { class: 'flex items-center gap-1.5 flex-wrap mb-2 pr-10' }, h('span', { class: 'chip bg-brand-500/20 text-brand-300' }, `Q${i + 1}`), subjChip(q.subject), diffChip(q.difficulty), typeChip(q), srcChip(q), h('span', { class: `chip ${st.cls}` }, st.label)),
       h('div', { class: 'flex gap-3 text-xs muted font-semibold mb-3 flex-wrap' }, h('span', null, `⏱ ${fmtDur(a.times[i])}`), focusQ != null ? h('span', null, `👀 ${focusQ}% focus`) : null, h('span', null, `${q.chapter} › ${q.topic}`)),
       rich('div', 'qtext mb-4', q.question),
       h('div', { class: 'space-y-2' }, q.options.map((o, j) => {
@@ -212,7 +212,7 @@ export function renderResult(view, a, opts = {}) {
       idxs.length ? h('div', { class: 'grid gap-2 lg:grid-cols-2' }, stagger(idxs.map(i => {
         const q = a.questions[i], st = statusOf(a, i);
         return h('button', { class: 'card px-4 py-3 text-left tap fade-up', onclick: () => openQuestion(a, i, idxs, onChange) },
-          h('div', { class: 'flex items-center gap-1.5 mb-1.5 flex-wrap' }, h('span', { class: 'chip bg-brand-500/20 text-brand-300' }, `Q${i + 1}`), diffChip(q.difficulty), h('span', { class: `chip ${st.cls} ml-auto` }, st.label)),
+          h('div', { class: 'flex items-center gap-1.5 mb-1.5 flex-wrap' }, h('span', { class: 'chip bg-brand-500/20 text-brand-300' }, `Q${i + 1}`), diffChip(q.difficulty), srcChip(q), h('span', { class: `chip ${st.cls} ml-auto` }, st.label)),
           rich('div', 'text-sm clamp-2 leading-relaxed', q.question.split('\n')[0]),
           h('div', { class: 'text-xs muted mt-1.5 flex gap-3' }, h('span', null, `⏱ ${fmtDur(a.times[i])}`), h('span', { class: 'text-brand-300 font-bold ml-auto' }, 'Tap for explanation →')));
       }))) : h('p', { class: 'muted text-sm text-center py-8' }, `No ${filter.toLowerCase()} questions.`));

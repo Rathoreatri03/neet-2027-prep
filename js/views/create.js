@@ -1,17 +1,18 @@
 // Admin → Create: tick chapters/topics (up to the whole syllabus), then either
 //  (A) copy a ready AI prompt for brand-new questions, or
 //  (B) shuffle questions already in the bank into a new DPP / test.
-import { h, icon, toast, localDate, shuffle, tabs, stagger } from '../ui.js';
+import { h, icon, toast, localDate, niceDate, shuffle, tabs, stagger } from '../ui.js';
 import { getIndex, getSyllabus, getPaper } from '../api.js';
+import { slug, addDays, parsePasted, fillPaper, uniqueIds, reviewPanel } from './publish.js';
 
 const SUBJECTS = ['Physics', 'Chemistry', 'Biology'];
 const sel = new Map();           // 'Subject::Chapter' -> Set(topics); empty set = whole chapter
 let kind = 'dpp';
 let subjTab = 'Physics';
-const form = { count: 15, date: localDate(), opens: '', title: '', id: '', instructions: '' };
+const form = { count: 15, date: localDate(), opens: '', title: '', id: '', instructions: '', days: 1, pyq: 'half', extra: '' };
+const PYQ = { some: ['A few', 30], half: ['About half', 50], most: ['Mostly', 70] };
 let expanded = null;
 
-const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const mix = n => { const e = Math.round(n * 0.33), hd = Math.round(n * 0.27); return { Easy: e, Medium: n - e - hd, Hard: hd }; };
 const duration = n => Math.max(5, Math.ceil(n * (kind === 'exam' ? 1 : 1.3)));
 export const UPLOAD_DRAFT = 'neet27:uploadDraft';
@@ -37,7 +38,7 @@ export default async function create(view) {
     h('p', { class: 'muted text-sm' }, 'Tick chapters or topics, then get an AI prompt for new questions, or shuffle questions you already have.')));
 
   const left = h('div', { class: 'space-y-4 lg:col-span-3' });
-  const right = h('div', { class: 'space-y-4 lg:col-span-2 lg:sticky lg:top-6' });
+  const right = h('div', { class: 'space-y-4 lg:col-span-2' });
   view.append(h('div', { class: 'grid lg:grid-cols-5 gap-4 items-start' }, left, right));
 
   // ---------- syllabus picker
@@ -101,77 +102,149 @@ export default async function create(view) {
     });
   }
 
+  // the papers this will make: one per day, each with its own date and an id nobody has used yet
+  function plan() {
+    const m = meta(), n = Math.max(1, form.count | 0), days = Math.min(7, Math.max(1, form.days | 0));
+    const taken = [...index.dpps, ...index.exams].map(p => p.id);
+    const list = [...Array(days)].map((_, i) => {
+      const date = addDays(form.date, i);
+      const id = form.id ? (days > 1 ? `${form.id}-d${i + 1}` : form.id) : m.id.replace(form.date, date);
+      const d = { kind, id, title: days > 1 ? `${m.title} · Day ${i + 1}` : m.title, date, subject: m.subject, chapter: m.chapter, topic: m.topic, durationMinutes: duration(n) };
+      if (kind === 'exam') { d.availableFrom = `${form.opens ? (days > 1 ? `${date}T${form.opens.slice(11) || '09:00'}` : form.opens) : `${date}T09:00`}:00+05:30`; if (form.instructions) d.instructions = form.instructions; }
+      return d;
+    });
+    return uniqueIds(list, taken);
+  }
+
+  function promptText(base, bank) {
+    const s = selection(), papers = plan(), n = Math.max(1, form.count | 0), mx = mix(n);
+    const many = papers.length > 1, word = kind === 'exam' ? 'test' : 'DPP';
+    const minTypes = n >= 15 ? 6 : n >= 10 ? 5 : 3;
+    const [pyqWord, pyqPct] = PYQ[form.pyq] || PYQ.half;
+    const used = bank.slice(0, 80).map(q => `  - ${q.question.replace(/\s+/g, ' ').slice(0, 90)}`);
+    const req = [
+      many ? `Create ${papers.length} separate ${word}s, one for each day below. Use the details exactly as given:` : `Create one ${word}. Use these details exactly:`,
+      ...papers.map((p, i) => `${many ? `Day ${i + 1}: ` : ''}id "${p.id}", date "${p.date}", title "${p.title}"${p.availableFrom ? `, availableFrom "${p.availableFrom}"` : ''}`),
+      `For ${many ? 'every paper' : 'the paper'}: kind "${kind}", subject "${papers[0].subject}", chapter "${papers[0].chapter}", topic "${papers[0].topic}", durationMinutes ${papers[0].durationMinutes}${papers[0].instructions ? `, instructions "${papers[0].instructions}"` : ''}.`,
+      `${many ? 'Each paper has' : 'It has'} exactly ${n} questions: ${mx.Easy} Easy, ${mx.Medium} Medium, ${mx.Hard} Hard.`,
+      `Cover ONLY the following. Spread the questions across all of them and pick topics at random, not in textbook order:`,
+      ...s.map(x => `  • ${x.subject} › ${x.chapter}: ${x.topics.length ? x.topics.join('; ') : 'whole chapter (all NCERT topics)'}`),
+      `Question variety (mandatory): use at least ${minTypes} different "type" values in ${many ? 'each paper' : 'the paper'}, mixed through the paper, never several of one type in a row.`,
+      `Previous-year questions: ${pyqWord.toLowerCase()} (about ${pyqPct}%) of the questions should be real NEET / AIPMT previous-year questions on these topics, labelled with the exam and year. The rest are fresh NEET-style questions. Follow the PYQ and source rules exactly: never invent a year.`,
+      many ? `No question may repeat across the days, and each day should cover a different mix of the topics.` : null,
+      used.length ? `These questions are already in the app. Do NOT repeat them or near-copies of them:\n${used.join('\n')}` : null,
+      form.extra.trim() ? `Extra instructions from the mentor (follow them):\n${form.extra.trim()}` : null,
+      many ? `Return ONLY a JSON array of ${papers.length} paper objects in the day order above, starting with [ and ending with ]. Nothing else.` : `Return ONLY the JSON object, starting with { and ending with }. Nothing else.`,
+    ].filter(Boolean).join('\n');
+    return `${base.trim() || 'Return NEET question-paper JSON (see docs/AI_PROMPT.md).'}\n\n${req}\n`;
+  }
+
+  let promptBase = null;
+  const loadBase = async () => (promptBase ??= await fetch('docs/AI_PROMPT.md', { cache: 'no-cache' }).then(r => r.text()).catch(() => ''));
+
   function drawDetails() {
     const s = selection();
     const m = meta();
     const n = Math.max(1, form.count | 0), mx = mix(n);
-    const inp = (key, props) => h('input', { class: 'input py-2', value: form[key], oninput: e => { form[key] = e.target.value; }, onchange: () => { if (['count', 'date', 'opens'].includes(key)) drawDetails(); }, ...props });
+    const papers = s.length ? plan() : [];
+    const inp = (key, props) => h('input', { class: 'input py-2', value: form[key], oninput: e => { form[key] = e.target.value; }, onchange: () => { if (['count', 'date', 'opens', 'days', 'id', 'title'].includes(key)) drawDetails(); }, ...props });
     const bankInfo = h('span', { class: 'text-[0.7rem] muted' }, 'checking the bank…');
     const shuffleBtn = h('button', { class: 'btn btn-ghost w-full', disabled: !s.length }, '🔀 Shuffle from my question bank');
     const aiBtn = h('button', { class: 'btn btn-primary w-full', disabled: !s.length }, '🤖 Copy AI prompt');
+    const promptBox = h('textarea', { class: 'input mt-2 text-xs', rows: 12, spellcheck: 'false', style: { fontFamily: 'ui-monospace, monospace' } });
+    let promptEdited = false;
+    promptBox.addEventListener('input', () => { promptEdited = true; });
+    const promptFold = h('details', { class: 'text-sm' }, h('summary', { class: 'cursor-pointer font-bold muted text-xs', onclick: async () => { if (!promptEdited) promptBox.value = promptText(await loadBase(), bank); } }, '✏️ See or edit the prompt before copying'), promptBox);
     let bank = [];
     if (s.length) bankFor().then(b => { bank = b; bankInfo.textContent = `${b.length} matching question(s) already in your DPPs/tests`; shuffleBtn.disabled = !b.length; }).catch(() => { bankInfo.textContent = ''; });
     else bankInfo.textContent = '';
 
+    // step 4: paste the AI's answer here; it is filled in, checked and published by itself
+    const paste = h('textarea', { class: 'input text-xs', rows: 6, spellcheck: 'false', placeholder: papers.length > 1 ? `Paste the AI's whole answer here (all ${papers.length} days).` : "Paste the AI's whole answer here." , style: { fontFamily: 'ui-monospace, monospace' } });
+    const result = h('div', { class: 'mt-3' });
+    let panel = null;
+    const step4 = h('div', { class: `card card-pad fade-up ${sessionStorage.getItem('neet27:createStep4') ? '' : 'hidden'}` },
+      h('h3', { class: 'font-extrabold' }, "4 · Paste the AI's answer"),
+      h('p', { class: 'text-[0.7rem] muted mt-1 mb-2' }, 'The id, date, title and time come from step 2, so the AI only writes questions. It is checked at once and published by itself if all is well (you can stop it).'),
+      paste, result);
+    function checkPaste() {
+      panel?.stop?.();
+      if (!paste.value.trim()) { result.replaceChildren(); return; }
+      let got;
+      try { got = parsePasted(paste.value); }
+      catch (e) { result.replaceChildren(h('p', { class: 'text-sm text-rose-300 font-bold' }, `✗ Not valid JSON: ${e.message}`), h('p', { class: 'text-xs muted mt-1' }, 'Ask the AI: "Return only the corrected JSON, nothing else."')); return; }
+      const want = plan();
+      let docs = got.map((d, i) => fillPaper(d, want[i] || { ...want.at(-1), id: `${want.at(-1).id}-${i + 1}`, date: addDays(want.at(-1).date, i - want.length + 1) }, true));
+      docs = uniqueIds(docs, [...index.dpps, ...index.exams].map(p => p.id));
+      const note = got.length !== want.length ? h('p', { class: 'text-xs text-amber-300 mb-2' }, `⚠️ You asked for ${want.length} paper(s) but the answer has ${got.length}. Each one gets the next day.`) : null;
+      panel = reviewPanel(docs, { syllabus: syl, auto: true, onDone: () => { sessionStorage.removeItem('neet27:createStep4'); paste.value = ''; } });
+      result.replaceChildren(...[note, panel].filter(Boolean));
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    paste.addEventListener('paste', () => setTimeout(checkPaste, 50));
+    paste.addEventListener('change', checkPaste);
+
     aiBtn.addEventListener('click', async () => {
-      let base = '';
-      try { base = await (await fetch('docs/AI_PROMPT.md', { cache: 'no-cache' })).text(); } catch {}
-      const used = bank.slice(0, 40).map(q => `  - ${q.question.replace(/\s+/g, ' ').slice(0, 110)}`);
-      const req = [
-        `Create a ${kind === 'exam' ? 'TEST (kind "exam")' : 'DPP (kind "dpp")'} with exactly these settings:`,
-        `- id: "${m.id}"`, `- kind: "${kind}"`, `- title: "${m.title}"`, `- date: "${form.date}"`,
-        kind === 'exam' ? `- availableFrom: "${(form.opens || form.date + 'T09:00')}:00+05:30"` : null,
-        kind === 'exam' && form.instructions ? `- instructions: "${form.instructions}"` : null,
-        `- durationMinutes: ${duration(n)}`, `- subject: "${m.subject}"`, `- chapter: "${m.chapter}"`, `- topic: "${m.topic}"`,
-        `- Exactly ${n} questions: ${mx.Easy} Easy, ${mx.Medium} Medium, ${mx.Hard} Hard.`,
-        `- Cover ONLY the following (spread questions evenly across them):`,
-        ...s.map(x => `  • ${x.subject} › ${x.chapter}: ${x.topics.length ? x.topics.join('; ') : 'whole chapter (all NCERT topics)'}`),
-        used.length ? `- These questions already exist. Do NOT repeat them; write fresh ones:\n${used.join('\n')}` : null,
-        `Return only the JSON object.`,
-      ].filter(Boolean).join('\n');
-      const text = `${base.trim() || 'Return one NEET question-paper JSON object (see docs/AI_PROMPT.md).'}\n\n${req}\n`;
-      try { await navigator.clipboard.writeText(text); toast('Prompt copied! Paste it in any AI, then paste its JSON in Upload.', 'ok', 4500); }
-      catch { const ta = h('textarea', { class: 'input mt-2', rows: 8, readonly: true }, text); aiBtn.after(ta); ta.select(); toast('Copy the prompt from the box', '', 3000); }
-      goUpload.classList.remove('hidden');
+      const text = promptEdited ? promptBox.value : promptText(await loadBase(), bank);
+      try { await navigator.clipboard.writeText(text); toast('Prompt copied! Paste it into any AI, then paste its answer in step 4 below.', 'ok', 4500); }
+      catch { promptFold.open = true; promptBox.value = text; promptBox.select(); toast('Copy the prompt from the box', '', 3000); }
+      sessionStorage.setItem('neet27:createStep4', '1');
+      step4.classList.remove('hidden');
+      paste.focus({ preventScroll: true });
+      step4.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
     shuffleBtn.addEventListener('click', () => {
       const pool = shuffle(bank);
+      const want = plan();
+      const per = n, need = per * want.length;
       const pick = [];
-      for (const d of ['Easy', 'Medium', 'Hard']) pick.push(...pool.filter(q => q.difficulty === d).slice(0, mx[d]));
-      for (const q of pool) if (pick.length < n && !pick.includes(q)) pick.push(q);
+      for (const d of ['Easy', 'Medium', 'Hard']) pick.push(...pool.filter(q => q.difficulty === d).slice(0, mx[d] * want.length));
+      for (const q of pool) if (pick.length < need && !pick.includes(q)) pick.push(q);
       if (!pick.length) { toast('No matching questions yet. Use the AI prompt.', 'bad'); return; }
       const order = { Easy: 0, Medium: 1, Hard: 2 };
-      const questions = shuffle(pick).sort((a, b) => order[a.difficulty] - order[b.difficulty]).map((q, i) => ({
-        id: `q${i + 1}`, subject: q.subject, chapter: q.chapter, topic: q.topic, difficulty: q.difficulty, question: q.question, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation,
-      }));
-      const doc = { id: m.id, kind, title: m.title, date: form.date, subject: m.subject, chapter: m.chapter, topic: m.topic, durationMinutes: duration(questions.length) };
-      if (kind === 'exam') { doc.availableFrom = `${form.opens || form.date + 'T09:00'}:00+05:30`; if (form.instructions) doc.instructions = form.instructions; }
-      doc.questions = questions;
-      if (questions.length < n) toast(`Only ${questions.length} matching questions were found. Using all of them.`, '', 4000);
-      sessionStorage.setItem(UPLOAD_DRAFT, JSON.stringify(doc, null, 2));
-      location.hash = '#/admin/upload';
+      const strip = ({ dppId, uid, ...q }) => q;
+      const all = shuffle(pick);
+      const docs = want.map((w, d) => {
+        const qs = all.slice(d * per, d * per + per).sort((a, b) => order[a.difficulty] - order[b.difficulty]).map((q, i) => ({ ...strip(q), id: `q${i + 1}` }));
+        return fillPaper({ questions: qs }, { ...w, durationMinutes: duration(qs.length) }, true);
+      }).filter(d => d.questions.length);
+      if (pick.length < need) toast(`Only ${pick.length} matching questions were found, so the papers are shorter.`, '', 4500);
+      step4.classList.remove('hidden');
+      paste.value = '';
+      panel?.stop?.();
+      panel = reviewPanel(docs, { syllabus: syl });
+      result.replaceChildren(panel);
+      step4.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
-    const goUpload = h('a', { href: '#/admin/upload', class: 'btn btn-ghost w-full hidden' }, icon('upload', 'w-4 h-4'), 'Next: paste the AI result →');
+    const daysTxt = papers.length > 1 ? `${papers.length} papers: ${niceDate(papers[0].date)} → ${niceDate(papers.at(-1).date)}` : '';
     details.replaceChildren(h('div', { class: 'card card-pad fade-up' },
       h('h3', { class: 'font-extrabold mb-3' }, '2 · Details'),
       h('div', { class: 'seg mb-3' }, h('button', { 'aria-pressed': String(kind === 'dpp'), onclick: () => { kind = 'dpp'; form.count = 15; drawDetails(); } }, '📝 DPP'), h('button', { 'aria-pressed': String(kind === 'exam'), onclick: () => { kind = 'exam'; form.count = Math.max(form.count, 45); drawDetails(); } }, '🏆 Test / Exam')),
       s.length ? h('div', { class: 'flex flex-wrap gap-1 mb-3' }, s.slice(0, 12).map(x => h('span', { class: 'chip chip-soft' }, `${x.subject[0]} · ${x.chapter}${x.topics.length ? ` (${x.topics.length})` : ''}`)), s.length > 12 ? h('span', { class: 'chip chip-soft' }, `+${s.length - 12} more`) : null) : h('p', { class: 'text-sm text-amber-300 mb-3' }, '← Tick at least one chapter or topic.'),
-      h('div', { class: 'grid grid-cols-2 gap-2' },
+      h('div', { class: 'grid grid-cols-3 gap-2' },
         h('label', { class: 'text-xs font-bold muted' }, 'Questions', inp('count', { type: 'number', min: 1, max: 200 })),
-        h('label', { class: 'text-xs font-bold muted' }, 'Date', inp('date', { type: 'date' }))),
+        h('label', { class: 'text-xs font-bold muted' }, kind === 'exam' ? 'Tests' : 'Days', inp('days', { type: 'number', min: 1, max: 7, title: 'One paper per day, same unit, different questions' })),
+        h('label', { class: 'text-xs font-bold muted' }, papers.length > 1 ? 'From' : 'Date', inp('date', { type: 'date' }))),
       kind === 'exam' ? h('label', { class: 'text-xs font-bold muted block mt-2' }, 'Opens at (IST)', inp('opens', { type: 'datetime-local' })) : null,
-      h('p', { class: 'text-xs muted mt-2' }, `Mix ${mx.Easy} Easy · ${mx.Medium} Medium · ${mx.Hard} Hard · ${duration(n)} min`),
-      h('label', { class: 'text-xs font-bold muted block mt-2' }, 'Title (optional)', inp('title', { placeholder: m.title })),
-      h('label', { class: 'text-xs font-bold muted block mt-2' }, 'ID (optional)', inp('id', { placeholder: m.id })),
-      kind === 'exam' ? h('label', { class: 'text-xs font-bold muted block mt-2' }, 'Instructions (optional)', inp('instructions', { placeholder: 'e.g. Full syllabus mock. No calculator.' })) : null),
+      h('p', { class: 'text-xs muted mt-2' }, `Mix ${mx.Easy} Easy · ${mx.Medium} Medium · ${mx.Hard} Hard · ${duration(n)} min${daysTxt ? ` · ${daysTxt}` : ''}`),
+      h('div', { class: 'text-xs font-bold muted mt-3 mb-1' }, 'Previous-year questions (PYQs)'),
+      h('div', { class: 'seg' }, Object.entries(PYQ).map(([k, [l, p]]) => h('button', { 'aria-pressed': String(form.pyq === k), onclick: () => { form.pyq = k; drawDetails(); } }, `${l} · ${p}%`))),
+      h('label', { class: 'text-xs font-bold muted block mt-3' }, 'Your instructions for the AI (optional)',
+        h('textarea', { class: 'input py-2 text-sm', rows: 2, placeholder: 'e.g. More numericals on significant figures. Include 2 diagram-based questions. Match NEET 2024 difficulty.', oninput: e => { form.extra = e.target.value; } }, form.extra)),
+      h('details', { class: 'mt-3' }, h('summary', { class: 'cursor-pointer text-xs font-bold muted' }, 'Title and ID (filled in for you)'),
+        h('label', { class: 'text-xs font-bold muted block mt-2' }, 'Title', inp('title', { placeholder: m.title })),
+        h('label', { class: 'text-xs font-bold muted block mt-2' }, 'ID', inp('id', { placeholder: papers[0]?.id || m.id })),
+        papers.length > 1 ? h('p', { class: 'text-[0.7rem] muted mt-1' }, `IDs: ${papers.map(p => p.id).join(', ')}`) : null),
+      kind === 'exam' ? h('label', { class: 'text-xs font-bold muted block mt-2' }, 'Instructions for her (optional)', inp('instructions', { placeholder: 'e.g. Full syllabus mock. No calculator.' })) : null),
       h('div', { class: 'card card-pad fade-up space-y-2' },
         h('h3', { class: 'font-extrabold' }, '3 · Get the questions'),
-        aiBtn, h('p', { class: 'text-[0.7rem] muted' }, 'New questions: paste the prompt in ChatGPT, Claude or Gemini. It already lists questions you have, so they are not repeated.'),
-        goUpload,
-        h('div', { class: 'border-t border-white/5 my-2' }),
-        shuffleBtn, bankInfo));
+        aiBtn, h('p', { class: 'text-[0.7rem] muted' }, 'Paste the prompt in ChatGPT, Claude or Gemini. It asks for every NEET question type, real PYQs with the exam year, and a source on each question, and lists the questions you already have so none repeat.'),
+        promptFold,
+        h('div', { class: 'border-t my-2', style: { borderColor: 'rgb(var(--line) / .08)' } }),
+        shuffleBtn, bankInfo),
+      step4);
   }
 
   function draw() { drawPicker(); drawDetails(); }

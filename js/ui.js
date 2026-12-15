@@ -98,6 +98,9 @@ const ICONS = {
   sparkles: ['M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z', 'M19 3v4', 'M21 5h-4'],
   filter: ['M22 3H2l8 9.46V19l4 2v-8.54L22 3z'],
   list: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01'],
+  chev: ['M6 9l6 6 6-6'],
+  search: ['M21 21l-4.3-4.3', 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z'],
+  bell: ['M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9', 'M13.7 21a2 2 0 0 1-3.4 0'],
 };
 
 export function icon(name, cls = 'w-5 h-5') {
@@ -147,6 +150,25 @@ export function shuffle(arr) {
 // ---------- chips ----------
 export const subjChip = s => h('span', { class: `chip subj-chip subj-${s}` }, s);
 export const diffChip = d => h('span', { class: `chip diff-${d}` }, d);
+/** NEET question styles the AI prompt asks for (questions[].type). */
+export const QTYPES = {
+  concept: 'Concept', numerical: 'Numerical', 'assertion-reason': 'Assertion–Reason', statements: 'Statement I / II',
+  'multi-statement': 'How many correct', match: 'Match the column', sequence: 'Sequence / order', 'graph-table': 'Graph / table',
+  diagram: 'Diagram-based', 'ncert-line': 'NCERT line', exception: 'Incorrect / exception', 'case-based': 'Case-based',
+};
+export const typeChip = q => (q?.type && QTYPES[q.type] ? h('span', { class: 'chip chip-soft' }, QTYPES[q.type]) : null);
+/** Where a question comes from: a NEET/AIPMT year for previous-year questions, otherwise its source. */
+export const srcLabel = q => {
+  if (!q?.source && !q?.year) return '';
+  const s = String(q.source || '').trim();
+  return q.year && !s.includes(String(q.year)) ? `${s || 'PYQ'} ${q.year}`.trim() : s;
+};
+export const srcChip = q => {
+  const t = srcLabel(q);
+  if (!t) return null;
+  const pyq = q.pyq || /\b(NEET|AIPMT|AIIMS)\b/i.test(t);
+  return h('span', { class: `chip ${pyq ? 'bg-amber-500/15 text-amber-300' : 'chip-soft'}`, title: q.sourceUrl || t }, `${pyq ? '📜' : '📘'} ${t}`);
+};
 
 // ---------- toast ----------
 export function toast(msg, kind = '', ms = 2600) {
@@ -327,4 +349,86 @@ export function foldable(label, content, startOpen = false) {
   const body = h('div', { class: `${startOpen ? '' : 'hidden'} lg:block mt-2` }, content);
   const btn = h('button', { class: 'lg:hidden w-full flex items-center justify-between gap-2 text-sm font-bold', 'aria-expanded': String(startOpen), onclick: () => { const open = body.classList.toggle('hidden'); btn.setAttribute('aria-expanded', String(!open)); btn.lastChild.replaceWith(icon(open ? 'right' : 'x', 'w-4 h-4 muted')); } }, h('span', null, label), icon(startOpen ? 'x' : 'right', 'w-4 h-4 muted'));
   return h('div', { class: 'card px-3 py-3' }, btn, body);
+}
+
+/**
+ * A tidy dropdown in place of <select>: a button that opens a list, with a name search when the list is long.
+ * options: [{ value, label, sub?, group?, badge?, dot? }]. On phones it opens as a bottom sheet.
+ */
+export function dropdown({ value, options, onChange, label = '', search, placeholder = 'Search by name…', size = 'md', className = '', title = '' }) {
+  const withSearch = search ?? options.length > 6;
+  const same = (a, b) => String(a) === String(b);
+  const cur = () => options.find(o => same(o.value, value));
+  const btn = h('button', { type: 'button', class: `dd ${size === 'sm' ? 'dd-sm' : ''} ${className}`, 'aria-haspopup': 'listbox', 'aria-expanded': 'false' });
+  const dot = c => h('span', { class: 'dd-dot', style: { background: c } });
+  const paint = () => {
+    const o = cur();
+    btn.dataset.value = String(value ?? '');
+    btn.setAttribute('aria-label', `${label ? `${label}: ` : ''}${o?.label || 'choose'}`);
+    fill(btn, o?.dot ? dot(o.dot) : null,
+      h('span', { class: 'dd-text' }, h('span', { class: 'dd-label' }, o ? o.label : 'Choose…'), o?.sub && size !== 'sm' ? h('span', { class: 'dd-sub' }, o.sub) : null),
+      o?.badge && size !== 'sm' ? h('span', { class: 'dd-badge' }, o.badge) : null,
+      icon('chev', 'w-4 h-4 dd-chev'));
+  };
+  paint();
+  btn.addEventListener('click', () => open());
+
+  function open() {
+    const phone = innerWidth < 640;
+    const q = withSearch ? h('input', { class: 'input dd-search', type: 'search', placeholder, 'aria-label': 'Search', autocomplete: 'off' }) : null;
+    const list = h('div', { class: 'dd-list', role: 'listbox', 'aria-label': label || 'Options' });
+    let active = Math.max(0, options.findIndex(o => same(o.value, value))), shown = [];
+    const mark = () => list.querySelectorAll('.dd-opt').forEach((el, i) => { el.classList.toggle('act', i === active); if (i === active) el.scrollIntoView({ block: 'nearest' }); });
+    const draw = () => {
+      const needle = (q?.value || '').trim().toLowerCase();
+      shown = options.filter(o => !needle || `${o.label} ${o.sub || ''} ${o.badge || ''} ${o.value}`.toLowerCase().includes(needle));
+      active = Math.max(0, Math.min(active, shown.length - 1));
+      const out = []; let g;
+      shown.forEach((o, i) => {
+        if (o.group && o.group !== g) { g = o.group; out.push(h('div', { class: 'dd-group' }, g)); }
+        const on = same(o.value, value);
+        out.push(h('button', { type: 'button', role: 'option', 'aria-selected': String(on), class: `dd-opt ${i === active ? 'act' : ''}`, onclick: () => pick(o), onmousemove: () => { if (active !== i) { active = i; mark(); } } },
+          o.dot ? dot(o.dot) : null,
+          h('span', { class: 'dd-text' }, h('span', { class: 'dd-label' }, o.label), o.sub ? h('span', { class: 'dd-sub' }, o.sub) : null),
+          o.badge ? h('span', { class: 'dd-badge' }, o.badge) : null,
+          on ? icon('check', 'w-4 h-4 dd-tick') : h('span', { class: 'w-4 flex-none' })));
+      });
+      list.replaceChildren(...(out.length ? out : [h('p', { class: 'dd-empty' }, 'No match')]));
+    };
+    const onKey = e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, Math.min(shown.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1))); mark(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (shown[active]) pick(shown[active]); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(); btn.focus(); }
+    };
+    q?.addEventListener('input', () => { active = 0; draw(); });
+    draw();
+    let close;
+    btn.setAttribute('aria-expanded', 'true');
+    if (phone) {
+      const ov = openOverlay({ kind: 'sheet', content: h('div', { class: 'dd-sheet' }, h('h3', { class: 'text-lg font-extrabold pr-10 mb-3' }, title || label || 'Choose'), q, list), onClose: () => btn.setAttribute('aria-expanded', 'false') });
+      close = ov.close;
+      ov.box.addEventListener('keydown', onKey);
+    } else {
+      const pop = h('div', { class: 'dd-pop' }, q, list);
+      const r = btn.getBoundingClientRect();
+      const below = innerHeight - r.bottom - 12, above = r.top - 12;
+      const up = below < 220 && above > below;
+      Object.assign(pop.style, { left: `${Math.min(r.left, innerWidth - Math.max(r.width, 260) - 8)}px`, width: `${Math.max(r.width, 260)}px`, maxHeight: `${Math.min(380, up ? above : below)}px`, ...(up ? { bottom: `${innerHeight - r.top + 6}px` } : { top: `${r.bottom + 6}px` }) });
+      document.body.append(pop);
+      const outside = e => { if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
+      const onScroll = e => { if (!pop.contains(e.target)) close(); };
+      close = () => {
+        pop.remove(); openOverlays.delete(close); btn.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('resize', close); window.removeEventListener('scroll', onScroll, true);
+      };
+      openOverlays.add(close);
+      setTimeout(() => { document.addEventListener('pointerdown', outside, true); window.addEventListener('resize', close); window.addEventListener('scroll', onScroll, true); }, 0);
+      document.addEventListener('keydown', onKey, true);
+    }
+    setTimeout(() => { (q && !phone ? q : list.querySelector('[aria-selected=true]') || list.querySelector('.dd-opt'))?.focus({ preventScroll: true }); mark(); }, 30);
+    function pick(o) { close(); if (same(o.value, value)) return; value = o.value; paint(); onChange?.(o.value); }
+  }
+  btn.setValue = v => { value = v; paint(); };
+  return btn;
 }

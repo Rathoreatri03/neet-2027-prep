@@ -1,5 +1,5 @@
 // Admin → Controls: Students · Messages · Daily tasks · Test rules · Cloud sync. One shared draft, one Save & publish.
-import { h, icon, toast, localDate, niceDate, confirmDialog, toggle, emptyState, calendar, pager, pageSlice, foldable } from '../ui.js';
+import { h, icon, toast, localDate, niceDate, confirmDialog, toggle, emptyState, calendar, pager, pageSlice, foldable, dropdown } from '../ui.js';
 import { GREETING_PRESETS, personalize, canSee, students } from '../config.js';
 import { adminKey, setAdminKey, makeUser, sha256, session, sealToken } from '../auth.js';
 import { testSync, isSyncUrl } from '../sync.js';
@@ -80,9 +80,10 @@ function studentsTab(draft, box, index) {
   const u = all().find(x => x.id === selUser);
   const picker = h('div', { class: 'card px-4 py-3 flex items-center gap-2 flex-wrap mb-4' },
     h('span', { class: 'text-xs font-bold muted uppercase tracking-wider' }, 'User'),
-    h('select', { class: 'input py-2 text-sm font-bold flex-1 min-w-[12rem]', 'aria-label': 'Choose a user', onchange: e => { selUser = e.target.value; redraw(); } },
-      h('optgroup', { label: 'Students' }, all().filter(x => x.role !== 'admin').map(x => h('option', { value: x.id, selected: x.id === selUser }, `${x.name}${x.nickname ? ` (“${x.nickname}”)` : ''} · ${nPapers.filter(p => canSee(p.id, x.id, draft)).length}/${nPapers.length} papers`))),
-      h('optgroup', { label: 'Admins' }, all().filter(x => x.role === 'admin').map(x => h('option', { value: x.id, selected: x.id === selUser }, `${x.name}${x.id === me?.uid ? ' (you)' : ''}`)))),
+    h('div', { class: 'flex-1 min-w-[12rem]' }, dropdown({ value: selUser, label: 'Choose a user', title: 'Choose a user', search: all().length > 4, onChange: v => { selUser = v; redraw(); },
+      options: [...all().filter(x => x.role !== 'admin'), ...all().filter(x => x.role === 'admin')].map(x => x.role === 'admin'
+        ? { value: x.id, group: 'Admins', label: `${x.name}${x.id === me?.uid ? ' (you)' : ''}`, sub: `ID ${x.id} · admin` }
+        : { value: x.id, group: 'Students', label: x.name, sub: [x.nickname ? `“${x.nickname}”` : null, `ID ${x.id}`, x.allPapers === false ? 'assigned papers only' : null].filter(Boolean).join(' · '), badge: `${nPapers.filter(p => canSee(p.id, x.id, draft)).length}/${nPapers.length} papers` }) })),
     h('button', { class: 'btn btn-primary text-sm py-2 flex-none', onclick: () => { adding = true; redraw(); } }, '+ Add user'));
   if (!u) { box.replaceChildren(picker, emptyState('user', 'No users yet', 'Add the first one.')); return; }
   const isStu = u.role !== 'admin';
@@ -264,7 +265,7 @@ function tasksTab(draft, box, index) {
       hint('"default" shows on any day that has no plan of its own. Titles and messages can use {nick}.'),
       h('div', { class: 'flex gap-2 mt-2' }, addIn, h('button', { class: 'btn btn-primary py-2 flex-none', onclick: () => { const k = addIn.value; if (!k) return; t[k] ||= { title: `Plan for ${niceDate(k)}`, message: '', items: [{ type: 'dpp', id: 'latest' }] }; openDay = k; changed(); redraw(); } }, '+ Add day'))),
     h('div', { class: 'flex items-center justify-between gap-2' }, h('span', { class: 'text-xs muted' }, `${dated.length} planned day(s)`),
-      h('select', { class: 'input py-1 text-xs w-auto', 'aria-label': 'Sort days', onchange: e => { taskSort = e.target.value; taskPage = 0; redraw(); } }, [['new', 'Latest first'], ['old', 'Earliest first']].map(([v, l]) => h('option', { value: v, selected: taskSort === v }, l)))),
+      dropdown({ value: taskSort, label: 'Sort days', size: 'sm', options: [{ value: 'new', label: 'Latest first' }, { value: 'old', label: 'Earliest first' }], onChange: v => { taskSort = v; taskPage = 0; redraw(); } })),
     h('div', { class: 'space-y-2' }, keys.map(k => {
       const task = t[k];
       const isOpen = openDay === k;
@@ -281,14 +282,13 @@ function tasksTab(draft, box, index) {
         h('div', { class: 'grid grid-cols-2 gap-2' }, h('div', null, lbl('Study goal (min)'), num((task.goals ||= {}), 'studyMinutes', 'use default')), h('div', null, lbl('Questions goal'), num(task.goals, 'questions', 'use default'))),
         lbl('What to do'),
         h('div', { class: 'space-y-2' }, task.items.map((it, i) => {
-          const type = h('select', { class: 'input py-2 w-24 flex-none', 'aria-label': 'Item type', onchange: e => { task.items[i] = e.target.value === 'todo' ? { type: 'todo', text: '' } : { type: e.target.value, id: e.target.value === 'dpp' ? 'latest' : (index.exams[0]?.id || '') }; changed(); redraw(); } },
-            [['dpp', 'DPP'], ['exam', 'Exam'], ['todo', 'To-do']].map(([v, l]) => h('option', { value: v }, l)));
-          type.value = it.type;
+          const type = h('div', { class: 'w-28 flex-none' }, dropdown({ value: it.type, label: 'Item type', search: false, options: [{ value: 'dpp', label: '📝 DPP' }, { value: 'exam', label: '🏆 Exam' }, { value: 'todo', label: '✅ To-do' }], onChange: v => { task.items[i] = v === 'todo' ? { type: 'todo', text: '' } : { type: v, id: v === 'dpp' ? 'latest' : (index.exams[0]?.id || '') }; changed(); redraw(); } }));
           let val, warn = null;
           if (it.type === 'todo') val = h('input', { class: 'input py-2', placeholder: 'e.g. Read NCERT Ch 5, pages 70–80', value: it.text || '', oninput: e => { it.text = e.target.value; changed(); } });
           else {
-            val = h('select', { class: 'input py-2 min-w-0', 'aria-label': 'Paper', onchange: e => { it.id = e.target.value; changed(); redraw(); } }, paperOpts(it.type).map(([v, l]) => h('option', { value: v }, l)));
-            val.value = it.id;
+            const papersOf = it.type === 'exam' ? index.exams : index.dpps;
+            val = dropdown({ value: it.id, label: 'Paper', title: it.type === 'exam' ? 'Choose an exam' : 'Choose a DPP', search: true, placeholder: 'Search papers…', onChange: v => { it.id = v; changed(); redraw(); },
+              options: paperOpts(it.type).map(([v, l]) => { const p = papersOf.find(x => x.id === v); return { value: v, label: l, sub: p ? [p.date ? niceDate(p.date) : null, `${p.questionCount} Qs`, (p.subjects || [p.subject]).join(', ')].filter(Boolean).join(' · ') : 'whatever DPP is newest that day' }; }) });
             if (it.id !== 'latest') { const missing = st.filter(u => !canSee(it.id, u.id, draft)); if (missing.length) warn = h('p', { class: 'text-[0.7rem] text-amber-400 mt-1' }, `⚠️ Not given to ${missing.map(u => u.nickname || u.name).join(', ')}; they won't see it. Change in Papers.`); }
           }
           return h('div', null, h('div', { class: 'flex gap-2 items-center' }, type, h('div', { class: 'min-w-0 flex-1' }, val),
