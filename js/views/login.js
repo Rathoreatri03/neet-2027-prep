@@ -1,5 +1,5 @@
 import { h, icon } from '../ui.js';
-import { signIn } from '../auth.js';
+import { signIn, setAdminKey } from '../auth.js';
 import { onSignedIn } from '../main.js';
 import { getConfig } from '../config.js';
 
@@ -25,6 +25,7 @@ export default function login(view) {
       btn.disabled = true; btn.firstChild.textContent = 'Checking…'; err.textContent = '';
       try {
         const s = await signIn(id.value, pw.value);
+        if (s.role === 'admin') setAdminKey(pw.value); // lets the dashboard read cloud data this session without asking again
         pw.value = '';
         onSignedIn(s);
       } catch (ex) {

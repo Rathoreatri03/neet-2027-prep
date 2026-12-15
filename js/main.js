@@ -4,7 +4,7 @@ import { loadConfig, getConfig } from './config.js';
 import { clearDataCache } from './api.js';
 import { session, signOut, authEnabled } from './auth.js';
 import { applyPrefs, setUserTheme } from './prefs.js';
-import { startSync, flush } from './sync.js';
+import { startSync, flush, backfill } from './sync.js';
 import login from './views/login.js';
 import home from './views/home.js';
 import dpps from './views/dpps.js';
@@ -149,6 +149,7 @@ export function onSignedIn(s) {
   store.recordLogin();
   buildNav();
   startSync(s.uid);
+  if (me.role !== 'admin') backfill(s.uid, store.get());
   location.hash = s.role === 'admin' ? '#/admin' : '#/today';
 }
 
@@ -172,15 +173,18 @@ document.addEventListener('visibilitychange', () => { lastBeat = Date.now(); });
 
 // Pick up new tasks / DPPs / exams the admin publishes while the app stays open.
 let lastFresh = Date.now();
+// everything in config that changes what her pages show (tasks, texts, greetings, nickname…)
+const shownConfig = () => { const c = getConfig(); return JSON.stringify([c.tasks, c.announcement, c.texts, c.cheers, c.quotes, c.goals, c.examDate, (c.users || []).map(u => [u.id, u.name, u.nickname, u.greetings, u.theme])]); };
 async function refreshData(force = false) {
   if (!force && Date.now() - lastFresh < 60000) return;
   lastFresh = Date.now();
-  const before = JSON.stringify(getConfig().tasks || {}) + (getConfig().announcement || '');
+  const before = shownConfig();
   await loadConfig(true);
   clearDataCache();
-  const after = JSON.stringify(getConfig().tasks || {}) + (getConfig().announcement || '');
+  const after = shownConfig();
   if (!session()) { location.replace('#/login'); return; }
   if (me && store.applyReset(resetAtOf(me.uid))) { refreshChrome(); if (current !== 'test') route(); return; }
+  if (me && me.role !== 'admin') { backfill(me.uid, store.get()); flush(); } // sync just switched on, or retry
   if (before !== after && ['today', 'dpps', 'exams'].includes(current)) route();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); });
@@ -190,7 +194,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && current !== 't
   applyPrefs();
   await loadConfig();
   me = session();
-  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid, resetAtOf(me.uid)); buildNav(); startSync(me.uid); }
+  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid, resetAtOf(me.uid)); buildNav(); startSync(me.uid); if (me.role !== 'admin') backfill(me.uid, store.get()); }
   if (!authEnabled() && me) { /* open mode */ }
   window.addEventListener('hashchange', route);
   window.addEventListener('storage', e => { if (e.key?.startsWith('neet27:')) refreshChrome(); });

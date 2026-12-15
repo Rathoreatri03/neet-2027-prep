@@ -8,7 +8,8 @@ export async function loadConfig(force = false) {
   try {
     const r = await fetch('config/app.json', { cache: 'no-cache' });
     if (!r.ok) throw new Error(String(r.status));
-    cfg = await r.json();
+    const fresh = await r.json();
+    cfg = pinned && Date.now() - pinned.at < 180000 && JSON.stringify(fresh) !== JSON.stringify(pinned.cfg) ? pinned.cfg : fresh;
   } catch {
     cfg = {};
   }
@@ -21,6 +22,9 @@ export async function loadConfig(force = false) {
 }
 
 export const getConfig = () => cfg || {};
+/** After the admin publishes, use the new config on this device right away (the site redeploys in ~1 min). */
+export function useConfig(next) { cfg = JSON.parse(JSON.stringify(next)); pinned = { at: Date.now(), cfg }; }
+let pinned = null;
 
 /** Exam rules for a test kind ('dpp' | 'exam' | 'custom' | 'mistakes'). */
 export function rulesFor(kind) {
@@ -49,7 +53,27 @@ const DEFAULT_TEXTS = {
 export function personalize(text, me) {
   const full = me?.name || '';
   const nick = me?.nickname || full.replace(/^Dr\.?\s*/i, '').split(' ')[0] || 'Champ';
-  return String(text || '').replace(/\{nick\}/g, nick).replace(/\{name\}/g, full || nick);
+  return String(text || '').replace(/\{nick\}/g, nick).replace(/\{name\}/g, full || nick).replace(/\{time\}/g, timeOfDay());
+}
+/** "Good morning" etc. for {time}. */
+export function timeOfDay(hr = new Date().getHours()) {
+  return hr < 5 ? 'Late-night grind' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+}
+/** Ready-made greetings the admin can tick in Controls → Personal touch. */
+export const GREETING_PRESETS = [
+  '{time}, {nick} 💜',
+  'Hey {nick}! Ready to crush today? 💪',
+  '{time}, future Dr. {nick} 🩺',
+  'Welcome back, {nick}! One step closer to NEET 🌟',
+  "{nick}, you've got this! 🔥",
+];
+/** The home-screen greeting for a user: their ticked/custom greetings rotate daily (users[].greetings). */
+export function greetingFor(date, me) {
+  const u = (getConfig().users || []).find(x => x.id === me?.uid);
+  const list = (u?.greetings || []).filter(g => String(g).trim());
+  const pool = list.length ? list : [GREETING_PRESETS[0]];
+  const day = Math.floor(Date.parse(date + 'T12:00:00') / 86400000);
+  return personalize(pool[((day % pool.length) + pool.length) % pool.length], me);
 }
 /** UI wording the admin can override in config.texts (supports {nick} and {name}). */
 export function texts(me) {

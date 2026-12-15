@@ -19,7 +19,9 @@ She can only change the theme, text size and animations, plus mark chapters or q
 3. Under Permissions, set **Contents → Read and write**. Generate the token and copy it.
 4. In the app, open **Settings** (as admin) → paste it → **Save & test**.
 
-The token stays only on that device. Do this once on each device you manage from.
+**Why it's needed:** the site is a free static website on GitHub Pages and has no server of its own. When you press Save & publish or Upload, the admin page writes the file (tasks, DPPs, users, greetings) straight into the repo, and GitHub needs your permission for that write. The token is that permission.
+
+**Where it's stored:** only in that browser on that device (localStorage). It is never put in the repo or the website, and it is sent only to api.github.com. Radha never needs one. Do this once on each device you manage from. To remove it, clear the box and press Save, or revoke it on GitHub.
 
 ## 2. Daily routine
 1. **Create**: tick the chapters or topics (one topic, several chapters, or the whole syllabus). Pick DPP or Test and the number of questions.
@@ -47,7 +49,12 @@ In **Controls → Home screen**:
 - **Daily goals**: study minutes and questions. These can be overridden per day in the task editor.
 - **All wording** on her home screen (task badge, all-done message, no-task message).
 
-In **Controls → Users**, **Edit** changes the display name, nickname and **default theme** (hers is `mint`; she can still pick another in Settings). **Reset password** changes a password and signs that person out everywhere. Her ID and password are managed only by you; she cannot change them.
+In **Controls → 💜 Personal touch** (one per student), you can set:
+- The **display name**, **nickname** and **default theme** (hers is `mint`; she can still pick another in Settings).
+- The **greeting** at the top of her home screen. Tick one or more ready-made greetings, or write your own. If you tick several, a different one shows each day. `{time}` becomes Good morning / afternoon / evening.
+- A **Today she sees** box previews the result. Press **Save & publish** to apply it: on your device right away, and on her phone within about 1–2 minutes.
+
+In **Controls → Users**, **Personalise** jumps to that card. **Reset password** changes a password and signs that person out everywhere. Her ID and password are managed only by you; she cannot change them.
 
 **Fresh start** (students only) erases that person's attempts, Mistake Bank, streak, task ticks and study time on every device. After you **Save & publish**, it applies the next time the app opens, or within about a minute if it is already open. The Dashboard also ignores anything from before the reset. It cannot be undone.
 
@@ -80,13 +87,27 @@ Data can come from three places:
 - **📄 Progress file**: she taps Settings → *Download my progress file* and sends it to you.
 - **📱 This device**: only works if you use her phone.
 
-## 6. Optional: live cloud sync (free, about 5 minutes)
-1. Create a new Google Sheet, then go to **Extensions → Apps Script**. Delete the sample code and paste [`backend/apps-script.gs`](../backend/apps-script.gs).
-2. In the app, go to **Controls → Cloud sync → Copy ADMIN_KEY_SHA256**. Paste the value into the script as `ADMIN_KEY_SHA256`. The admin password is the key, and only its hash goes into the script.
-3. In Apps Script, go to **Deploy → New deployment → Web app**. Set *Execute as: Me* and *Who has access: Anyone*, then click Deploy and authorise.
-4. Copy the `https://script.google.com/macros/s/…/exec` URL into **Controls → Cloud sync** → **Save & publish**.
+## 6. Cloud sync: see her progress live (free, about 5 minutes, once)
+**Why:** her answers are saved instantly on HER phone (the app works offline). Without sync, your Dashboard on your own phone has nothing to show. It still lists her and explains this.
 
-After that her phone uploads every test, her study time and her logins automatically, and the Dashboard's ☁️ Cloud button shows them. If you change the admin password, update `ADMIN_KEY_SHA256`.
+**Setup** is guided in **Controls → ☁️ Cloud sync**:
+1. **Copy the script**. Your admin key is already filled in; only a one-way hash of the password goes into it.
+2. Open a new Google Sheet in your own Google account, then go to **Extensions → Apps Script**. Delete what is there, paste, and Save.
+3. Go to **Deploy → New deployment → Web app**. Set *Execute as: Me* and *Who has access: Anyone*, then click Deploy and Allow. Copy the Web app URL into the box.
+4. Press **Test connection**. You should see "Connected ✓".
+5. Press **Save & publish**.
+
+**How data then moves:**
+
+| What | Where it is saved | How fast |
+|---|---|---|
+| Her answers, results, mistakes, streak | Her phone first (instant, works offline) | — |
+| Each finished test, task tick, sign-in | The `events` tab of your Google Sheet (one row per event, as JSON) | about 1 second; it retries automatically if she was offline |
+| Study time | Same sheet, latest total per day | every few seconds |
+| Your Dashboard | Reads the sheet | refreshes itself every 15 seconds while open (● live) |
+| Tasks, DPPs, users, greetings (`config/app.json`) | Your GitHub repo | on her phone within about 1–2 minutes of Save & publish |
+
+The first time sync is on, her phone also uploads everything she did before, so nothing is lost. Her data goes only to your Google Sheet: nothing public, no third party. If you change the admin password, repeat steps 1–3 using **Manage deployments → Edit → New version**.
 
 ## 7. Passwords without the app
 `node scripts/hash-password.mjs <id> <password> student "<Display Name>"` prints a user entry for `config/app.json`. Add `"nickname": "…"` to it if you want.

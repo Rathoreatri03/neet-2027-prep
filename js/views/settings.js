@@ -4,7 +4,8 @@ import { THEMES, SIZES, getPrefs, setPrefs } from '../prefs.js';
 import { session } from '../auth.js';
 import { doSignOut } from '../main.js';
 import { ghToken, setGhToken, checkToken, repoUrl } from '../github.js';
-import { syncEnabled, pending } from '../sync.js';
+import { syncEnabled, pending, lastSynced } from '../sync.js';
+import { getConfig } from '../config.js';
 
 const section = (title, ...kids) => h('div', { class: 'card card-pad fade-up' }, h('h2', { class: 'font-extrabold mb-3' }, title), ...kids);
 const row = (label, sub, control) => h('div', { class: 'flex items-center justify-between gap-3 py-2' },
@@ -46,7 +47,7 @@ export default function settings(view) {
     row(me?.name || 'Student', `ID: ${me?.uid || '–'} · ${admin ? 'Admin' : 'Student'}`, h('span', { class: 'chip chip-soft' }, admin ? 'Admin' : 'Signed in')),
     !admin ? h('p', { class: 'text-xs muted leading-relaxed mt-1' }, '🔒 Your ID, password, tests and rules are managed by your mentor. Ask them if anything needs changing.') : null,
     !admin ? h('div', { class: 'mt-3' }, h('button', { class: 'btn btn-ghost w-full', onclick: () => { store.exportBackup(me?.uid); toast('Progress file downloaded', 'ok'); } }, icon('download', 'w-4 h-4'), 'Download my progress file'),
-      h('p', { class: 'text-[0.7rem] muted mt-1.5' }, `Stored on this phone: ${store.storageKB()} KB${syncEnabled() ? ` · ${pending(me?.uid)} item(s) waiting to sync` : ''}`)) : null,
+      h('p', { class: 'text-[0.7rem] muted mt-1.5' }, `Saved on this phone: ${store.storageKB()} KB${syncEnabled() ? (pending(me?.uid) ? ` · ${pending(me?.uid)} item(s) ${navigator.onLine ? 'syncing…' : 'waiting: will sync when online'}` : ` · ☁️ backed up${lastSynced(me?.uid) ? ' ' + new Date(lastSynced(me?.uid)).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''}`) : ''}`)) : null,
     h('button', { class: 'btn btn-ghost w-full mt-3 text-rose-300', onclick: async () => {
       if (await confirmDialog({ title: 'Sign out?', body: 'Your progress stays saved on this device.', ok: 'Sign out', danger: true, iconName: 'x' })) doSignOut();
     } }, 'Sign out')));
@@ -57,7 +58,10 @@ export default function settings(view) {
   const tokenIn = h('input', { class: 'input', type: 'password', placeholder: 'github_pat_…', value: ghToken(), autocomplete: 'off' });
   const status = h('p', { class: 'text-xs muted mt-2' }, ghToken() ? 'A token is saved on this device.' : 'No token yet. Uploading and Controls need one.');
   grid.append(section('🔑 GitHub publishing (admin)',
-    h('p', { class: 'text-xs muted leading-relaxed mb-3' }, 'Uploads and Controls save files straight to the repo, and the site redeploys in about a minute. Create a fine-grained token with access only to this repo and the "Contents: Read and write" permission. It stays on this device only.'),
+    h('div', { class: 'text-xs muted leading-relaxed mb-3 space-y-1.5' },
+      h('p', null, h('b', null, 'Why: '), 'the app is a free static website on GitHub Pages, with no server of its own. When you press Save & publish or Upload, this page writes the file (tasks, DPPs, users, greetings) straight into your GitHub repo, and the site updates in about a minute. GitHub needs your permission for that write. This token is that permission.'),
+      h('p', null, h('b', null, 'Where it is kept: '), 'only in this browser on this device. It is never put in the repo or the website, and it is sent only to api.github.com. Radha never needs it. Remove it any time (clear the box and Save), or revoke it on GitHub.'),
+      h('p', null, h('b', null, 'Make one (once): '), 'tap Create token. Choose "Only select repositories" → ', h('b', null, getConfig().github?.repo || 'your repo'), ', then under Repository permissions set ', h('b', null, 'Contents: Read and write'), '. Generate it, copy it and paste it here.')),
     tokenIn,
     h('div', { class: 'grid grid-cols-2 gap-2 mt-2' },
       h('button', { class: 'btn btn-primary', onclick: async () => {
@@ -67,7 +71,7 @@ export default function settings(view) {
         try { status.textContent = `✓ Can publish to ${await checkToken()}`; toast('Token works', 'ok'); }
         catch (e) { status.textContent = `✗ ${e.message}`; }
       } }, 'Save & test'),
-      h('a', { class: 'btn btn-ghost', href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'Create token ↗')),
+      h('a', { class: 'btn btn-ghost', href: 'https://github.com/settings/personal-access-tokens/new?name=NEET27%20admin&description=Lets%20the%20NEET27%20admin%20pages%20publish%20tasks%20and%20DPPs&expires_in=365&contents=write', target: '_blank', rel: 'noopener' }, 'Create token ↗')),
     status,
     h('a', { class: 'text-xs text-brand-300 font-bold mt-2 inline-block', href: repoUrl(), target: '_blank', rel: 'noopener' }, 'Open repository ↗')));
 }

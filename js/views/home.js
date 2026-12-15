@@ -1,14 +1,10 @@
 import { h, icon, subjChip, statTile, emptyState, localDate, niceDate, pct, openOverlay, stagger, fmtDur } from '../ui.js';
 import * as store from '../store.js';
 import { getIndex, isOpen } from '../api.js';
-import { getConfig, examDate, texts, goalsFor, quoteFor, personalize, cheerFor } from '../config.js';
+import { getConfig, examDate, texts, goalsFor, quoteFor, personalize, cheerFor, greetingFor } from '../config.js';
 import { session } from '../auth.js';
 import { todayTask } from '../tasks.js';
 
-function greeting() {
-  const hr = new Date().getHours();
-  return hr < 5 ? 'Late-night grind' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-}
 const daysTo = iso => Math.max(0, Math.ceil((new Date(iso + 'T09:00:00') - new Date()) / 86400000));
 
 function weekStrip(days) {
@@ -72,7 +68,7 @@ export default async function home(view) {
   // ---------- 1. greeting
   view.append(h('div', { class: 'flex items-end justify-between gap-3 mb-4 fade-up' },
     h('div', { class: 'min-w-0' },
-      h('p', { class: 'muted text-sm font-semibold' }, `${greeting()}, ${personalize('{nick}', me)} 💜`),
+      h('p', { class: 'muted text-sm font-semibold' }, greetingFor(localDate(), me)),
       h('h1', { class: 'text-2xl lg:text-3xl font-extrabold tracking-tight truncate' }, me?.name && me.name !== 'local' ? me.name : 'Future Doctor')),
     h('div', { class: 'text-right flex-none' },
       h('div', { class: 'text-3xl font-extrabold tabular text-brand-300 leading-none' }, String(daysTo(examDate()))),

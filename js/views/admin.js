@@ -1,9 +1,9 @@
 // Admin area: monitor the student (dashboard), upload DPPs/exams, and control everything in config/app.json.
 import { h, icon, rich, toast, emptyState, statTile, fmtDur, pct, localDate, niceDate, tabs, stagger, openOverlay, confirmDialog, relTime, toggle, subjChip, diffChip, LETTERS } from '../ui.js';
 import * as store from '../store.js';
-import { getConfig, loadConfig } from '../config.js';
+import { getConfig, loadConfig, useConfig, GREETING_PRESETS, personalize } from '../config.js';
 import { adminKey, setAdminKey, makeUser, sha256, session } from '../auth.js';
-import { syncEnabled, readAll } from '../sync.js';
+import { syncEnabled, readAll, testSync, isSyncUrl } from '../sync.js';
 import { ghToken, putFile, getFile, editUrl, repoUrl } from '../github.js';
 import create, { UPLOAD_DRAFT } from './create.js';
 import { getIndex, getSyllabus } from '../api.js';
@@ -51,18 +51,23 @@ function fromRows(rows) {
 
 function setSource(kind, label, users) {
   source = { kind, label, users, at: Date.now() };
-  const ids = Object.keys(users);
-  if (!picked || !users[picked]) picked = ids.find(id => studentIds().includes(id)) || ids[0] || null;
+  const ids = [...new Set([...studentIds(), ...Object.keys(users)])];
+  if (!picked || !ids.includes(picked)) picked = ids[0] || null;
 }
 
-async function loadCloud() {
+async function loadCloud(silent = false) {
   let key = adminKey();
   if (!key) {
-    key = await askText('Cloud key', 'Enter your admin password to read synced data.', 'password');
+    if (silent) return false;
+    key = await askText('Admin password', 'Enter your admin password to read her live data from the cloud.', 'password');
     if (!key) return false;
     setAdminKey(key);
   }
-  setSource('cloud', 'Cloud sync', fromRows(await readAll(key)));
+  const rows = await readAll(key);
+  const sig = rows.length + '|' + (rows.at(-1)?.ts || '');
+  if (silent && source?.kind === 'cloud' && source.sig === sig) { source.at = Date.now(); return 'same'; }
+  setSource('cloud', 'Cloud (live)', fromRows(rows));
+  source.sig = sig;
   return true;
 }
 
@@ -79,6 +84,12 @@ function askText(title, text, type = 'text', value = '') {
 }
 
 // ---------------------------------------------------------------- helpers
+const tokenNotice = () => h('div', { class: 'card px-4 py-3 mb-4 text-sm flex items-start gap-3 fade-up', style: { background: 'rgb(245 158 11 / .08)' } },
+  h('span', { class: 'text-lg' }, '🔑'),
+  h('div', { class: 'min-w-0 flex-1' },
+    h('div', { class: 'font-bold' }, 'One-time step before you can publish'),
+    h('p', { class: 'text-xs muted mt-0.5 leading-relaxed' }, 'Publishing writes files to your GitHub repo, so this device needs a GitHub token. It is saved only in this browser and is never shared. Without it you can still edit and use ⬇ Download.'),
+    h('a', { href: '#/settings', class: 'btn btn-primary text-xs py-1.5 px-3 mt-2' }, 'Add token in Settings')));
 const card = (title, ...kids) => h('div', { class: 'card card-pad fade-up' }, title ? h('h3', { class: 'font-extrabold mb-3' }, title) : null, ...kids);
 const pctOf = a => (a.result.max ? Math.round((Math.max(0, a.result.score) / a.result.max) * 100) : 0);
 
@@ -141,20 +152,36 @@ async function dashboard(view) {
         h('button', { 'aria-pressed': String(source?.kind === 'cloud'), onclick: () => pickSource('cloud'), disabled: !syncEnabled() }, '☁️ Cloud'),
         h('button', { 'aria-pressed': String(source?.kind === 'device'), onclick: () => pickSource('device') }, '📱 This device'),
         h('button', { 'aria-pressed': String(source?.kind === 'file'), onclick: () => pickSource('file') }, '📄 Progress file')),
-      source && Object.keys(source.users).length > 1 ? (() => {
-        const sel = h('select', { class: 'input py-2 w-auto', onchange: e => { picked = e.target.value; draw(); } }, Object.keys(source.users).map(id => h('option', { value: id }, nameOf(id))));
-        sel.value = picked; return sel;
-      })() : null,
-      source ? h('span', { class: 'text-[0.7rem] muted' }, `updated ${relTime(source.at)}`) : null, fileIn),
-    !syncEnabled() ? h('p', { class: 'text-xs muted mt-2 px-1' }, '☁️ Cloud is off. To watch her phone live from anywhere, set up the free Google Apps Script sync (docs/ADMIN_GUIDE.md) and paste the URL in Controls → Sync. Until then, ask her to tap Settings → "Download my progress file" and send it to you.') : null);
+      source ? h('span', { class: 'live-stamp text-[0.7rem] muted flex items-center gap-1.5' }, source.kind === 'cloud' ? h('span', { class: 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' }) : null, source.kind === 'cloud' ? `live · checked ${relTime(source.at)}` : `loaded ${relTime(source.at)}`) : null, fileIn),
+    (() => {
+      const ids = [...new Set([...studentIds(), ...Object.keys(source?.users || {})])];
+      return ids.length > 1 ? h('div', { class: 'seg mt-2' }, ids.map(id => h('button', { 'aria-pressed': String(id === picked), onclick: () => { picked = id; draw(); } }, nameOf(id), source?.users[id]?.attempts?.length ? ` · ${source.users[id].attempts.length}` : ''))) : null;
+    })(),
+    !syncEnabled() ? h('p', { class: 'text-xs muted mt-2 px-1' }, '☁️ Cloud sync is off, so her progress stays on her phone. Set it up once in Controls → Cloud sync (about 5 minutes, free). Until then, she can send you her progress file (Settings → Download my progress file) and you load it with 📄.') : null);
     if (!source) { body.replaceChildren(emptyState('grid', 'Pick a data source', syncEnabled() ? 'Load from the cloud to see her latest progress.' : 'Load a progress file she sent you, or this device\'s data.')); return; }
     const d = picked && source.users[picked];
-    if (!d) { body.replaceChildren(emptyState('alert', 'No student data yet', 'Nothing has been recorded for this source.')); return; }
+    if (!d) {
+      const why = source.kind === 'cloud'
+        ? `${nameOf(picked)} is set up, but nothing from her has reached the cloud yet. It appears here within a few seconds of her next sign-in, test, or task tick. If she has used the app before, her old progress is uploaded automatically on her next visit.`
+        : source.kind === 'device'
+          ? `${nameOf(picked)} is set up, but her progress is saved on HER phone, not on this device. ${syncEnabled() ? 'Switch to ☁️ Cloud above to see it live.' : 'Turn on Cloud sync (Controls → Cloud sync, about 5 minutes, free) to see it here live. Until then, ask her for her progress file and load it with 📄.'}`
+          : `This progress file has no data for ${nameOf(picked)}.`;
+      body.replaceChildren(emptyState('user', `No data from ${nameOf(picked)} yet`, why, !syncEnabled() ? h('a', { href: '#/admin/controls', class: 'btn btn-primary' }, '☁️ Set up cloud sync') : null));
+      return;
+    }
     renderStudent(body, picked, d);
   }
 
-  if (!source) { if (syncEnabled() && adminKey()) await pickSource('cloud').catch(() => {}); else setSource('device', 'This device', fromDevice()); }
+  if (syncEnabled()) { if (source?.kind !== 'cloud') { body.replaceChildren(h('p', { class: 'muted text-sm py-8 text-center' }, 'Loading live data…')); if (!(await loadCloud().catch(e => { toast(e.message, 'bad', 5000); return false; }))) setSource('device', 'This device', fromDevice()); } }
+  else if (!source || source.kind === 'device') setSource('device', 'This device', fromDevice());
   draw();
+  // live: re-read the cloud every 15 s while the dashboard is open (redraw only when something changed)
+  const live = setInterval(async () => {
+    if (source?.kind !== 'cloud' || document.visibilityState !== 'visible') return;
+    const r = await loadCloud(true).catch(() => false);
+    if (r === true) draw(); else if (r === 'same') srcBox.querySelector('.live-stamp')?.replaceChildren(h('span', { class: 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' }), 'live · checked just now');
+  }, 15000);
+  return () => clearInterval(live);
 }
 
 async function renderStudent(body, uid, d) {
@@ -229,6 +256,7 @@ async function upload(view) {
   const syllabus = await getSyllabus().catch(() => null);
   view.append(h('div', { class: 'mb-4 fade-up' }, h('h1', { class: 'text-2xl font-extrabold tracking-tight' }, 'Upload a DPP or exam'),
     h('p', { class: 'muted text-sm' }, 'Copy the AI prompt, give it a topic, then paste the JSON it returns here.')));
+  if (!ghToken()) view.append(tokenNotice());
 
   const copyBtn = h('button', { class: 'btn btn-primary' }, '📋 Copy AI prompt');
   copyBtn.addEventListener('click', async () => {
@@ -317,13 +345,58 @@ async function controls(view) {
     h('button', { class: 'btn btn-ghost text-sm py-2', onclick: () => { draft = null; location.hash = '#/admin/controls'; dispatchEvent(new HashChangeEvent('hashchange')); } }, icon('refresh', 'w-4 h-4'), 'Discard edits')));
 
   const grid = h('div', { class: 'grid lg:grid-cols-2 gap-4 items-start' });
+  if (!ghToken()) view.append(tokenNotice());
   view.append(grid);
+
+  const lbl = t => h('label', { class: 'text-xs font-bold muted mt-3 mb-1 block' }, t);
+  // personal touch (per student): name, nickname, default theme, greetings
+  const THEMES = ['mint', 'midnight', 'ocean', 'blossom', 'daylight'];
+  let ptUid = (draft.users || []).find(u => u.role !== 'admin')?.id;
+  const ptBox = h('div');
+  const drawPT = () => {
+    const students = (draft.users || []).filter(u => u.role !== 'admin');
+    const u = students.find(x => x.id === ptUid) || students[0];
+    if (!u) { ptBox.replaceChildren(h('p', { class: 'text-sm muted' }, 'Add a student in Users first.')); return; }
+    ptUid = u.id;
+    const who = { uid: u.id, name: u.name, nickname: u.nickname };
+    const custom = (u.greetings || []).filter(g => !GREETING_PRESETS.includes(g));
+    const ticked = new Set(u.greetings || []);
+    const setList = list => { if (list.length) u.greetings = list; else delete u.greetings; drawPT(); };
+    const toggleG = g => setList(ticked.has(g) ? (u.greetings || []).filter(x => x !== g) : [...(u.greetings || []), g]);
+    const preview = (() => { const pool = (u.greetings || []).length ? u.greetings : [GREETING_PRESETS[0]]; const day = Math.floor(Date.parse(localDate() + 'T12:00:00') / 86400000); return personalize(pool[day % pool.length], who); })();
+    const row = (g, isCustom) => h('div', { class: 'flex items-center gap-2' },
+      h('button', { class: 'flex-1 min-w-0 flex items-center gap-2.5 text-left rounded-lg px-2 py-2 tap', 'aria-pressed': String(ticked.has(g)), onclick: () => toggleG(g) },
+        h('span', { class: `check flex-none ${ticked.has(g) ? 'on' : ''}`, style: { width: '1.3rem', height: '1.3rem' } }, ticked.has(g) ? icon('check', 'w-3 h-3') : null),
+        h('span', { class: 'text-sm leading-snug min-w-0' }, personalize(g, who))),
+      isCustom ? h('button', { class: 'icon-btn flex-none', 'aria-label': 'Delete greeting', onclick: () => setList((u.greetings || []).filter(x => x !== g)) }, icon('trash', 'w-4 h-4')) : null);
+    const customIn = h('input', { class: 'input py-2', placeholder: 'Write your own, e.g. Rise and shine, {nick} ☀️', maxlength: 90 });
+    const addCustom = () => { const v = customIn.value.trim(); if (!v) return; if (!(u.greetings || []).includes(v)) setList([...(u.greetings || []), v]); else toast('Already added'); };
+    customIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } });
+    const field = (label, value, set, ph) => h('div', null, lbl(label), h('input', { class: 'input py-2', value: value || '', placeholder: ph, onchange: e => { set(e.target.value.trim()); drawPT(); } }));
+    ptBox.replaceChildren(
+      students.length > 1 ? h('div', { class: 'seg mb-1' }, students.map(s => h('button', { 'aria-pressed': String(s.id === u.id), onclick: () => { ptUid = s.id; drawPT(); } }, s.nickname || s.name))) : null,
+      h('div', { class: 'grid grid-cols-2 gap-2' },
+        field('Display name', u.name, v => { if (v) u.name = v; }, 'Dr. Sonali Gupta'),
+        field('Nickname ({nick})', u.nickname, v => { if (v) u.nickname = v; else delete u.nickname; }, 'Radha')),
+      lbl('Default theme (she can still change it in Settings)'),
+      h('div', { class: 'seg' }, THEMES.map(t => h('button', { 'aria-pressed': String((u.theme || 'midnight') === t), onclick: () => { if (t === 'midnight') delete u.theme; else u.theme = t; drawPT(); } }, t[0].toUpperCase() + t.slice(1)))),
+      lbl('Greeting on her home screen: tick one or more (several rotate daily)'),
+      h('div', { class: 'space-y-0.5' }, GREETING_PRESETS.map(g => row(g, false)), custom.map(g => row(g, true))),
+      h('div', { class: 'flex gap-2 mt-2' }, customIn, h('button', { class: 'btn btn-ghost py-2 flex-none', onclick: addCustom }, '+ Add')),
+      h('p', { class: 'text-[0.7rem] muted mt-1' }, '{nick} = nickname, {name} = full name, {time} = Good morning / afternoon / evening.'),
+      h('div', { class: 'rounded-xl px-3 py-2.5 mt-3 text-sm', style: { background: 'rgb(var(--b500) / .1)' } },
+        h('div', { class: 'text-[0.65rem] uppercase tracking-wider font-bold muted' }, 'Today she sees'),
+        h('div', { class: 'font-semibold mt-0.5' }, preview),
+        h('div', { class: 'text-lg font-extrabold' }, u.name)),
+      h('p', { class: 'text-[0.7rem] muted mt-2' }, 'Press Save & publish below to apply.'));
+  };
+  drawPT();
+  grid.append(card('💜 Personal touch', ptBox));
 
   // general
   const dateIn = h('input', { class: 'input', type: 'date', value: draft.examDate || '2027-05-02', onchange: e => { draft.examDate = e.target.value; } });
   const annIn = h('textarea', { class: 'input', rows: 2, style: { fontFamily: 'inherit', fontSize: '.9rem' }, oninput: e => { draft.announcement = e.target.value; } }, draft.announcement || '');
   const num = (obj, key, ph) => h('input', { class: 'input py-2', type: 'number', min: 0, max: 1000, placeholder: ph, value: obj[key] ?? '', oninput: e => { const v = parseInt(e.target.value, 10); if (Number.isFinite(v) && v > 0) obj[key] = v; else delete obj[key]; } });
-  const lbl = t => h('label', { class: 'text-xs font-bold muted mt-3 mb-1 block' }, t);
   draft.goals ||= {}; draft.texts ||= {};
   const quotesIn = h('textarea', { class: 'input', rows: 4, style: { fontFamily: 'inherit', fontSize: '.85rem' }, oninput: e => { draft.quotes = e.target.value.split('\n').map(x => x.trim()).filter(Boolean); } }, (draft.quotes || []).join('\n'));
   const txt = (key, ph) => h('input', { class: 'input py-2', placeholder: ph, value: draft.texts[key] || '', oninput: e => { if (e.target.value.trim()) draft.texts[key] = e.target.value; else delete draft.texts[key]; } });
@@ -393,14 +466,7 @@ async function controls(view) {
   const me = session();
   const drawUsers = () => userBox.replaceChildren(...(draft.users ||= []).map((u, i) => h('div', { class: 'flex flex-wrap items-center gap-2 rounded-xl px-3 py-2', style: { background: 'rgb(var(--line) / .04)' } },
     h('div', { class: 'min-w-0 flex-1 basis-full sm:basis-auto' }, h('div', { class: 'font-bold text-sm truncate' }, u.name), h('div', { class: 'text-[0.7rem] muted' }, `ID ${u.id} · ${u.role}${u.nickname ? ` · “${u.nickname}”` : ''}${u.theme ? ` · ${u.theme} theme` : ''}${u.resetAt ? ` · fresh start ${new Date(u.resetAt).toLocaleDateString()}` : ''}`)),
-    h('button', { class: 'btn btn-ghost py-1.5 text-xs', onclick: async () => {
-      const name = await askText('Display name', 'Shown on her home screen, e.g. "Dr. Sonali Gupta".', 'text', u.name); if (name == null) return;
-      const nick = await askText('Nickname', 'Used in cheering messages ({nick}), e.g. "Radha". Leave empty for none.', 'text', u.nickname || ''); if (nick == null) return;
-      const th = await askText('Default theme', 'midnight, ocean, blossom, daylight or mint (she can still change it). Leave empty for midnight.', 'text', u.theme || ''); if (th == null) return;
-      const theme = th.trim().toLowerCase();
-      if (theme && !['midnight', 'ocean', 'blossom', 'daylight', 'mint'].includes(theme)) { toast('Unknown theme', 'bad'); return; }
-      u.name = name.trim() || u.name; if (nick.trim()) u.nickname = nick.trim(); else delete u.nickname; if (theme) u.theme = theme; else delete u.theme; toast('Updated. Save to apply.', 'ok'); drawUsers();
-    } }, 'Edit'),
+    u.role !== 'admin' ? h('button', { class: 'btn btn-ghost py-1.5 text-xs', onclick: () => { ptUid = u.id; drawPT(); ptBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 'Personalise') : null,
     h('button', { class: 'btn btn-ghost py-1.5 text-xs', onclick: async () => {
       const pw = await askText(`New password for ${u.name}`, 'At least 8 characters. Their current sign-in will end.', 'text');
       if (!pw) return; if (pw.length < 8) { toast('Use at least 8 characters', 'bad'); return; }
@@ -410,26 +476,50 @@ async function controls(view) {
       if (!await confirmDialog({ title: `Fresh start for ${u.name}?`, body: 'All their attempts, Mistake Bank, streak, ticks and study time will be erased on every device the next time the app opens (within about a minute if it is already open). This cannot be undone.', ok: 'Erase progress', danger: true })) return;
       u.resetAt = Date.now(); toast('Fresh start set. Save & publish to apply.', 'ok'); drawUsers();
     } }, 'Fresh start') : null,
-    u.id !== me?.uid ? h('button', { class: 'icon-btn', 'aria-label': 'Remove', onclick: async () => { if (await confirmDialog({ title: `Remove ${u.name}?`, body: 'They will not be able to sign in.', ok: 'Remove', danger: true })) { draft.users.splice(i, 1); drawUsers(); } } }, icon('trash', 'w-4 h-4')) : null)),
+    u.id !== me?.uid ? h('button', { class: 'icon-btn', 'aria-label': 'Remove', onclick: async () => { if (await confirmDialog({ title: `Remove ${u.name}?`, body: 'They will not be able to sign in.', ok: 'Remove', danger: true })) { draft.users.splice(i, 1); drawUsers(); drawPT(); } } }, icon('trash', 'w-4 h-4')) : null)),
     h('button', { class: 'btn btn-ghost w-full py-2 text-sm', onclick: async () => {
       const id = await askText('New user ID', 'Lowercase letters/digits, e.g. "sonali".'); if (!id || !/^[a-z0-9._-]{3,30}$/i.test(id.trim())) { if (id) toast('Invalid ID', 'bad'); return; }
       if (draft.users.some(u => u.id === id.trim().toLowerCase())) { toast('That ID exists', 'bad'); return; }
       const name = await askText('Display name', 'e.g. "Dr. Sonali Gupta"'); if (!name) return;
       const pw = await askText('Password', 'At least 8 characters.'); if (!pw || pw.length < 8) { toast('Use at least 8 characters', 'bad'); return; }
       const nick = await askText('Nickname (optional)', 'Used in cheering messages, e.g. "Radha".');
-      draft.users.push({ ...(await makeUser(id, name, 'student', pw)), ...(nick?.trim() ? { nickname: nick.trim() } : {}) }); toast('User added. Save to apply.', 'ok'); drawUsers();
+      draft.users.push({ ...(await makeUser(id, name, 'student', pw)), ...(nick?.trim() ? { nickname: nick.trim() } : {}) }); toast('User added. Save to apply.', 'ok'); drawUsers(); drawPT();
     } }, '+ Add student'));
   drawUsers();
   grid.append(card('👥 Users & passwords', h('p', { class: 'text-xs muted mb-2' }, 'Only you can change passwords. They are stored as secure hashes.'), userBox));
 
-  // sync
-  const syncIn = h('input', { class: 'input', placeholder: 'https://script.google.com/macros/s/…/exec', value: draft.sync?.url || '', oninput: e => { (draft.sync ||= {}).url = e.target.value.trim(); } });
-  const keyBtn = h('button', { class: 'btn btn-ghost w-full mt-2 text-sm py-2', onclick: async () => {
-    const k = adminKey() || await askText('Admin password', 'Used to compute the ADMIN_KEY_SHA256 for the Apps Script.', 'password');
-    if (!k) return; setAdminKey(k);
-    const hash = await sha256(k); await navigator.clipboard.writeText(hash).catch(() => {}); toast('ADMIN_KEY_SHA256 copied', 'ok'); keyBtn.textContent = hash.slice(0, 24) + '…';
-  } }, 'Copy ADMIN_KEY_SHA256');
-  grid.append(card('☁️ Cloud sync (optional)', h('p', { class: 'text-xs muted mb-2' }, 'Lets you watch her progress live from anywhere. Setup in docs/ADMIN_GUIDE.md takes about 5 minutes.'), syncIn, keyBtn));
+  // sync: guided setup
+  const syncIn = h('input', { class: 'input', placeholder: 'https://script.google.com/macros/s/…/exec', value: draft.sync?.url || '', oninput: e => { (draft.sync ||= {}).url = e.target.value.trim(); syncMsg.textContent = ''; } });
+  const syncMsg = h('p', { class: 'text-xs mt-2 font-semibold' });
+  const needKey = async () => { const k = adminKey() || await askText('Admin password', 'Your admin password. It is turned into a one-way key inside the script; the password itself is not copied.', 'password'); if (k) setAdminKey(k); return k; };
+  const copyScript = h('button', { class: 'btn btn-primary w-full text-sm py-2.5', onclick: async () => {
+    const k = await needKey(); if (!k) return;
+    try {
+      const r = await fetch('backend/apps-script.gs', { cache: 'no-cache' }); if (!r.ok) throw new Error('Could not load the script (' + r.status + ')');
+      const code = (await r.text()).replace("'PASTE_YOUR_ADMIN_KEY_SHA256_HERE'", `'${await sha256(k)}'`);
+      await navigator.clipboard.writeText(code); toast('Script copied, with your key filled in ✓', 'ok'); copyScript.lastChild.textContent = '✓ Copied. Now do step 2';
+    } catch (e) { toast(e.message, 'bad', 5000); }
+  } }, icon('download', 'w-4 h-4'), h('span', null, '1 · Copy the script (your key is filled in)'));
+  const testBtn = h('button', { class: 'btn btn-ghost w-full text-sm py-2.5 mt-2', onclick: async () => {
+    const k = await needKey(); if (!k) return;
+    testBtn.disabled = true; syncMsg.className = 'text-xs mt-2 font-semibold muted'; syncMsg.textContent = 'Testing…';
+    const r = await testSync(syncIn.value, k);
+    syncMsg.className = `text-xs mt-2 font-semibold ${r.ok ? 'text-emerald-400' : 'text-rose-400'}`;
+    syncMsg.textContent = r.ok ? `${r.msg} Now press Save & publish.` : r.msg;
+    testBtn.disabled = false;
+  } }, '4 · Test connection');
+  const step = (n, ...kids) => h('li', { class: 'flex gap-2.5 text-xs leading-relaxed' }, h('span', { class: 'w-5 h-5 flex-none rounded-full grid place-items-center text-[0.65rem] font-extrabold', style: { background: 'rgb(var(--b500) / .2)' } }, String(n)), h('div', { class: 'min-w-0' }, ...kids));
+  const syncOn = isSyncUrl(draft.sync?.url);
+  grid.append(card('☁️ Cloud sync: see her progress live',
+    h('div', { class: `rounded-xl px-3 py-2 mb-3 text-xs font-semibold ${syncOn ? 'text-emerald-400' : 'text-amber-400'}`, style: { background: syncOn ? 'rgb(16 185 129 / .1)' : 'rgb(245 158 11 / .1)' } },
+      syncOn ? '● On. Her tests, ticks and study time reach your Dashboard within seconds.' : '○ Off. Her progress stays only on her phone, so your Dashboard cannot see it. Setup is free and takes about 5 minutes, once.'),
+    h('ol', { class: 'space-y-2.5' },
+      step(1, copyScript),
+      step(2, 'Open ', h('a', { href: 'https://sheets.new', target: '_blank', rel: 'noopener', class: 'font-bold text-brand-300 underline' }, 'a new Google Sheet ↗'), ' (your own Google account). Menu ', h('b', null, 'Extensions → Apps Script'), '. Delete what is there, paste, and press 💾 Save.'),
+      step(3, h('b', null, 'Deploy → New deployment'), ' → ⚙️ type ', h('b', null, 'Web app'), ' → Execute as ', h('b', null, 'Me'), ', Who has access ', h('b', null, 'Anyone'), ' → Deploy. Allow access (Advanced → Go to project → Allow). Copy the ', h('b', null, 'Web app URL'), ' and paste it here:', syncIn),
+      step(4, testBtn, syncMsg),
+      step(5, h('b', null, 'Save & publish'), ' below. Her app switches sync on the next time it opens, and uploads everything she has already done.')),
+    h('p', { class: 'text-[0.7rem] muted mt-3' }, 'Her data goes only to your Google Sheet: nothing public, no third party. If you change the admin password later, repeat steps 1–3 using "Manage deployments → Edit → New version".')));
 
   // save bar
   const save = h('button', { class: 'btn btn-primary flex-1' }, icon('upload', 'w-4 h-4'), 'Save & publish');
@@ -437,7 +527,7 @@ async function controls(view) {
     if (!ghToken()) { toast('Add your GitHub token in Settings first, or use Download.', 'bad', 4500); return; }
     if (!(draft.users || []).some(u => u.role === 'admin')) { toast('Keep at least one admin.', 'bad'); return; }
     save.disabled = true;
-    try { await putFile('config/app.json', JSON.stringify(draft, null, 2) + '\n', 'Update app config via admin'); toast('Saved! Live in about 1–2 minutes.', 'ok', 5000); }
+    try { await putFile('config/app.json', JSON.stringify(draft, null, 2) + '\n', 'Update app config via admin'); useConfig(draft); toast('Saved! On this device now; on her phone in about 1–2 minutes.', 'ok', 5000); }
     catch (e) { toast(e.message, 'bad', 6000); } finally { save.disabled = false; }
   });
   view.append(h('div', { class: 'sticky bottom-20 lg:bottom-4 mt-4 z-20' }, h('div', { class: 'card px-3 py-3 flex gap-2 glass' }, save,
