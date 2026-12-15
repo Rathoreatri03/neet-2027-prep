@@ -148,6 +148,12 @@
         "at": 1797361753898,
         "text": "⏰ Study time, {nick}! Open today's DPP and start now.",
         "alarm": true
+      },
+      {
+        "id": "n_mxp39j4z_mbi8",
+        "at": 1797362565155,
+        "text": "⏰ Study time, {nick}! Open today's DPP and start now.",
+        "alarm": true
       }
     ]
   }
