@@ -154,6 +154,12 @@
         "at": 1797362565155,
         "text": "⏰ Study time, {nick}! Open today's DPP and start now.",
         "alarm": true
+      },
+      {
+        "id": "n_mxp3fxcu_fox4",
+        "at": 1797362863518,
+        "text": "⏰ Study time, {nick}! Open today's DPP and start now.",
+        "alarm": true
       }
     ]
   }
