@@ -159,6 +159,12 @@
         "at": 1797363417720,
         "text": "📚 {nick}, 45 focused minutes. Phone face down, books open.",
         "alarm": true
+      },
+      {
+        "id": "n_mxp3tnjz_87kn",
+        "at": 1797363503999,
+        "text": "📚 {nick}, 45 focused minutes. Phone face down, books open.",
+        "alarm": true
       }
     ]
   }
