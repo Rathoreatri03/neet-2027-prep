@@ -8,7 +8,8 @@ export default function test(view) {
   const s = store.getActive();
   if (!s) { location.replace('#/today'); return; }
   const n = s.questions.length;
-  const wantFs = () => store.get().settings.fullscreen && fullscreenSupported();
+  const wantFs = () => s.fullscreen !== false && fullscreenSupported();
+  s.oos ||= Array(n).fill(false);
   let done = false;
   let warnOv = null;
   const save = () => { if (!done) store.setActive(s); };
@@ -20,7 +21,7 @@ export default function test(view) {
     recoverClock(s);
     // One leaving episode = one strike. If a strike was just recorded (e.g. the "Leave site?"
     // dialog kicked her out of full screen right before the reload), don't count the reload again.
-    const lastT = s.events.at(-1)?.t || 0;
+    const lastT = s.events.length ? s.events[s.events.length - 1].t : 0;
     const alreadyCounted = s.awayOpen || (s.lastTick && lastT >= s.lastTick - 2000);
     if (!alreadyCounted) { s.strikes++; s.events.push({ t: Date.now(), reason: 'Reloaded or closed the test page' }); }
     s.awayOpen = false;
@@ -29,7 +30,7 @@ export default function test(view) {
   save();
 
   // ---------- layout ----------
-  const timerEl = h('span', { class: 'timer-pill chip text-base px-3 py-1.5 bg-white/10 text-white' });
+  const timerEl = h('span', { class: 'timer-pill chip chip-soft text-base px-3 py-1.5' });
   const strikesEl = h('span', { class: 'chip px-2 py-1.5', title: 'Screen exits' });
   const camBubble = h('div', { class: 'cam-bubble hidden', title: 'Focus tracker' });
   const qCounter = h('div', { class: 'text-xs font-bold muted truncate' });
@@ -43,19 +44,24 @@ export default function test(view) {
       camBubble, strikesEl, timerEl),
     h('div', { class: 'bar rounded-none h-1' }, progress));
 
-  const card = h('div', { class: 'px-4 pt-4 pb-40' });
+  const card = h('div', { class: 'px-4 lg:px-10 pt-4 lg:pt-8 pb-40 lg:pb-32 max-w-3xl w-full mx-auto' });
+  const sidePal = h('div', { class: 'palette-grid' });
+  const sideCounts = h('div', { class: 'grid grid-cols-2 gap-2 text-xs font-semibold mb-4' });
+  const side = h('aside', { class: 'hidden lg:block w-80 flex-none border-l border-white/5 p-6 sticky top-[3.75rem] self-start h-[calc(100vh-3.75rem)] overflow-y-auto' },
+    h('h3', { class: 'font-extrabold mb-3' }, 'Question palette'), sideCounts, sidePal,
+    h('button', { class: 'btn btn-primary w-full mt-6', onclick: () => askSubmit() }, icon('flag', 'w-4 h-4'), 'Submit test'));
   const prevBtn = h('button', { class: 'btn btn-ghost px-3', 'aria-label': 'Previous question' }, icon('left'));
   const bmBtn = h('button', { class: 'btn btn-ghost px-3', 'aria-label': 'Bookmark' }, icon('bookmark'));
   const palBtn = h('button', { class: 'btn btn-ghost px-3', 'aria-label': 'Question palette' }, icon('grid'));
   const nextBtn = h('button', { class: 'btn btn-primary flex-1' });
   const bottom = h('div', { class: 'fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-white/5 safe-bottom' },
-    h('div', { class: 'max-w-2xl mx-auto flex items-center gap-2 px-4 py-3' }, prevBtn, bmBtn, palBtn, nextBtn));
+    h('div', { class: 'max-w-2xl mx-auto flex items-center gap-2 px-4 py-3 lg:max-w-3xl' }, prevBtn, bmBtn, palBtn, nextBtn));
 
-  view.append(h('div', { class: 'no-select' }, header, card, bottom, nudge));
+  view.append(h('div', { class: 'no-select min-h-screen' }, header, h('div', { class: 'flex' }, h('div', { class: 'flex-1 min-w-0' }, card), side), bottom, nudge));
 
   // ---------- rendering ----------
   let optionEls = [];
-  let stopwatchEl;
+  let stopwatchEl, oosBtn;
 
   function renderQuestion(dir = 0) {
     const i = s.current;
@@ -65,7 +71,12 @@ export default function test(view) {
       const b = h('button', { class: 'option', onclick: () => pick(j) }, h('span', { class: 'key' }, LETTERS[j]), rich('span', 'otext', o));
       return b;
     });
-    const clearBtn = h('button', { class: 'text-xs font-bold text-brand-300 mt-3 underline-offset-4 hover:underline', onclick: () => { if (s.answers[s.current] != null) pick(s.answers[s.current]); } }, 'Clear response');
+    const clearBtn = h('button', { class: 'text-xs font-bold text-brand-300 underline-offset-4 hover:underline', onclick: () => { if (s.answers[s.current] != null) pick(s.answers[s.current]); } }, 'Clear response');
+    oosBtn = h('button', { class: 'chip chip-soft py-2 px-3 ml-auto', onclick: () => {
+      s.oos[s.current] = !s.oos[s.current];
+      refresh(); save();
+      toast(s.oos[s.current] ? '🚩 Flagged out of syllabus: excluded from your score' : 'Flag removed: this question counts again', s.oos[s.current] ? 'warn' : '', 2200);
+    } }, icon('flag', 'w-3.5 h-3.5'), 'Out of syllabus?');
     fill(card, h('div', { class: dir > 0 ? 'slide-left' : dir < 0 ? 'slide-right' : 'fade-up' },
       h('div', { class: 'flex items-center gap-1.5 flex-wrap mb-3' },
         h('span', { class: 'chip bg-brand-500/20 text-brand-300' }, `Q${i + 1}`), subjChip(q.subject), diffChip(q.difficulty),
@@ -73,7 +84,7 @@ export default function test(view) {
       h('div', { class: 'text-[0.72rem] muted font-semibold mb-2' }, `${q.chapter} › ${q.topic}`),
       rich('div', 'qtext mb-5', q.question),
       h('div', { class: 'space-y-2.5' }, optionEls),
-      clearBtn));
+      h('div', { class: 'flex items-center gap-3 mt-4' }, clearBtn, oosBtn)));
     refresh();
     window.scrollTo({ top: 0 });
   }
@@ -90,6 +101,12 @@ export default function test(view) {
     prevBtn.disabled = i === 0;
     const last = i === n - 1;
     fill(nextBtn, last ? icon('flag', 'w-4 h-4') : null, last ? 'Submit' : (s.answers[i] == null ? 'Skip' : 'Save & Next'), last ? null : icon('right', 'w-4 h-4'));
+    if (oosBtn) {
+      const on = !!s.oos[i];
+      oosBtn.className = `chip py-2 px-3 ml-auto ${on ? 'bg-amber-500/20 text-amber-300' : 'chip-soft'}`;
+      oosBtn.lastChild.textContent = on ? 'Flagged: out of syllabus' : 'Out of syllabus?';
+    }
+    renderSide(c);
     const left = s.maxStrikes - s.strikes;
     fill(strikesEl, icon('shield', 'w-3.5 h-3.5'), `${s.strikes}/${s.maxStrikes}`);
     strikesEl.className = `chip px-2 py-1.5 ${s.strikes === 0 ? 'bg-white/5 text-slate-300' : left <= 1 && s.strict ? 'bg-rose-500/20 text-rose-200' : 'bg-amber-500/15 text-amber-200'}`;
@@ -103,6 +120,16 @@ export default function test(view) {
   }
   function move(delta) {
     if (goTo(s, s.current + delta)) { save(); renderQuestion(delta); }
+  }
+
+  function renderSide(c) {
+    fill(sideCounts,
+      h('span', { class: 'text-emerald-300' }, `● ${c.answered} answered`), h('span', { class: 'text-rose-300' }, `● ${c.notAnswered} not answered`),
+      h('span', { class: 'muted' }, `● ${c.notVisited} not visited`), h('span', { class: 'text-brand-300' }, `● ${c.bookmarked} bookmarked`));
+    fill(sidePal, s.questions.map((q, i) => {
+      const cls = s.answers[i] != null ? 'ans' : s.visited[i] ? 'na' : 'nv';
+      return h('button', { class: `pal ${cls} ${i === s.current ? 'cur' : ''} ${s.bookmarks[i] ? 'bm' : ''}`, onclick: () => { const d = i - s.current; if (goTo(s, i)) { save(); renderQuestion(Math.sign(d)); } } }, String(i + 1));
+    }));
   }
 
   // ---------- palette ----------
@@ -128,7 +155,7 @@ export default function test(view) {
     const c = counts(s);
     const row = (k, v, cls = '') => h('div', { class: 'flex justify-between py-1.5 border-b border-white/5 text-sm' }, h('span', { class: 'muted' }, k), h('b', { class: cls }, String(v)));
     const ok = await confirmDialog({
-      title: 'Submit your DPP?', iconName: 'flag', ok: 'Submit', cancel: 'Keep going',
+      title: s.kind === 'exam' ? 'Submit your test?' : 'Submit your DPP?', iconName: 'flag', ok: 'Submit', cancel: 'Keep going',
       body: h('div', { class: 'mt-2' }, row('Answered', c.answered, 'text-emerald-300'), row('Not answered', c.notAnswered + c.notVisited, 'text-rose-300'), row('Bookmarked', c.bookmarked, 'text-brand-300'), row('Time left', fmtClock(timeLeft(s)))),
     });
     if (ok) submit('submitted');
@@ -305,7 +332,7 @@ export default function test(view) {
   if (resumed) {
     if (timeLeft(s) <= 0) submit('time');
     else if (s.strict && s.strikes >= s.maxStrikes) submit('strikes');
-    else showWarning(s.events.at(-1)?.reason);
+    else showWarning(s.events.length ? s.events[s.events.length - 1].reason : '');
   }
 
   return () => {

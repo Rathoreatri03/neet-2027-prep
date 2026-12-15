@@ -1,0 +1,118 @@
+{
+  "appName": "NEET 2027 DPP",
+  "examDate": "2027-05-02",
+  "announcement": "Welcome, {nick}! Finish today’s task first, then revise your Mistake Bank. 💜",
+  "goals": {
+    "studyMinutes": 120,
+    "questions": 45
+  },
+  "quotes": [
+    "Small steps every day become a white coat. 🩺",
+    "NCERT line by line. Every line is a mark.",
+    "Mistakes in practice are marks saved in May.",
+    "Consistency beats intensity. Show up today.",
+    "One DPP a day keeps the rank anxiety away.",
+    "You are not behind. You are on your way.",
+    "Read the explanation even when you get it right."
+  ],
+  "cheers": [
+    "{nick}, you are going to be an amazing doctor. One topic at a time! 🩺",
+    "{nick}, every question you solve today is a mark saved in NEET 2027. 💪",
+    "Proud of you, {nick}! Consistency is your superpower. ✨",
+    "{nick}, Dr. Sonali Gupta is loading… keep going! 🚀",
+    "Small steps, {nick}. Big white coat. 🌸",
+    "{nick}, mistakes today = marks tomorrow. Read every explanation! 📖",
+    "You've got this, {nick}! We believe in you. 💜"
+  ],
+  "texts": {
+    "taskChip": "Today’s task",
+    "allDone": "🎉 All done for today, {nick}! Proud of you, Dr. Sonali! 💜",
+    "noTask": "No task today. Revise your Mistake Bank or try a chapter practice.",
+    "goalTitle": "Today’s goals"
+  },
+  "auth": {
+    "enabled": true,
+    "iterations": 150000
+  },
+  "users": [
+    {
+      "id": "sonali",
+      "name": "Dr. Sonali Gupta",
+      "role": "student",
+      "salt": "86705ef86e97e89a8b8434c2cd9bafe0",
+      "hash": "f5492f6bf40f42a3693c3567e64272ecf3f7b6172c427bd119b17a32dda46e00",
+      "nickname": "Radha"
+    },
+    {
+      "id": "admin",
+      "name": "Admin",
+      "role": "admin",
+      "salt": "45c0a7e6cbb9357aa9cb082dbe86ca7f",
+      "hash": "d5ad577c4d34297673b808d4cb55e40463f366d60dd67634b70574f8bf5a3322"
+    }
+  ],
+  "rules": {
+    "dpp": {
+      "strict": true,
+      "maxExits": 3,
+      "fullscreen": true,
+      "camera": "optional"
+    },
+    "exam": {
+      "strict": true,
+      "maxExits": 2,
+      "fullscreen": true,
+      "camera": "optional"
+    }
+  },
+  "tasks": {
+    "default": {
+      "title": "Today's plan, {nick}",
+      "message": "Do today's DPP, then fix 5 questions from your Mistake Bank. You've got this! 💜",
+      "items": [
+        {
+          "type": "dpp",
+          "id": "latest"
+        },
+        {
+          "type": "todo",
+          "text": "Revise 5 questions from the Mistake Bank"
+        }
+      ]
+    },
+    "2026-12-15": {
+      "title": "Day 1 · Chapter 1 kick-off 🚀",
+      "message": "Welcome, {nick}! Three short DPPs, one from Chapter 1 of each subject. Read every explanation.",
+      "goals": {
+        "studyMinutes": 90,
+        "questions": 45
+      },
+      "items": [
+        {
+          "type": "dpp",
+          "id": "2026-12-15-phy-ch1-t1"
+        },
+        {
+          "type": "dpp",
+          "id": "2026-12-15-chem-ch1-t1"
+        },
+        {
+          "type": "dpp",
+          "id": "2026-12-15-bio-ch1-t1"
+        },
+        {
+          "type": "todo",
+          "text": "Read NCERT Biology Class 11 Ch 1 (The Living World), first section"
+        }
+      ]
+    }
+  },
+  "sync": {
+    "url": ""
+  },
+  "github": {
+    "repo": "Rathoreatri03/neet-2027-prep",
+    "branch": "main",
+    "path": "config/app.json"
+  }
+}

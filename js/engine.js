@@ -26,10 +26,12 @@ export function createSession({ dppId, kind = 'dpp', title, questions, durationS
     visited: Array(n).fill(false).map((_, i) => i === 0),
     bookmarks: Array(n).fill(false),
     changes: Array(n).fill(0),
+    oos: Array(n).fill(false), // flagged "out of syllabus" → excluded from marking
     qEnteredAt: now,
     lastTick: now,
     strict: !!settings.strict,
-    maxStrikes: settings.maxStrikes || 3,
+    fullscreen: settings.fullscreen !== false,
+    maxStrikes: settings.maxExits || settings.maxStrikes || 3,
     strikes: 0,
     events: [],
     awayOpen: false,
@@ -85,14 +87,15 @@ export function counts(s) {
   return { answered, notAnswered, notVisited, bookmarked };
 }
 
-export function scoreAttempt(questions, answers, times) {
+export function scoreAttempt(questions, answers, times, oos = []) {
   const blank = () => ({ total: 0, correct: 0, wrong: 0, skipped: 0, time: 0 });
   const byDifficulty = { Easy: blank(), Medium: blank(), Hard: blank() };
   const bySubject = {};
-  let correct = 0, wrong = 0, skipped = 0, totalTime = 0;
+  let correct = 0, wrong = 0, skipped = 0, excluded = 0, totalTime = 0;
   questions.forEach((q, i) => {
     const a = answers[i];
     const t = times[i] || 0;
+    if (oos[i]) { excluded++; totalTime += t; return; }
     const kind = a == null ? 'skipped' : a === q.correctIndex ? 'correct' : 'wrong';
     if (kind === 'correct') correct++; else if (kind === 'wrong') wrong++; else skipped++;
     totalTime += t;
@@ -103,9 +106,9 @@ export function scoreAttempt(questions, answers, times) {
   const n = questions.length;
   const attempted = correct + wrong;
   return {
-    n, correct, wrong, skipped, attempted,
+    n, correct, wrong, skipped, attempted, excluded,
     score: correct * MARK_CORRECT + wrong * MARK_WRONG,
-    max: n * MARK_CORRECT,
+    max: (n - excluded) * MARK_CORRECT,
     accuracy: attempted ? Math.round((correct / attempted) * 100) : 0,
     totalTime, avgTime: n ? totalTime / n : 0,
     byDifficulty, bySubject,
@@ -115,7 +118,8 @@ export function scoreAttempt(questions, answers, times) {
 /** Freeze a session into a stored attempt. */
 export function finalize(s, reason = 'submitted') {
   pauseClock(s);
-  const result = scoreAttempt(s.questions, s.answers, s.times);
+  s.oos ||= Array(s.questions.length).fill(false);
+  const result = scoreAttempt(s.questions, s.answers, s.times, s.oos);
   const att = s.attention.enabled
     ? {
       enabled: true,
@@ -136,6 +140,7 @@ export function finalize(s, reason = 'submitted') {
     times: s.times.map(t => Math.round(t)),
     bookmarks: s.bookmarks,
     changes: s.changes,
+    oos: s.oos,
     reason,
     integrity: { strikes: s.strikes, maxStrikes: s.maxStrikes, strict: s.strict, events: s.events.slice(-30) },
     attention: att,

@@ -125,3 +125,19 @@ export async function downloadPdf(sheet, filename) {
     host.remove();
   }
 }
+
+/** Syllabus PDF. chapters: [{subject, chapter, topics[], ncert?[], extraTopics?[], extra?}] */
+export function buildSyllabusSheet({ title, subtitle, chapters, note }) {
+  const bySubject = {};
+  for (const c of chapters) (bySubject[c.subject] ||= []).push(c);
+  return h('div', { class: 'pdf-sheet' },
+    header(title, [subtitle || '', 'NCERT-based', `Generated ${new Date().toLocaleDateString()}`].filter(Boolean)),
+    note ? h('div', { style: { margin: '8px 2px', fontSize: '11px', color: '#475569' } }, note) : null,
+    Object.entries(bySubject).map(([subject, list]) => [
+      h('div', { class: 'pdf-h2' }, subject),
+      list.map((c, i) => h('div', { class: 'pdf-ch' },
+        h('div', { class: 'pdf-line' }, h('b', null, `${i + 1}. ${c.chapter}`), c.extra ? '  (extra: outside the official list)' : '', c.ncert?.length ? `  ·  ${c.ncert.join(' | ')}` : ''),
+        h('div', { class: 'pdf-topics' }, (c.topics || []).map((t, j) => h('div', { class: 'pdf-line' }, `${i + 1}.${j + 1}  ${t}`)),
+          (c.extraTopics || []).map(t => h('div', { class: 'pdf-line', style: { color: '#7c3aed' } }, `+  ${t} (extra)`))))),
+    ]));
+}

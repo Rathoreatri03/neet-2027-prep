@@ -1,0 +1,252 @@
+{
+  "id": "2026-12-15-bio-ch1-t1",
+  "kind": "dpp",
+  "title": "DPP 1 · Biology · What is Living?",
+  "date": "2026-12-15",
+  "subject": "Biology",
+  "chapter": "The Living World",
+  "topic": "What is living?",
+  "durationMinutes": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Growth",
+      "difficulty": "Easy",
+      "question": "According to NCERT, 'increase in mass and increase in number of individuals' are the twin characteristics of:",
+      "options": [
+        "Metabolism",
+        "Growth",
+        "Consciousness",
+        "Cellular organisation"
+      ],
+      "correctIndex": 1,
+      "explanation": "NCERT states: \"All living organisms grow. Increase in mass and increase in number of individuals are twin characteristics of growth.\" A multicellular organism grows by cell division.\nMetabolism is the sum total of all chemical reactions in the body, consciousness is the ability to sense and respond to the surroundings, and cellular organisation refers to the body being made of cells. None of these is defined as an increase in mass and number."
+    },
+    {
+      "id": "q2",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Reproduction",
+      "difficulty": "Easy",
+      "question": "Which of the following is cited in NCERT as an example of a living organism that does NOT reproduce?",
+      "options": [
+        "Hydra",
+        "Yeast",
+        "Mule",
+        "Planaria"
+      ],
+      "correctIndex": 2,
+      "explanation": "NCERT states: \"there are many organisms which do not reproduce (mules, sterile worker bees, infertile human couples, etc). Hence, reproduction also cannot be an all-inclusive defining characteristic of living organisms.\"\nThe distractors all reproduce. Yeast and Hydra reproduce by budding, and Planaria shows true regeneration, where a fragment regrows the lost part and becomes a new organism."
+    },
+    {
+      "id": "q3",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Biodiversity",
+      "difficulty": "Easy",
+      "question": "According to NCERT, the number of species that are known and described ranges between:",
+      "options": [
+        "1.7–1.8 million",
+        "17–18 million",
+        "0.7–0.8 million",
+        "2.7–2.8 million"
+      ],
+      "correctIndex": 0,
+      "explanation": "NCERT states: \"The number of species that are known and described range between 1.7-1.8 million. This refers to biodiversity or the number and types of organisms present on earth.\"\nThe other figures are made-up distractors. 17–18 million is ten times too large, and 0.7–0.8 and 2.7–2.8 million do not appear in NCERT."
+    },
+    {
+      "id": "q4",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Consciousness",
+      "difficulty": "Easy",
+      "question": "According to NCERT, the only organism that is aware of itself, i.e., has self-consciousness, is:",
+      "options": [
+        "Chimpanzee",
+        "Dolphin",
+        "Honey bee",
+        "Human being"
+      ],
+      "correctIndex": 3,
+      "explanation": "NCERT states: \"All organisms therefore, are 'aware' of their surroundings. Human being is the only organism who is aware of himself, i.e., has self-consciousness.\"\nChimpanzees, dolphins and honey bees can all sense and respond to their surroundings. However, NCERT gives self-consciousness to human beings only."
+    },
+    {
+      "id": "q5",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Growth in plants and animals",
+      "difficulty": "Easy",
+      "question": "According to NCERT, growth by cell division occurs continuously throughout the life span in:",
+      "options": [
+        "Plants",
+        "Animals",
+        "Both plants and animals",
+        "Neither plants nor animals"
+      ],
+      "correctIndex": 0,
+      "explanation": "NCERT states: \"In plants, this growth by cell division occurs continuously throughout their life span. In animals, this growth is seen only up to a certain age.\"\nAnimals still show cell division in certain tissues to replace lost cells, but that is replacement, not continuous growth. So 'Animals' and 'Both plants and animals' are wrong, and 'Neither' is wrong because plants do grow throughout life."
+    },
+    {
+      "id": "q6",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Growth – living vs non-living",
+      "difficulty": "Medium",
+      "question": "Growth cannot be taken as a defining property of living organisms because:",
+      "options": [
+        "Growth in living organisms occurs by accumulation of material on the surface",
+        "Growth and reproduction are always simultaneous events in higher plants and animals",
+        "Non-living objects such as mountains, boulders and sand mounds also grow if increase in body mass is taken as the criterion",
+        "Dead organisms also continue to grow"
+      ],
+      "correctIndex": 2,
+      "explanation": "NCERT states: \"Non-living objects also grow if we take increase in body mass as a criterion for growth. Mountains, boulders and sand mounds do grow... Growth, therefore, cannot be taken as a defining property of living organisms.\"\n(A) is wrong because in living organisms growth is from inside. Growth by accumulation of material on the surface is how non-living objects grow. (B) is wrong because NCERT says that in most higher animals and plants, growth and reproduction are mutually exclusive events. (D) is wrong because NCERT says \"A dead organism does not grow.\""
+    },
+    {
+      "id": "q7",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Reproduction as a criterion",
+      "difficulty": "Medium",
+      "question": "Assertion (A): Reproduction cannot be an all-inclusive defining characteristic of living organisms.\nReason (R): No non-living object is capable of reproducing or replicating by itself.\nChoose the correct option:",
+      "options": [
+        "Both A and R are true and R is the correct explanation of A",
+        "Both A and R are true but R is NOT the correct explanation of A",
+        "A is true but R is false",
+        "A is false but R is true"
+      ],
+      "correctIndex": 1,
+      "explanation": "Both statements are NCERT lines. A is true because many organisms do not reproduce (mules, sterile worker bees, infertile human couples), so reproduction cannot be an all-inclusive defining characteristic. R is also true: \"Of course, no non-living object is capable of reproducing or replicating by itself.\"\nHowever, R does not explain A. If anything, R supports reproduction as a feature of life. The real reason for A is that some living organisms do not reproduce."
+    },
+    {
+      "id": "q8",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Modes of reproduction",
+      "difficulty": "Medium",
+      "question": "Match Column I with Column II as described in NCERT:\nColumn I\na. Planaria\nb. Yeast\nc. Protonema of mosses\nd. Amoeba\nColumn II\ni. Budding\nii. True regeneration\niii. Fragmentation\niv. Reproduction synonymous with growth (increase in number of cells)\nChoose the correct option:",
+      "options": [
+        "a-i, b-ii, c-iii, d-iv",
+        "a-ii, b-iii, c-i, d-iv",
+        "a-iii, b-i, c-ii, d-iv",
+        "a-ii, b-i, c-iii, d-iv"
+      ],
+      "correctIndex": 3,
+      "explanation": "NCERT: \"In lower organisms like yeast and hydra, we observe budding. In Planaria (flat worms), we observe true regeneration... The fungi, the filamentous algae, the protonema of mosses, all easily multiply by fragmentation. When it comes to unicellular organisms like bacteria, unicellular algae or Amoeba, reproduction is synonymous with growth, i.e., increase in number of cells.\"\nSo the matches are a-ii, b-i, c-iii, d-iv. Every other option either swaps budding with regeneration or gives fragmentation to the wrong organism."
+    },
+    {
+      "id": "q9",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Living state in humans (coma)",
+      "difficulty": "Medium",
+      "question": "NCERT cites patients lying in coma in hospitals to show that it is difficult to define the living state in human beings. Such patients raise this difficulty mainly because:",
+      "options": [
+        "They are brain-dead and have no self-consciousness, though machines replace their heart and lungs",
+        "They have lost the cellular organisation of all their tissues",
+        "All metabolic reactions in their bodies have stopped",
+        "They grow only by accumulation of material on the body surface"
+      ],
+      "correctIndex": 0,
+      "explanation": "NCERT: \"We observe patients lying in coma in hospitals virtually supported by machines which replace heart and lungs. The patient is otherwise brain-dead. The patient has no self-consciousness. Are such patients who never come back to normal life, living or non-living?\" Since NCERT calls consciousness the defining property of living organisms, losing self-consciousness is what makes these cases hard to classify.\nThe body cells of such patients remain organised and keep metabolising, often with machine support, so (B) and (C) are false. (D) describes growth in non-living objects."
+    },
+    {
+      "id": "q10",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Response to stimuli",
+      "difficulty": "Medium",
+      "question": "Which of the following statements about the ability of organisms to sense and respond to their environment is INCORRECT?",
+      "options": [
+        "Plants respond to external factors like light, water, temperature, other organisms and pollutants",
+        "Only eukaryotes can sense and respond to environmental cues; prokaryotes cannot",
+        "Photoperiod affects reproduction in seasonal breeders, both plants and animals",
+        "All organisms handle chemicals entering their bodies"
+      ],
+      "correctIndex": 1,
+      "explanation": "NCERT clearly states: \"All organisms, from the prokaryotes to the most complex eukaryotes can sense and respond to environmental cues.\" Statement (B) leaves out prokaryotes, so it is incorrect.\n(A), (C) and (D) are direct NCERT lines: plants respond to light, water, temperature, other organisms and pollutants; photoperiod affects reproduction in seasonal breeders, both plants and animals; and all organisms handle chemicals entering their bodies."
+    },
+    {
+      "id": "q11",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Biodiversity",
+      "difficulty": "Medium",
+      "question": "Assertion (A): The number of known and described species on earth is a fixed, final figure because all organisms have already been identified.\nReason (R): As we explore new areas, and even old ones, new organisms are continuously being identified.\nChoose the correct option:",
+      "options": [
+        "Both A and R are true and R is the correct explanation of A",
+        "Both A and R are true but R is NOT the correct explanation of A",
+        "A is true but R is false",
+        "A is false but R is true"
+      ],
+      "correctIndex": 3,
+      "explanation": "R is a direct NCERT line: \"We should remember here that as we explore new areas, and even old ones, new organisms are continuously being identified.\" Because new organisms keep being found, the count of known species (now about 1.7–1.8 million) keeps changing.\nSo A, which says the figure is fixed and final, is false while R is true. Options (A), (B) and (C) all wrongly treat A as true."
+    },
+    {
+      "id": "q12",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Growth – statements",
+      "difficulty": "Hard",
+      "question": "How many of the following statements are correct according to NCERT?\nI. In majority of higher animals and plants, growth and reproduction are mutually exclusive events.\nII. Growth in non-living objects like mountains and sand mounds is from inside, just as in living organisms.\nIII. In animals, growth by cell division continues throughout the life span.\nIV. In unicellular organisms like bacteria and Amoeba, reproduction is synonymous with growth, i.e., increase in number of cells.\nV. A dead organism does not grow.",
+      "options": [
+        "Two",
+        "Three",
+        "Four",
+        "Five"
+      ],
+      "correctIndex": 1,
+      "explanation": "I is correct (a direct NCERT line). IV is correct: in single-celled organisms, NCERT says we are \"not very clear about the usage of these two terms – growth and reproduction.\" V is correct: \"A dead organism does not grow.\"\nII is incorrect because growth in non-living objects is \"by accumulation of material on the surface\"; only in living organisms is growth from inside. III is incorrect because in animals growth is seen only up to a certain age, and later cell division only replaces lost cells. So 3 statements are correct."
+    },
+    {
+      "id": "q13",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Defining features of life",
+      "difficulty": "Hard",
+      "question": "Consider the following characteristics of living organisms:\nGrowth; Reproduction; Metabolism; Cellular organisation; Consciousness (ability to sense the surroundings and respond)\nHow many of these are described in NCERT as defining features or the defining property of living organisms?",
+      "options": [
+        "One",
+        "Two",
+        "Three",
+        "Four"
+      ],
+      "correctIndex": 2,
+      "explanation": "NCERT calls three of them defining: (1) \"metabolism is a defining feature of all living organisms without exception\"; (2) \"cellular organisation of the body is the defining feature of life forms\"; (3) \"Consciousness therefore, becomes the defining property of living organisms.\"\nGrowth is not defining because non-living objects also grow by accumulation, and reproduction is not defining because mules, sterile worker bees and infertile couples do not reproduce. So the answer is three."
+    },
+    {
+      "id": "q14",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Metabolism",
+      "difficulty": "Hard",
+      "question": "Assertion (A): Metabolism is a defining feature of all living organisms without exception.\nReason (R): Isolated metabolic reactions carried out in vitro in cell-free systems are living things, since they are living reactions.\nChoose the correct option:",
+      "options": [
+        "Both A and R are true and R is the correct explanation of A",
+        "Both A and R are true but R is NOT the correct explanation of A",
+        "A is true but R is false",
+        "A is false but R is true"
+      ],
+      "correctIndex": 2,
+      "explanation": "A is a direct NCERT line: all plants, animals, fungi and microbes exhibit metabolism, and no non-living object does. R is false. NCERT says \"isolated metabolic reactions in vitro are not living things but surely living reactions\". It also says that an isolated reaction performed in a test tube \"is neither living nor non-living\".\nThe trap is the phrase 'living reactions'. Being a living reaction does not make the test-tube system a living thing, and this is why NCERT concludes that cellular organisation of the body is the defining feature of life forms."
+    },
+    {
+      "id": "q15",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Living organisms as interactive systems",
+      "difficulty": "Hard",
+      "question": "Which of the following statements is correct regarding NCERT's description of living organisms as interactive systems?",
+      "options": [
+        "Properties of tissues are not present in the constituent cells but arise as a result of interactions among the constituent cells",
+        "All living organisms – present, past and future – are linked to one another by sharing common genetic material to an equal degree",
+        "Emergent properties arise only at the level of the whole organism and not at lower levels of organisation",
+        "Living organisms are self-replicating, evolving and self-regulating systems that are incapable of responding to external stimuli"
+      ],
+      "correctIndex": 0,
+      "explanation": "(A) is a direct NCERT line: \"Properties of tissues are not present in the constituent cells but arise as a result of interactions among the constituent cells.\" These interactions produce emergent properties at a higher level of organisation.\n(B) is wrong because NCERT says organisms share common genetic material \"but to varying degrees\". (C) is wrong because this phenomenon is \"true in the hierarchy of organisational complexity at all levels\", including organelles arising from molecular interactions. (D) is wrong because NCERT defines living organisms as \"self-replicating, evolving and self-regulating interactive systems capable of responding to external stimuli.\""
+    }
+  ]
+}

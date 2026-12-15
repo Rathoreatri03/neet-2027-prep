@@ -58,3 +58,13 @@ scripts/build-index.mjs validator and index builder
 - Question text is inserted with `textContent` and rendered by KaTeX with `trust: false`, so data can't inject HTML. Imported backups are schema-checked.
 - All progress stays in the browser's `localStorage`. Nothing is sent anywhere.
 - The anti-cheat measures are deterrents, not a lockdown browser. Answers ship with the static JSON, as any static site must.
+
+## Phase 2: sign-in, admin and personalisation
+- **Sign in:** IDs and passwords live in `config/app.json`, stored as PBKDF2 hashes only. The student sees only her own data. The admin sees the **Dashboard / Create / Upload / Controls** pages.
+- **Everything is config-driven** (`config/app.json`): daily tasks per date, goals, quotes, cheering messages (`{nick}` / `{name}` placeholders), announcement, home-screen wording, test rules and users. Edit it in **Admin → Controls**.
+- **Create:** tick chapters or topics (up to the whole syllabus), then **Copy AI prompt** (see `docs/AI_PROMPT.md`) or **Shuffle from my question bank** → **Upload** → Publish, optionally assigning it to a day's task.
+- **Exams:** `data/exams/*.json` with `"kind": "exam"` and `availableFrom` (locked until then).
+- **Monitoring:** optional free cloud sync via Google Apps Script (`backend/apps-script.gs`), or a progress file she sends you.
+- **Out of syllabus:** she can flag a question in a test (it is excluded from the score: max = (n − flagged) × 4) or a whole chapter in the Syllabus.
+
+See **docs/ADMIN_GUIDE.md** for the full admin workflow.

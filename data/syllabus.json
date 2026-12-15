@@ -1,370 +1,1941 @@
 {
-  "source": "NMC NEET-UG syllabus (notified Dec 2024, used for NEET 2025 & 2026). No separate NEET 2027 syllabus had been released as of Dec 2026 — re-check nmc.org.in / neet.nta.nic.in.",
+  "source": "Syllabus for NEET (UG)-2026, finalised by the Under Graduate Medical Education Board (UGMEB), National Medical Commission (NMC); Public Notice No. U-14023/19/NEET (UG Exam)/UGMEB dated 22-12-2025, republished by NTA as Public Notice dated 08-01-2026 (https://nta.ac.in/Download/Notice/Notice_20260108180635.pdf; NMC: https://www.nmc.org.in/). No separate NEET 2027 syllabus has been issued as of 2026-12-15; this is the latest official syllabus and is expected to apply to 2027. Topics follow the official text; chapter grouping follows the rationalised NCERT textbooks. Re-check nmc.org.in / neet.nta.nic.in when a NEET 2027 syllabus is notified.",
   "subjects": {
     "Physics": [
       {
         "name": "Physics and Measurement",
         "class": "11",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 11 Part I · Ch 1 Units and Measurement"
+        ],
+        "topics": [
+          "Units of measurements",
+          "System of units",
+          "SI units",
+          "Fundamental and derived units",
+          "Least count",
+          "Significant figures",
+          "Errors in measurements",
+          "Dimensions of physical quantities",
+          "Dimensional analysis and its applications"
+        ]
       },
       {
         "name": "Kinematics",
         "class": "11",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 11 Part I · Ch 2 Motion in a Straight Line",
+          "Class 11 Part I · Ch 3 Motion in a Plane"
+        ],
+        "topics": [
+          "Frame of reference",
+          "Motion in a straight line",
+          "Position-time graph",
+          "Speed and velocity",
+          "Uniform and non-uniform motion",
+          "Average speed and instantaneous velocity",
+          "Uniformly accelerated motion",
+          "Velocity-time and position-time graphs",
+          "Relations for uniformly accelerated motion",
+          "Scalars and vectors",
+          "Vector addition and subtraction",
+          "Scalar and vector products",
+          "Unit vector",
+          "Resolution of a vector",
+          "Relative velocity",
+          "Motion in a plane",
+          "Projectile motion",
+          "Uniform circular motion"
+        ],
+        "extraTopics": [
+          "Relative velocity in one and two dimensions",
+          "Rain-man and river-boat problems",
+          "Position-time and velocity-time graph analysis"
+        ]
       },
       {
         "name": "Laws of Motion",
         "class": "11",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 11 Part I · Ch 4 Laws of Motion"
+        ],
+        "topics": [
+          "Force and inertia",
+          "Newton's first law of motion",
+          "Momentum",
+          "Newton's second law of motion",
+          "Impulse",
+          "Newton's third law of motion",
+          "Law of conservation of linear momentum and its applications",
+          "Equilibrium of concurrent forces",
+          "Static and kinetic friction",
+          "Laws of friction",
+          "Rolling friction",
+          "Dynamics of uniform circular motion: centripetal force and its applications",
+          "Vehicle on a level circular road",
+          "Vehicle on a banked road"
+        ],
+        "extraTopics": [
+          "Pseudo (fictitious) forces in non-inertial frames",
+          "Banking of roads",
+          "Motion of connected bodies and pulleys"
+        ]
       },
       {
         "name": "Work, Energy and Power",
         "class": "11",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 11 Part I · Ch 5 Work, Energy and Power"
+        ],
+        "topics": [
+          "Work done by a constant force and a variable force",
+          "Kinetic and potential energies",
+          "Work-energy theorem",
+          "Power",
+          "Potential energy of a spring",
+          "Conservation of mechanical energy",
+          "Conservative and non-conservative forces",
+          "Motion in a vertical circle",
+          "Elastic and inelastic collisions in one and two dimensions"
+        ],
+        "extraTopics": [
+          "Elastic and inelastic collisions in one and two dimensions",
+          "Coefficient of restitution",
+          "Potential energy curve and equilibrium"
+        ]
       },
       {
         "name": "Rotational Motion",
         "class": "11",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 11 Part I · Ch 6 System of Particles and Rotational Motion"
+        ],
+        "topics": [
+          "Centre of mass of a two-particle system",
+          "Centre of mass of a rigid body",
+          "Basic concepts of rotational motion",
+          "Moment of a force (torque)",
+          "Angular momentum",
+          "Conservation of angular momentum and its applications",
+          "Moment of inertia",
+          "Radius of gyration",
+          "Moments of inertia of simple geometrical objects",
+          "Parallel and perpendicular axes theorems and their applications",
+          "Equilibrium of rigid bodies",
+          "Rigid body rotation and equations of rotational motion",
+          "Comparison of linear and rotational motions"
+        ],
+        "extraTopics": [
+          "Rolling motion without slipping",
+          "Angular momentum of a particle",
+          "Radius of gyration",
+          "Rolling on an inclined plane"
+        ]
       },
       {
         "name": "Gravitation",
         "class": "11",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 11 Part I · Ch 7 Gravitation"
+        ],
+        "topics": [
+          "Universal law of gravitation",
+          "Acceleration due to gravity and its variation with altitude and depth",
+          "Kepler's laws of planetary motion",
+          "Gravitational potential energy",
+          "Gravitational potential",
+          "Escape velocity",
+          "Motion of a satellite",
+          "Orbital velocity, time period and energy of a satellite"
+        ],
+        "extraTopics": [
+          "Geostationary and polar satellites",
+          "Binding energy of a satellite",
+          "Weightlessness"
+        ]
       },
       {
         "name": "Properties of Solids and Liquids",
         "class": "11",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 11 Part II · Ch 8 Mechanical Properties of Solids",
+          "Class 11 Part II · Ch 9 Mechanical Properties of Fluids",
+          "Class 11 Part II · Ch 10 Thermal Properties of Matter"
+        ],
+        "topics": [
+          "Elastic behaviour",
+          "Stress-strain relationship",
+          "Hooke's law",
+          "Young's modulus, bulk modulus and modulus of rigidity",
+          "Pressure due to a fluid column",
+          "Pascal's law and its applications",
+          "Effect of gravity on fluid pressure",
+          "Viscosity",
+          "Stokes' law and terminal velocity",
+          "Streamline and turbulent flow, critical velocity",
+          "Bernoulli's principle and its applications",
+          "Surface energy and surface tension",
+          "Angle of contact",
+          "Excess of pressure across a curved surface",
+          "Applications of surface tension: drops, bubbles and capillary rise",
+          "Heat, temperature and thermal expansion",
+          "Specific heat capacity and calorimetry",
+          "Change of state and latent heat",
+          "Heat transfer: conduction, convection and radiation"
+        ],
+        "extraTopics": [
+          "Poisson's ratio",
+          "Elastic potential energy of a stretched wire",
+          "Reynolds number and turbulent flow",
+          "Excess pressure in drops and bubbles",
+          "Calorimetry and change of state",
+          "Newton's law of cooling",
+          "Stefan-Boltzmann law, Wien's displacement law, black body radiation"
+        ],
+        "note": "Some of these topics are NCERT content not named explicitly in the NMC 2026 text; included for safe coverage"
       },
       {
         "name": "Thermodynamics",
         "class": "11",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 11 Part II · Ch 11 Thermodynamics"
+        ],
+        "topics": [
+          "Thermal equilibrium",
+          "Zeroth law of thermodynamics and the concept of temperature",
+          "Heat, work and internal energy",
+          "First law of thermodynamics",
+          "Isothermal and adiabatic processes",
+          "Second law of thermodynamics",
+          "Reversible and irreversible processes"
+        ],
+        "extraTopics": [
+          "Carnot engine and efficiency",
+          "Refrigerator and heat pump",
+          "Specific heats Cp and Cv, Mayer's relation"
+        ]
       },
       {
         "name": "Kinetic Theory of Gases",
         "class": "11",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 11 Part II · Ch 12 Kinetic Theory"
+        ],
+        "topics": [
+          "Equation of state of a perfect gas",
+          "Work done on compressing a gas",
+          "Kinetic theory of gases: assumptions",
+          "Concept of pressure",
+          "Kinetic interpretation of temperature",
+          "RMS speed of gas molecules",
+          "Degrees of freedom",
+          "Law of equipartition of energy",
+          "Specific heat capacities of gases",
+          "Mean free path",
+          "Avogadro's number"
+        ],
+        "extraTopics": [
+          "Mean free path",
+          "Degrees of freedom and law of equipartition of energy",
+          "Specific heat capacities of gases and mixtures"
+        ]
       },
       {
         "name": "Oscillations and Waves",
         "class": "11",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 11 Part II · Ch 13 Oscillations",
+          "Class 11 Part II · Ch 14 Waves"
+        ],
+        "topics": [
+          "Oscillations and periodic motion: time period, frequency, displacement as a function of time",
+          "Periodic functions",
+          "Simple harmonic motion (SHM) and its equation",
+          "Phase",
+          "Oscillations of a spring: restoring force and force constant",
+          "Energy in SHM: kinetic and potential energies",
+          "Simple pendulum: time period",
+          "Wave motion",
+          "Longitudinal and transverse waves",
+          "Speed of a travelling wave",
+          "Displacement relation for a progressive wave",
+          "Principle of superposition of waves",
+          "Reflection of waves",
+          "Standing waves in strings and organ pipes",
+          "Fundamental mode and harmonics",
+          "Beats"
+        ],
+        "extraTopics": [
+          "Spring-mass systems in series and parallel",
+          "Free, damped and forced oscillations; resonance",
+          "Doppler effect",
+          "Beats",
+          "Vibrations of strings and air columns (organ pipes)"
+        ]
       },
       {
         "name": "Electrostatics",
         "class": "12",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 12 Part I · Ch 1 Electric Charges and Fields",
+          "Class 12 Part I · Ch 2 Electrostatic Potential and Capacitance"
+        ],
+        "topics": [
+          "Electric charges and conservation of charge",
+          "Coulomb's law",
+          "Forces between multiple charges: superposition principle and continuous charge distribution",
+          "Electric field due to a point charge",
+          "Electric field lines",
+          "Electric dipole and field due to a dipole",
+          "Torque on a dipole in a uniform electric field",
+          "Electric flux",
+          "Gauss's law and its applications (infinite wire, infinite plane sheet, thin spherical shell)",
+          "Electric potential for a point charge, dipole and system of charges",
+          "Potential difference",
+          "Equipotential surfaces",
+          "Electrical potential energy of two point charges and of a dipole in an electrostatic field",
+          "Conductors and insulators",
+          "Dielectrics and electric polarization",
+          "Capacitors and capacitance",
+          "Series and parallel combination of capacitors",
+          "Parallel plate capacitor with and without dielectric",
+          "Energy stored in a capacitor"
+        ],
+        "extraTopics": [
+          "Electric dipole in uniform field (torque and potential energy)",
+          "Dielectrics and polarisation",
+          "Combination of capacitors, energy stored in capacitor",
+          "Van de Graaff generator"
+        ]
       },
       {
         "name": "Current Electricity",
         "class": "12",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 12 Part I · Ch 3 Current Electricity"
+        ],
+        "topics": [
+          "Electric current",
+          "Drift velocity and mobility and their relation with electric current",
+          "Ohm's law",
+          "Electrical resistance",
+          "V-I characteristics of ohmic and non-ohmic conductors",
+          "Electrical energy and power",
+          "Electrical resistivity and conductivity",
+          "Series and parallel combinations of resistors",
+          "Temperature dependence of resistance",
+          "Internal resistance, potential difference and emf of a cell",
+          "Combination of cells in series and parallel",
+          "Kirchhoff's laws and their applications",
+          "Wheatstone bridge",
+          "Metre bridge"
+        ],
+        "extraTopics": [
+          "Wheatstone bridge and meter bridge",
+          "Potentiometer",
+          "Cells in series and parallel, internal resistance",
+          "Temperature dependence of resistance",
+          "Colour code of resistors"
+        ]
       },
       {
         "name": "Magnetic Effects of Current and Magnetism",
         "class": "12",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 12 Part I · Ch 4 Moving Charges and Magnetism",
+          "Class 12 Part I · Ch 5 Magnetism and Matter"
+        ],
+        "topics": [
+          "Biot-Savart law and its application to a current-carrying circular loop",
+          "Ampere's law and its applications (infinitely long straight wire and solenoid)",
+          "Force on a moving charge in uniform magnetic and electric fields",
+          "Force on a current-carrying conductor in a uniform magnetic field",
+          "Force between two parallel current-carrying conductors: definition of ampere",
+          "Torque on a current loop in a uniform magnetic field",
+          "Moving coil galvanometer: sensitivity and conversion to ammeter and voltmeter",
+          "Current loop as a magnetic dipole and its magnetic dipole moment",
+          "Bar magnet as an equivalent solenoid",
+          "Magnetic field lines",
+          "Magnetic field due to a bar magnet along its axis and perpendicular to its axis",
+          "Torque on a magnetic dipole in a uniform magnetic field",
+          "Para-, dia- and ferromagnetic substances with examples",
+          "Effect of temperature on magnetic properties"
+        ],
+        "extraTopics": [
+          "Cyclotron",
+          "Conversion of galvanometer into ammeter and voltmeter",
+          "Earth's magnetism: declination, dip, horizontal component",
+          "Para-, dia- and ferromagnetic materials, hysteresis",
+          "Force between parallel current-carrying wires"
+        ]
       },
       {
         "name": "Electromagnetic Induction and Alternating Currents",
         "class": "12",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 12 Part I · Ch 6 Electromagnetic Induction",
+          "Class 12 Part I · Ch 7 Alternating Current"
+        ],
+        "topics": [
+          "Electromagnetic induction: Faraday's law",
+          "Induced emf and current",
+          "Lenz's law",
+          "Eddy currents",
+          "Self and mutual inductance",
+          "Alternating currents",
+          "Peak and RMS value of alternating current/voltage",
+          "Reactance and impedance",
+          "LCR series circuit",
+          "Resonance",
+          "Power in AC circuits",
+          "Wattless current",
+          "AC generator",
+          "Transformer"
+        ],
+        "extraTopics": [
+          "Eddy currents",
+          "Self and mutual inductance",
+          "Transformer",
+          "AC generator",
+          "LCR series circuit, resonance, power factor, wattless current"
+        ]
       },
       {
         "name": "Electromagnetic Waves",
         "class": "12",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 12 Part I · Ch 8 Electromagnetic Waves"
+        ],
+        "topics": [
+          "Displacement current",
+          "Electromagnetic waves and their characteristics",
+          "Transverse nature of electromagnetic waves",
+          "Electromagnetic spectrum (radio waves, microwaves, infrared, visible, ultraviolet, X-rays, gamma rays)",
+          "Applications of electromagnetic waves"
+        ],
+        "extraTopics": [
+          "Displacement current",
+          "Sources and properties of each part of the EM spectrum"
+        ]
       },
       {
         "name": "Optics",
         "class": "12",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 12 Part II · Ch 9 Ray Optics and Optical Instruments",
+          "Class 12 Part II · Ch 10 Wave Optics"
+        ],
+        "topics": [
+          "Reflection of light",
+          "Spherical mirrors and mirror formula",
+          "Refraction of light at plane and spherical surfaces",
+          "Thin lens formula and lens maker formula",
+          "Total internal reflection and its applications",
+          "Magnification",
+          "Power of a lens",
+          "Combination of thin lenses in contact",
+          "Refraction of light through a prism",
+          "Microscope",
+          "Astronomical telescope (reflecting and refracting) and their magnifying powers",
+          "Wavefront and Huygens' principle",
+          "Laws of reflection and refraction using Huygens' principle",
+          "Interference",
+          "Young's double-slit experiment and expression for fringe width",
+          "Coherent sources and sustained interference of light",
+          "Diffraction due to a single slit",
+          "Width of central maximum",
+          "Polarization and plane-polarized light",
+          "Brewster's law",
+          "Uses of plane-polarized light and Polaroid"
+        ],
+        "extraTopics": [
+          "Polarisation, Brewster's law, Malus' law",
+          "Diffraction at a single slit",
+          "Resolving power of microscope and telescope",
+          "Dispersion, scattering of light",
+          "Total internal reflection and optical fibres"
+        ]
       },
       {
         "name": "Dual Nature of Matter and Radiation",
         "class": "12",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 12 Part II · Ch 11 Dual Nature of Radiation and Matter"
+        ],
+        "topics": [
+          "Dual nature of radiation",
+          "Photoelectric effect",
+          "Hertz and Lenard's observations",
+          "Einstein's photoelectric equation",
+          "Particle nature of light",
+          "Matter waves: wave nature of particles",
+          "de Broglie relation"
+        ],
+        "extraTopics": [
+          "Davisson-Germer experiment",
+          "Stopping potential and graphs of photoelectric effect"
+        ]
       },
       {
         "name": "Atoms and Nuclei",
         "class": "12",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 12 Part II · Ch 12 Atoms",
+          "Class 12 Part II · Ch 13 Nuclei"
+        ],
+        "topics": [
+          "Alpha-particle scattering experiment",
+          "Rutherford's model of the atom",
+          "Bohr model",
+          "Energy levels",
+          "Hydrogen spectrum",
+          "Composition and size of nucleus",
+          "Atomic masses",
+          "Mass-energy relation",
+          "Mass defect",
+          "Binding energy per nucleon and its variation with mass number",
+          "Nuclear fission",
+          "Nuclear fusion"
+        ],
+        "extraTopics": [
+          "Rutherford alpha-particle scattering, impact parameter",
+          "Bohr model spectral series and energy levels",
+          "Binding energy per nucleon curve",
+          "Nuclear fission and fusion",
+          "Radioactive decay law, half-life, mean life",
+          "Alpha, beta and gamma decay"
+        ]
       },
       {
         "name": "Electronic Devices",
         "class": "12",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "Class 12 Part II · Ch 14 Semiconductor Electronics: Materials, Devices and Simple Circuits"
+        ],
+        "topics": [
+          "Semiconductors",
+          "Semiconductor diode: I-V characteristics in forward and reverse bias",
+          "Diode as a rectifier",
+          "I-V characteristics of LED",
+          "Photodiode",
+          "Solar cell",
+          "Zener diode",
+          "Zener diode as a voltage regulator",
+          "Logic gates (OR, AND, NOT, NAND, NOR)"
+        ],
+        "extraTopics": [
+          "Logic gates (OR, AND, NOT, NAND, NOR) and truth tables",
+          "Zener diode as voltage regulator",
+          "Photodiode, LED, solar cell",
+          "Transistor as amplifier and switch",
+          "Rectifiers"
+        ]
       },
       {
         "name": "Experimental Skills",
         "class": "11-12",
-        "unit": "Physics"
+        "unit": "Physics",
+        "ncert": [
+          "NCERT Lab Manual (Class 11 & 12)"
+        ],
+        "topics": [
+          "Vernier calipers: internal and external diameter and depth of a vessel",
+          "Screw gauge: thickness/diameter of thin sheet or wire",
+          "Simple pendulum: dissipation of energy by plotting a graph between square of amplitude and time",
+          "Metre scale: mass of a given object by the principle of moments",
+          "Young's modulus of elasticity of a metallic wire",
+          "Surface tension of water by capillary rise and effect of detergents",
+          "Coefficient of viscosity of a viscous liquid by measuring terminal velocity of a spherical body",
+          "Speed of sound in air at room temperature using a resonance tube",
+          "Specific heat capacity of a solid and a liquid by method of mixtures",
+          "Resistivity of the material of a wire using a metre bridge",
+          "Resistance of a wire using Ohm's law",
+          "Resistance and figure of merit of a galvanometer by half deflection method",
+          "Focal length of a convex mirror, concave mirror and convex lens using the parallax method",
+          "Plot of angle of deviation vs angle of incidence for a triangular prism",
+          "Refractive index of a glass slab using a travelling microscope",
+          "Characteristic curves of a p-n junction diode in forward and reverse bias",
+          "Characteristic curves of a Zener diode and finding reverse breakdown voltage",
+          "Identification of diode, LED, resistor and capacitor from a mixed collection of items"
+        ]
       }
     ],
     "Chemistry": [
       {
         "name": "Some Basic Concepts in Chemistry",
         "class": "11",
-        "unit": "Physical"
+        "unit": "Physical",
+        "ncert": [
+          "Class 11 Part I · Ch 1 Some Basic Concepts of Chemistry"
+        ],
+        "topics": [
+          "Matter and its nature",
+          "Dalton's atomic theory",
+          "Concept of atom, molecule, element and compound",
+          "Laws of chemical combination",
+          "Atomic and molecular masses",
+          "Mole concept and molar mass",
+          "Percentage composition",
+          "Empirical and molecular formulae",
+          "Chemical equations and stoichiometry"
+        ]
       },
       {
         "name": "Atomic Structure",
         "class": "11",
-        "unit": "Physical"
+        "unit": "Physical",
+        "ncert": [
+          "Class 11 Part I · Ch 2 Structure of Atom"
+        ],
+        "topics": [
+          "Nature of electromagnetic radiation",
+          "Photoelectric effect",
+          "Spectrum of the hydrogen atom",
+          "Bohr model of the hydrogen atom: postulates",
+          "Energy of the electron and radius of the orbit",
+          "Limitations of Bohr model",
+          "Dual nature of matter and de Broglie's relationship",
+          "Heisenberg uncertainty principle",
+          "Quantum mechanical model of the atom and its important features",
+          "Atomic orbitals as one-electron wave functions",
+          "Variation of psi and psi squared with r for 1s and 2s orbitals",
+          "Quantum numbers (principal, angular momentum, magnetic) and their significance",
+          "Shapes of s, p and d orbitals",
+          "Electron spin and spin quantum number",
+          "Aufbau principle",
+          "Pauli's exclusion principle",
+          "Hund's rule",
+          "Electronic configuration of elements",
+          "Extra stability of half-filled and completely filled orbitals"
+        ]
       },
       {
         "name": "Chemical Bonding and Molecular Structure",
         "class": "11",
-        "unit": "Physical"
+        "unit": "Physical",
+        "ncert": [
+          "Class 11 Part I · Ch 4 Chemical Bonding and Molecular Structure"
+        ],
+        "topics": [
+          "Kossel-Lewis approach to chemical bond formation",
+          "Ionic and covalent bonds",
+          "Formation of ionic bonds and factors affecting it",
+          "Calculation of lattice enthalpy",
+          "Electronegativity",
+          "Fajan's rule",
+          "Dipole moment",
+          "VSEPR theory and shapes of simple molecules",
+          "Valence bond theory and its important features",
+          "Hybridization involving s, p and d orbitals",
+          "Resonance",
+          "Molecular orbital theory and its important features",
+          "LCAOs and types of molecular orbitals (bonding, antibonding)",
+          "Sigma and pi bonds",
+          "Molecular orbital configurations of homonuclear diatomic molecules",
+          "Bond order, bond length and bond energy",
+          "Elementary idea of metallic bonding",
+          "Hydrogen bonding and its applications"
+        ],
+        "extraTopics": [
+          "Fajans' rules",
+          "Dipole moment and percent ionic character",
+          "Resonance, formal charge"
+        ]
+      },
+      {
+        "name": "States of Matter: Gases and Liquids",
+        "class": "11",
+        "unit": "Physical",
+        "ncert": [
+          "Class 11 Part I · Ch 5 States of Matter (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Intermolecular forces",
+          "Gas laws: Boyle, Charles, Gay-Lussac, Avogadro",
+          "Ideal gas equation",
+          "Dalton's law of partial pressures",
+          "Graham's law of diffusion",
+          "Kinetic molecular theory of gases",
+          "Deviation from ideal behaviour, van der Waals equation",
+          "Liquefaction of gases, critical temperature",
+          "Liquid state: vapour pressure, surface tension, viscosity"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
       },
       {
         "name": "Chemical Thermodynamics",
         "class": "11",
-        "unit": "Physical"
+        "unit": "Physical",
+        "ncert": [
+          "Class 11 Part I · Ch 5 Thermodynamics"
+        ],
+        "topics": [
+          "System and surroundings",
+          "Extensive and intensive properties",
+          "State functions",
+          "Types of processes",
+          "First law of thermodynamics: work, heat, internal energy and enthalpy",
+          "Heat capacity and molar heat capacity",
+          "Hess's law of constant heat summation",
+          "Enthalpies of bond dissociation, combustion, formation, atomization, sublimation, phase transition, hydration, ionization and solution",
+          "Second law of thermodynamics",
+          "Spontaneity of processes",
+          "Delta S of the universe and Delta G of the system as criteria for spontaneity",
+          "Standard Gibbs energy change and equilibrium constant"
+        ]
       },
       {
         "name": "Solutions",
         "class": "12",
-        "unit": "Physical"
+        "unit": "Physical",
+        "ncert": [
+          "Class 12 Part I · Ch 1 Solutions"
+        ],
+        "topics": [
+          "Methods of expressing concentration: molality, molarity, mole fraction, percentage (by volume and mass)",
+          "Vapour pressure of solutions and Raoult's law",
+          "Ideal and non-ideal solutions",
+          "Vapour pressure-composition plots for ideal and non-ideal solutions",
+          "Colligative properties of dilute solutions",
+          "Relative lowering of vapour pressure",
+          "Depression of freezing point",
+          "Elevation of boiling point",
+          "Osmotic pressure",
+          "Determination of molecular mass using colligative properties",
+          "Abnormal molar mass and van't Hoff factor"
+        ]
+      },
+      {
+        "name": "Solid State",
+        "class": "12",
+        "unit": "Physical",
+        "ncert": [
+          "Class 12 Part I · Ch 1 The Solid State (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Classification of solids: crystalline and amorphous",
+          "Unit cells, crystal lattices",
+          "Close packing, voids, packing efficiency",
+          "Density of unit cell",
+          "Imperfections in solids",
+          "Electrical and magnetic properties of solids"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
       },
       {
         "name": "Equilibrium",
         "class": "11",
-        "unit": "Physical"
+        "unit": "Physical",
+        "ncert": [
+          "Class 11 Part I · Ch 6 Equilibrium"
+        ],
+        "topics": [
+          "Meaning of equilibrium and dynamic equilibrium",
+          "Equilibria involving physical processes: solid-liquid, liquid-gas and solid-gas",
+          "Henry's law",
+          "General characteristics of equilibrium involving physical processes",
+          "Law of chemical equilibrium",
+          "Equilibrium constants (Kp and Kc) and their significance",
+          "Significance of Delta G and Delta G standard in chemical equilibrium",
+          "Factors affecting equilibrium: concentration, pressure, temperature, catalyst",
+          "Le Chatelier's principle",
+          "Weak and strong electrolytes",
+          "Ionization of electrolytes",
+          "Concepts of acids and bases (Arrhenius, Bronsted-Lowry, Lewis)",
+          "Acid-base equilibria and ionization constants (including multistage ionization)",
+          "Ionization of water and pH scale",
+          "Common ion effect",
+          "Hydrolysis of salts and pH of their solutions",
+          "Solubility of sparingly soluble salts and solubility product",
+          "Buffer solutions"
+        ],
+        "extraTopics": [
+          "Buffer solutions and Henderson equation",
+          "Solubility product and common-ion effect",
+          "Hydrolysis of salts, pH of salt solutions"
+        ]
       },
       {
         "name": "Redox Reactions and Electrochemistry",
         "class": "11-12",
-        "unit": "Physical"
+        "unit": "Physical",
+        "ncert": [
+          "Class 11 Part II · Ch 7 Redox Reactions",
+          "Class 12 Part I · Ch 2 Electrochemistry"
+        ],
+        "topics": [
+          "Electronic concepts of oxidation and reduction",
+          "Redox reactions",
+          "Oxidation number and rules for assigning it",
+          "Balancing of redox reactions",
+          "Electrolytic and metallic conduction",
+          "Conductance in electrolytic solutions",
+          "Molar conductivities and their variation with concentration",
+          "Kohlrausch's law and its applications",
+          "Electrolytic and galvanic cells",
+          "Different types of electrodes",
+          "Electrode potentials including standard electrode potential",
+          "Half-cell and cell reactions",
+          "Emf of a galvanic cell and its measurement",
+          "Nernst equation and its applications",
+          "Relationship between cell potential and Gibbs energy change",
+          "Dry cell and lead accumulator",
+          "Fuel cells"
+        ],
+        "extraTopics": [
+          "Kohlrausch law and molar conductivity",
+          "Corrosion",
+          "Batteries and fuel cells"
+        ]
       },
       {
         "name": "Chemical Kinetics",
         "class": "12",
-        "unit": "Physical"
+        "unit": "Physical",
+        "ncert": [
+          "Class 12 Part I · Ch 3 Chemical Kinetics"
+        ],
+        "topics": [
+          "Rate of a chemical reaction",
+          "Factors affecting rate: concentration, temperature, pressure and catalyst",
+          "Elementary and complex reactions",
+          "Order and molecularity of reactions",
+          "Rate law, rate constant and its units",
+          "Differential and integral forms of zero and first-order reactions",
+          "Characteristics and half-lives of zero and first-order reactions",
+          "Effect of temperature on rate of reaction",
+          "Arrhenius theory and activation energy and its calculation",
+          "Collision theory of bimolecular gaseous reactions (no derivation)"
+        ]
+      },
+      {
+        "name": "Surface Chemistry",
+        "class": "12",
+        "unit": "Physical",
+        "ncert": [
+          "Class 12 Part I · Ch 5 Surface Chemistry (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Adsorption: physisorption and chemisorption",
+          "Adsorption isotherms (Freundlich, Langmuir)",
+          "Catalysis: homogeneous, heterogeneous, enzyme",
+          "Colloids: classification, preparation, properties",
+          "Tyndall effect, Brownian motion, electrophoresis, coagulation",
+          "Emulsions"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
       },
       {
         "name": "Classification of Elements and Periodicity in Properties",
         "class": "11",
-        "unit": "Inorganic"
+        "unit": "Inorganic",
+        "ncert": [
+          "Class 11 Part I · Ch 3 Classification of Elements and Periodicity in Properties"
+        ],
+        "topics": [
+          "Modern periodic law and present form of the periodic table",
+          "s, p, d and f block elements",
+          "Periodic trends in properties of elements",
+          "Atomic and ionic radii",
+          "Ionization enthalpy",
+          "Electron gain enthalpy",
+          "Valence",
+          "Oxidation states",
+          "Chemical reactivity"
+        ]
+      },
+      {
+        "name": "Hydrogen",
+        "class": "11",
+        "unit": "Inorganic",
+        "ncert": [
+          "Class 11 Part II · Ch 9 Hydrogen (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Position of hydrogen in the periodic table",
+          "Isotopes of hydrogen",
+          "Dihydrogen: preparation, properties and uses",
+          "Hydrides: ionic, covalent, interstitial",
+          "Water: structure, hard and soft water, heavy water",
+          "Hydrogen peroxide: preparation, structure, uses",
+          "Hydrogen as a fuel"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
+      },
+      {
+        "name": "s-Block Elements",
+        "class": "11",
+        "unit": "Inorganic",
+        "ncert": [
+          "Class 11 Part II · Ch 10 The s-Block Elements (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Group 1 alkali metals: trends, anomalous behaviour of lithium",
+          "Compounds of sodium: Na2CO3, NaCl, NaOH, NaHCO3",
+          "Group 2 alkaline earth metals: trends, anomalous behaviour of beryllium",
+          "Compounds of calcium: CaO, Ca(OH)2, CaCO3, plaster of Paris, cement",
+          "Biological importance of Na, K, Mg and Ca"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
       },
       {
         "name": "p-Block Elements",
         "class": "11-12",
-        "unit": "Inorganic"
+        "unit": "Inorganic",
+        "ncert": [
+          "Class 11 Part II · Ch 11 The p-Block Elements (removed from rationalised book; NMC still includes Groups 13-18)",
+          "Class 12 Part II · Ch 7 The p-Block Elements"
+        ],
+        "topics": [
+          "Group 13 to Group 18 elements",
+          "General introduction",
+          "Electronic configuration",
+          "General trends in physical and chemical properties across periods and down groups",
+          "Unique behaviour of the first element in each group"
+        ]
+      },
+      {
+        "name": "General Principles and Processes of Isolation of Elements",
+        "class": "12",
+        "unit": "Inorganic",
+        "ncert": [
+          "Class 12 Part I · Ch 6 General Principles and Processes of Isolation of Elements (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Occurrence of metals",
+          "Concentration of ores",
+          "Extraction of crude metal: roasting, calcination, reduction",
+          "Thermodynamic principles: Ellingham diagram",
+          "Electrochemical principles of metallurgy",
+          "Refining of metals",
+          "Extraction of Al, Cu, Zn and Fe"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
       },
       {
         "name": "d- and f-Block Elements",
         "class": "12",
-        "unit": "Inorganic"
+        "unit": "Inorganic",
+        "ncert": [
+          "Class 12 Part I · Ch 4 The d- and f-Block Elements"
+        ],
+        "topics": [
+          "Transition elements: general introduction",
+          "Electronic configuration",
+          "Occurrence and characteristics",
+          "General trends in properties of first-row transition elements: physical properties",
+          "Ionization enthalpy",
+          "Oxidation states",
+          "Atomic radii",
+          "Colour",
+          "Catalytic behaviour",
+          "Magnetic properties",
+          "Complex formation",
+          "Interstitial compounds",
+          "Alloy formation",
+          "Preparation, properties and uses of K2Cr2O7",
+          "Preparation, properties and uses of KMnO4",
+          "Inner transition elements: lanthanoids - electronic configuration, oxidation states and lanthanoid contraction",
+          "Actinoids - electronic configuration and oxidation states"
+        ]
       },
       {
         "name": "Coordination Compounds",
         "class": "12",
-        "unit": "Inorganic"
+        "unit": "Inorganic",
+        "ncert": [
+          "Class 12 Part I · Ch 5 Coordination Compounds"
+        ],
+        "topics": [
+          "Introduction to coordination compounds",
+          "Werner's theory",
+          "Ligands",
+          "Coordination number",
+          "Denticity",
+          "Chelation",
+          "IUPAC nomenclature of mononuclear coordination compounds",
+          "Isomerism",
+          "Bonding: valence bond approach",
+          "Basic ideas of crystal field theory",
+          "Colour and magnetic properties",
+          "Importance of coordination compounds (qualitative analysis, extraction of metals, biological systems)"
+        ]
       },
       {
         "name": "Purification and Characterisation of Organic Compounds",
         "class": "11",
-        "unit": "Organic"
+        "unit": "Organic",
+        "ncert": [
+          "Class 11 Part II · Ch 8 Organic Chemistry: Some Basic Principles and Techniques (purification and qualitative and quantitative analysis sections)"
+        ],
+        "topics": [
+          "Purification: crystallization",
+          "Sublimation",
+          "Distillation",
+          "Differential extraction",
+          "Chromatography: principles and applications",
+          "Qualitative analysis: detection of nitrogen, sulphur, phosphorus and halogens",
+          "Quantitative analysis (basic principles only)",
+          "Estimation of carbon and hydrogen",
+          "Estimation of nitrogen",
+          "Estimation of halogens",
+          "Estimation of sulphur",
+          "Estimation of phosphorus",
+          "Calculations of empirical and molecular formulae",
+          "Numerical problems in organic quantitative analysis"
+        ]
       },
       {
         "name": "Some Basic Principles of Organic Chemistry",
         "class": "11",
-        "unit": "Organic"
+        "unit": "Organic",
+        "ncert": [
+          "Class 11 Part II · Ch 8 Organic Chemistry: Some Basic Principles and Techniques"
+        ],
+        "topics": [
+          "Tetravalency of carbon",
+          "Shapes of simple molecules: hybridization (s and p)",
+          "Classification of organic compounds based on functional groups (halogens, oxygen, nitrogen, sulphur)",
+          "Homologous series",
+          "Isomerism: structural and stereoisomerism",
+          "Nomenclature (trivial and IUPAC)",
+          "Covalent bond fission: homolytic and heterolytic",
+          "Free radicals, carbocations and carbanions",
+          "Stability of carbocations and free radicals",
+          "Electrophiles and nucleophiles",
+          "Inductive effect",
+          "Electromeric effect",
+          "Resonance",
+          "Hyperconjugation",
+          "Common types of organic reactions: substitution, addition, elimination and rearrangement"
+        ]
       },
       {
         "name": "Hydrocarbons",
         "class": "11",
-        "unit": "Organic"
+        "unit": "Organic",
+        "ncert": [
+          "Class 11 Part II · Ch 9 Hydrocarbons"
+        ],
+        "topics": [
+          "Classification, isomerism and IUPAC nomenclature",
+          "General methods of preparation, properties and reactions",
+          "Alkanes: conformations (sawhorse and Newman projections of ethane)",
+          "Mechanism of halogenation of alkanes",
+          "Alkenes: geometrical isomerism",
+          "Mechanism of electrophilic addition: hydrogen, halogens, water, hydrogen halides",
+          "Markownikoff's rule and peroxide effect",
+          "Ozonolysis",
+          "Polymerization of alkenes",
+          "Alkynes: acidic character",
+          "Addition of hydrogen, halogens, water and hydrogen halides to alkynes",
+          "Polymerization of alkynes",
+          "Aromatic hydrocarbons: nomenclature",
+          "Benzene: structure and aromaticity",
+          "Mechanism of electrophilic substitution: halogenation, nitration",
+          "Friedel-Crafts alkylation and acylation",
+          "Directive influence of functional group in monosubstituted benzene"
+        ]
+      },
+      {
+        "name": "Environmental Chemistry",
+        "class": "11",
+        "unit": "Organic",
+        "ncert": [
+          "Class 11 Part II · Ch 14 Environmental Chemistry (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Atmospheric pollution: tropospheric and stratospheric",
+          "Acid rain, greenhouse effect and global warming",
+          "Ozone layer depletion",
+          "Water pollution, BOD, COD",
+          "Soil pollution, pesticides",
+          "Green chemistry"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
       },
       {
         "name": "Organic Compounds Containing Halogens",
         "class": "12",
-        "unit": "Organic"
+        "unit": "Organic",
+        "ncert": [
+          "Class 12 Part II · Ch 6 Haloalkanes and Haloarenes"
+        ],
+        "topics": [
+          "General methods of preparation, properties and reactions",
+          "Nature of C-X bond",
+          "Mechanisms of substitution reactions",
+          "Uses",
+          "Environmental effects of chloroform, iodoform, freons and DDT"
+        ]
       },
       {
         "name": "Organic Compounds Containing Oxygen",
         "class": "12",
-        "unit": "Organic"
+        "unit": "Organic",
+        "ncert": [
+          "Class 12 Part II · Ch 7 Alcohols, Phenols and Ethers",
+          "Class 12 Part II · Ch 8 Aldehydes, Ketones and Carboxylic Acids"
+        ],
+        "topics": [
+          "General methods of preparation, properties, reactions and uses",
+          "Alcohols: identification of primary, secondary and tertiary alcohols",
+          "Mechanism of dehydration of alcohols",
+          "Phenols: acidic nature",
+          "Electrophilic substitution reactions of phenols: halogenation, nitration, sulphonation",
+          "Reimer-Tiemann reaction",
+          "Ethers: structure",
+          "Aldehydes and ketones: nature of carbonyl group",
+          "Nucleophilic addition to >C=O group",
+          "Relative reactivities of aldehydes and ketones",
+          "Nucleophilic addition reactions (HCN, NH3 and its derivatives)",
+          "Grignard reagent",
+          "Oxidation and reduction (Wolff-Kishner and Clemmensen)",
+          "Acidity of alpha-hydrogen",
+          "Aldol condensation",
+          "Cannizzaro reaction",
+          "Haloform reaction",
+          "Chemical tests to distinguish between aldehydes and ketones",
+          "Carboxylic acids: acidic strength and factors affecting it"
+        ]
       },
       {
         "name": "Organic Compounds Containing Nitrogen",
         "class": "12",
-        "unit": "Organic"
+        "unit": "Organic",
+        "ncert": [
+          "Class 12 Part II · Ch 9 Amines"
+        ],
+        "topics": [
+          "General methods of preparation, properties, reactions and uses",
+          "Amines: nomenclature",
+          "Classification and structure of amines",
+          "Basic character of amines",
+          "Identification of primary, secondary and tertiary amines",
+          "Diazonium salts: importance in synthetic organic chemistry"
+        ]
       },
       {
         "name": "Biomolecules",
         "class": "12",
-        "unit": "Organic"
+        "unit": "Organic",
+        "ncert": [
+          "Class 12 Part II · Ch 10 Biomolecules"
+        ],
+        "topics": [
+          "General introduction and importance of biomolecules",
+          "Carbohydrates: classification, aldoses and ketoses",
+          "Monosaccharides (glucose and fructose)",
+          "Constituent monosaccharides of oligosaccharides (sucrose, lactose, maltose)",
+          "Proteins: elementary idea of alpha-amino acids",
+          "Peptide bond and polypeptides",
+          "Primary, secondary, tertiary and quaternary structure of proteins (qualitative idea only)",
+          "Denaturation of proteins",
+          "Enzymes",
+          "Vitamins: classification and functions",
+          "Nucleic acids: chemical constitution of DNA and RNA",
+          "Biological functions of nucleic acids",
+          "Hormones (general introduction)"
+        ]
+      },
+      {
+        "name": "Polymers",
+        "class": "12",
+        "unit": "Organic",
+        "ncert": [
+          "Class 12 Part II · Ch 15 Polymers (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Classification of polymers",
+          "Addition and condensation polymerisation",
+          "Copolymerisation",
+          "Rubber: natural and synthetic",
+          "Molecular mass of polymers",
+          "Biodegradable polymers",
+          "Polythene, nylon, polyester, Bakelite, PVC, Teflon"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
+      },
+      {
+        "name": "Chemistry in Everyday Life",
+        "class": "12",
+        "unit": "Organic",
+        "ncert": [
+          "Class 12 Part II · Ch 16 Chemistry in Everyday Life (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Drugs and their classification",
+          "Analgesics, antipyretics, antibiotics, antiseptics, disinfectants",
+          "Antacids, antihistamines, tranquilisers",
+          "Chemicals in food: preservatives, artificial sweeteners, antioxidants",
+          "Cleansing agents: soaps and detergents"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
       },
       {
         "name": "Principles Related to Practical Chemistry",
         "class": "11-12",
-        "unit": "Organic"
+        "unit": "Organic",
+        "ncert": [
+          "NCERT Lab Manual (Class 11 & 12)"
+        ],
+        "topics": [
+          "Detection of extra elements (nitrogen, sulphur, halogens) in organic compounds",
+          "Detection of functional groups: hydroxyl (alcoholic and phenolic), carbonyl (aldehyde and ketone), carboxyl and amino",
+          "Preparation of inorganic compounds: Mohr's salt, potash alum",
+          "Preparation of organic compounds: acetanilide, p-nitroacetanilide, aniline yellow, iodoform",
+          "Titrimetric exercises: acids, bases and use of indicators",
+          "Oxalic acid vs KMnO4",
+          "Mohr's salt vs KMnO4",
+          "Qualitative salt analysis: cations (Pb2+, Cu2+, Al3+, Fe3+, Zn2+, Ni2+, Ca2+, Ba2+, Mg2+, NH4+)",
+          "Qualitative salt analysis: anions (CO3 2-, S2-, SO4 2-, NO3-, NO2-, Cl-, Br-, I-; insoluble salts excluded)",
+          "Enthalpy of solution of CuSO4",
+          "Enthalpy of neutralization of strong acid and strong base",
+          "Preparation of lyophilic and lyophobic sols",
+          "Kinetic study of the reaction of iodide ions with hydrogen peroxide at room temperature"
+        ]
       }
     ],
     "Biology": [
       {
         "name": "The Living World",
         "class": "11",
-        "unit": "Diversity in Living World"
+        "unit": "Diversity in Living World",
+        "ncert": [
+          "Class 11 · Ch 1 The Living World"
+        ],
+        "topics": [
+          "What is living?",
+          "Biodiversity",
+          "Need for classification",
+          "Taxonomy and systematics",
+          "Concept of species and taxonomical hierarchy",
+          "Binomial nomenclature"
+        ]
       },
       {
         "name": "Biological Classification",
         "class": "11",
-        "unit": "Diversity in Living World"
+        "unit": "Diversity in Living World",
+        "ncert": [
+          "Class 11 · Ch 2 Biological Classification"
+        ],
+        "topics": [
+          "Five kingdom classification",
+          "Salient features and classification of Monera",
+          "Salient features and classification of Protista",
+          "Salient features and classification of Fungi into major groups",
+          "Lichens",
+          "Viruses and viroids"
+        ]
       },
       {
         "name": "Plant Kingdom",
         "class": "11",
-        "unit": "Diversity in Living World"
+        "unit": "Diversity in Living World",
+        "ncert": [
+          "Class 11 · Ch 3 Plant Kingdom"
+        ],
+        "topics": [
+          "Salient features and classification of plants into major groups",
+          "Algae",
+          "Bryophytes",
+          "Pteridophytes",
+          "Gymnosperms",
+          "Three to five salient and distinguishing features and at least two examples of each category"
+        ]
       },
       {
         "name": "Animal Kingdom",
         "class": "11",
-        "unit": "Diversity in Living World"
+        "unit": "Diversity in Living World",
+        "ncert": [
+          "Class 11 · Ch 4 Animal Kingdom"
+        ],
+        "topics": [
+          "Salient features and classification of animals",
+          "Non-chordates up to phyla level",
+          "Chordates up to classes level",
+          "Three to five salient features and at least two examples of each group"
+        ]
       },
       {
         "name": "Morphology of Flowering Plants",
         "class": "11",
-        "unit": "Structural Organisation in Plants and Animals"
+        "unit": "Structural Organisation in Plants and Animals",
+        "ncert": [
+          "Class 11 · Ch 5 Morphology of Flowering Plants"
+        ],
+        "topics": [
+          "Morphology and modifications",
+          "Root",
+          "Stem",
+          "Leaf",
+          "Inflorescence: cymose and racemose",
+          "Flower",
+          "Fruit",
+          "Seed",
+          "Families: Malvaceae, Cruciferae, Leguminosae, Compositae, Gramineae"
+        ]
       },
       {
         "name": "Anatomy of Flowering Plants",
         "class": "11",
-        "unit": "Structural Organisation in Plants and Animals"
+        "unit": "Structural Organisation in Plants and Animals",
+        "ncert": [
+          "Class 11 · Ch 6 Anatomy of Flowering Plants"
+        ],
+        "topics": [
+          "Tissues",
+          "Anatomy and functions of different parts of flowering plants: root, stem and leaf"
+        ]
       },
       {
         "name": "Structural Organisation in Animals",
         "class": "11",
-        "unit": "Structural Organisation in Plants and Animals"
+        "unit": "Structural Organisation in Plants and Animals",
+        "ncert": [
+          "Class 11 · Ch 7 Structural Organisation in Animals"
+        ],
+        "topics": [
+          "Animal tissues",
+          "Morphology, anatomy and functions of different systems of an insect/frog (brief account only)",
+          "Digestive system",
+          "Circulatory system",
+          "Respiratory system",
+          "Nervous system",
+          "Reproductive system"
+        ]
       },
       {
         "name": "Cell: The Unit of Life",
         "class": "11",
-        "unit": "Cell Structure and Function"
+        "unit": "Cell Structure and Function",
+        "ncert": [
+          "Class 11 · Ch 8 Cell: The Unit of Life"
+        ],
+        "topics": [
+          "Cell theory and cell as the basic unit of life",
+          "Structure of prokaryotic and eukaryotic cell",
+          "Plant cell and animal cell",
+          "Cell envelope, cell membrane and cell wall",
+          "Cell organelles: structure and function",
+          "Endomembrane system: endoplasmic reticulum, Golgi bodies, lysosomes, vacuoles",
+          "Mitochondria",
+          "Ribosomes",
+          "Plastids",
+          "Microbodies",
+          "Cytoskeleton, cilia, flagella and centrioles (ultrastructure and function)",
+          "Nucleus: nuclear membrane, chromatin, nucleolus"
+        ]
       },
       {
         "name": "Biomolecules",
         "class": "11",
-        "unit": "Cell Structure and Function"
+        "unit": "Cell Structure and Function",
+        "ncert": [
+          "Class 11 · Ch 9 Biomolecules"
+        ],
+        "topics": [
+          "Chemical constituents of living cells",
+          "Structure and function of proteins",
+          "Structure and function of carbohydrates",
+          "Structure and function of lipids",
+          "Structure and function of nucleic acids",
+          "Enzymes: types and properties",
+          "Enzyme action",
+          "Classification and nomenclature of enzymes"
+        ],
+        "extraTopics": [
+          "Enzymes: classification, cofactors, inhibition (competitive)"
+        ]
       },
       {
         "name": "Cell Cycle and Cell Division",
         "class": "11",
-        "unit": "Cell Structure and Function"
+        "unit": "Cell Structure and Function",
+        "ncert": [
+          "Class 11 · Ch 10 Cell Cycle and Cell Division"
+        ],
+        "topics": [
+          "Cell cycle",
+          "Mitosis and its significance",
+          "Meiosis and its significance"
+        ]
+      },
+      {
+        "name": "Transport in Plants",
+        "class": "11",
+        "unit": "Plant Physiology",
+        "ncert": [
+          "Class 11 · Ch 11 Transport in Plants (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Means of transport: diffusion, facilitated diffusion, active transport",
+          "Plant-water relations: water potential, osmosis, plasmolysis, imbibition",
+          "Long-distance transport of water: root pressure, transpiration pull, cohesion-tension",
+          "Transpiration and stomatal opening",
+          "Uptake and transport of mineral nutrients",
+          "Phloem transport: pressure flow hypothesis"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
+      },
+      {
+        "name": "Mineral Nutrition",
+        "class": "11",
+        "unit": "Plant Physiology",
+        "ncert": [
+          "Class 11 · Ch 12 Mineral Nutrition (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Methods to study mineral requirements: hydroponics",
+          "Essential mineral elements: macro- and micronutrients",
+          "Deficiency symptoms",
+          "Mechanism of absorption of elements",
+          "Nitrogen metabolism: nitrogen cycle, biological nitrogen fixation, ammonification, nitrification"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
       },
       {
         "name": "Photosynthesis in Higher Plants",
         "class": "11",
-        "unit": "Plant Physiology"
+        "unit": "Plant Physiology",
+        "ncert": [
+          "Class 11 · Ch 11 Photosynthesis in Higher Plants"
+        ],
+        "topics": [
+          "Photosynthesis as a means of autotrophic nutrition",
+          "Site of photosynthesis",
+          "Pigments involved in photosynthesis (elementary idea)",
+          "Photochemical and biosynthetic phases of photosynthesis",
+          "Cyclic and non-cyclic photophosphorylation",
+          "Chemiosmotic hypothesis",
+          "Photorespiration",
+          "C3 and C4 pathways",
+          "Factors affecting photosynthesis"
+        ]
       },
       {
         "name": "Respiration in Plants",
         "class": "11",
-        "unit": "Plant Physiology"
+        "unit": "Plant Physiology",
+        "ncert": [
+          "Class 11 · Ch 12 Respiration in Plants"
+        ],
+        "topics": [
+          "Exchange of gases",
+          "Cellular respiration: glycolysis",
+          "Fermentation (anaerobic)",
+          "TCA cycle and electron transport system (aerobic)",
+          "Energy relations: number of ATP molecules generated",
+          "Amphibolic pathways",
+          "Respiratory quotient"
+        ]
       },
       {
         "name": "Plant Growth and Development",
         "class": "11",
-        "unit": "Plant Physiology"
+        "unit": "Plant Physiology",
+        "ncert": [
+          "Class 11 · Ch 13 Plant Growth and Development"
+        ],
+        "topics": [
+          "Seed germination",
+          "Phases of plant growth and plant growth rate",
+          "Conditions of growth",
+          "Differentiation, dedifferentiation and redifferentiation",
+          "Sequence of developmental process in a plant cell",
+          "Growth regulators: auxin, gibberellin, cytokinin, ethylene, ABA"
+        ]
+      },
+      {
+        "name": "Digestion and Absorption",
+        "class": "11",
+        "unit": "Human Physiology",
+        "ncert": [
+          "Class 11 · Ch 16 Digestion and Absorption (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Human digestive system and glands",
+          "Digestion of carbohydrates, proteins and fats",
+          "Absorption of digested products",
+          "Egestion",
+          "Disorders: jaundice, vomiting, diarrhoea, constipation, indigestion"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
       },
       {
         "name": "Breathing and Exchange of Gases",
         "class": "11",
-        "unit": "Human Physiology"
+        "unit": "Human Physiology",
+        "ncert": [
+          "Class 11 · Ch 14 Breathing and Exchange of Gases"
+        ],
+        "topics": [
+          "Respiratory organs in animals (recall only)",
+          "Respiratory system in humans",
+          "Mechanism of breathing and its regulation in humans",
+          "Exchange of gases",
+          "Transport of gases",
+          "Regulation of respiration",
+          "Respiratory volumes",
+          "Disorders related to respiration: asthma, emphysema, occupational respiratory disorders"
+        ]
       },
       {
         "name": "Body Fluids and Circulation",
         "class": "11",
-        "unit": "Human Physiology"
+        "unit": "Human Physiology",
+        "ncert": [
+          "Class 11 · Ch 15 Body Fluids and Circulation"
+        ],
+        "topics": [
+          "Composition of blood",
+          "Blood groups",
+          "Coagulation of blood",
+          "Composition of lymph and its function",
+          "Human circulatory system: structure of human heart and blood vessels",
+          "Cardiac cycle, cardiac output and ECG",
+          "Double circulation",
+          "Regulation of cardiac activity",
+          "Disorders of circulatory system: hypertension, coronary artery disease, angina pectoris, heart failure"
+        ]
       },
       {
         "name": "Excretory Products and their Elimination",
         "class": "11",
-        "unit": "Human Physiology"
+        "unit": "Human Physiology",
+        "ncert": [
+          "Class 11 · Ch 16 Excretory Products and their Elimination"
+        ],
+        "topics": [
+          "Modes of excretion: ammonotelism, ureotelism, uricotelism",
+          "Human excretory system: structure and function",
+          "Urine formation",
+          "Osmoregulation",
+          "Regulation of kidney function: renin-angiotensin, atrial natriuretic factor, ADH and diabetes insipidus",
+          "Role of other organs in excretion",
+          "Disorders: uraemia, renal failure, renal calculi, nephritis",
+          "Dialysis and artificial kidney"
+        ]
       },
       {
         "name": "Locomotion and Movement",
         "class": "11",
-        "unit": "Human Physiology"
+        "unit": "Human Physiology",
+        "ncert": [
+          "Class 11 · Ch 17 Locomotion and Movement"
+        ],
+        "topics": [
+          "Types of movement: ciliary, flagellar, muscular",
+          "Skeletal muscle: contractile proteins and muscle contraction",
+          "Skeletal system and its functions",
+          "Joints",
+          "Disorders of muscular and skeletal system: myasthenia gravis, tetany, muscular dystrophy, arthritis, osteoporosis, gout"
+        ]
       },
       {
         "name": "Neural Control and Coordination",
         "class": "11",
-        "unit": "Human Physiology"
+        "unit": "Human Physiology",
+        "ncert": [
+          "Class 11 · Ch 18 Neural Control and Coordination"
+        ],
+        "topics": [
+          "Neuron and nerves",
+          "Nervous system in humans: central nervous system",
+          "Peripheral nervous system",
+          "Visceral nervous system",
+          "Generation and conduction of nerve impulse"
+        ]
       },
       {
         "name": "Chemical Coordination and Integration",
         "class": "11",
-        "unit": "Human Physiology"
+        "unit": "Human Physiology",
+        "ncert": [
+          "Class 11 · Ch 19 Chemical Coordination and Integration"
+        ],
+        "topics": [
+          "Endocrine glands and hormones",
+          "Human endocrine system: hypothalamus, pituitary, pineal, thyroid, parathyroid, adrenal, pancreas, gonads",
+          "Mechanism of hormone action (elementary idea)",
+          "Role of hormones as messengers and regulators",
+          "Hypo- and hyperactivity and related disorders: dwarfism, acromegaly, cretinism, goitre, exophthalmic goitre, diabetes, Addison's disease"
+        ]
+      },
+      {
+        "name": "Reproduction in Organisms",
+        "class": "12",
+        "unit": "Reproduction",
+        "ncert": [
+          "Class 12 · Ch 1 Reproduction in Organisms (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Asexual reproduction: binary fission, budding, fragmentation, spores",
+          "Vegetative propagation",
+          "Sexual reproduction: pre-fertilisation, fertilisation, post-fertilisation events",
+          "Life span, juvenile phase, reproductive and senescent phase"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
       },
       {
         "name": "Sexual Reproduction in Flowering Plants",
         "class": "12",
-        "unit": "Reproduction"
+        "unit": "Reproduction",
+        "ncert": [
+          "Class 12 · Ch 1 Sexual Reproduction in Flowering Plants"
+        ],
+        "topics": [
+          "Flower structure",
+          "Development of male and female gametophytes",
+          "Pollination: types, agencies and examples",
+          "Outbreeding devices",
+          "Pollen-pistil interaction",
+          "Double fertilization",
+          "Post-fertilization events: development of endosperm and embryo",
+          "Development of seed and formation of fruit",
+          "Special modes: apomixis, parthenocarpy, polyembryony",
+          "Significance of seed and fruit formation"
+        ]
       },
       {
         "name": "Human Reproduction",
         "class": "12",
-        "unit": "Reproduction"
+        "unit": "Reproduction",
+        "ncert": [
+          "Class 12 · Ch 2 Human Reproduction"
+        ],
+        "topics": [
+          "Male and female reproductive systems",
+          "Microscopic anatomy of testis and ovary",
+          "Gametogenesis: spermatogenesis and oogenesis",
+          "Menstrual cycle",
+          "Fertilisation, embryo development up to blastocyst formation, implantation",
+          "Pregnancy and placenta formation (elementary idea)",
+          "Parturition (elementary idea)",
+          "Lactation (elementary idea)"
+        ]
       },
       {
         "name": "Reproductive Health",
         "class": "12",
-        "unit": "Reproduction"
+        "unit": "Reproduction",
+        "ncert": [
+          "Class 12 · Ch 3 Reproductive Health"
+        ],
+        "topics": [
+          "Need for reproductive health",
+          "Prevention of sexually transmitted diseases (STD)",
+          "Birth control: need and methods",
+          "Contraception",
+          "Medical termination of pregnancy (MTP)",
+          "Amniocentesis",
+          "Infertility and assisted reproductive technologies: IVF, ZIFT, GIFT (elementary idea)"
+        ]
       },
       {
         "name": "Principles of Inheritance and Variation",
         "class": "12",
-        "unit": "Genetics and Evolution"
+        "unit": "Genetics and Evolution",
+        "ncert": [
+          "Class 12 · Ch 4 Principles of Inheritance and Variation"
+        ],
+        "topics": [
+          "Mendelian inheritance",
+          "Deviations from Mendelism: incomplete dominance, co-dominance",
+          "Multiple alleles and inheritance of blood groups",
+          "Pleiotropy",
+          "Elementary idea of polygenic inheritance",
+          "Chromosome theory of inheritance",
+          "Chromosomes and genes",
+          "Sex determination in humans, birds and honey bee",
+          "Linkage and crossing over",
+          "Sex-linked inheritance: haemophilia, colour blindness",
+          "Mendelian disorders in humans: thalassemia",
+          "Chromosomal disorders in humans: Down's syndrome, Turner's and Klinefelter's syndromes"
+        ]
       },
       {
         "name": "Molecular Basis of Inheritance",
         "class": "12",
-        "unit": "Genetics and Evolution"
+        "unit": "Genetics and Evolution",
+        "ncert": [
+          "Class 12 · Ch 5 Molecular Basis of Inheritance"
+        ],
+        "topics": [
+          "Search for genetic material and DNA as genetic material",
+          "Structure of DNA and RNA",
+          "DNA packaging",
+          "DNA replication",
+          "Central dogma",
+          "Transcription",
+          "Genetic code",
+          "Translation (protein biosynthesis)",
+          "Gene expression and regulation: lac operon",
+          "Genome and Human Genome Project",
+          "DNA fingerprinting"
+        ]
       },
       {
         "name": "Evolution",
         "class": "12",
-        "unit": "Genetics and Evolution"
+        "unit": "Genetics and Evolution",
+        "ncert": [
+          "Class 12 · Ch 6 Evolution"
+        ],
+        "topics": [
+          "Origin of life",
+          "Biological evolution and evidences: palaeontology, comparative anatomy, embryology and molecular evidence",
+          "Darwin's contribution",
+          "Modern synthetic theory of evolution",
+          "Mechanism of evolution: variation (mutation and recombination)",
+          "Natural selection with examples and types of natural selection",
+          "Gene flow and genetic drift",
+          "Hardy-Weinberg principle",
+          "Adaptive radiation",
+          "Human evolution"
+        ]
       },
       {
         "name": "Human Health and Disease",
         "class": "12",
-        "unit": "Biology and Human Welfare"
+        "unit": "Biology and Human Welfare",
+        "ncert": [
+          "Class 12 · Ch 7 Human Health and Disease"
+        ],
+        "topics": [
+          "Health and disease",
+          "Pathogens",
+          "Parasites causing human diseases: malaria, filariasis, ascariasis, typhoid, pneumonia, common cold, amoebiasis, ringworm, dengue, chikungunya",
+          "Basic concepts of immunology: vaccines",
+          "Cancer",
+          "HIV and AIDS",
+          "Adolescence, drug and alcohol abuse",
+          "Tobacco abuse"
+        ]
       },
       {
         "name": "Microbes in Human Welfare",
         "class": "12",
-        "unit": "Biology and Human Welfare"
+        "unit": "Biology and Human Welfare",
+        "ncert": [
+          "Class 12 · Ch 8 Microbes in Human Welfare"
+        ],
+        "topics": [
+          "Microbes in household food processing",
+          "Microbes in industrial production",
+          "Microbes in sewage treatment",
+          "Microbes in energy generation",
+          "Microbes as biocontrol agents",
+          "Microbes as biofertilizers"
+        ]
+      },
+      {
+        "name": "Strategies for Enhancement in Food Production",
+        "class": "12",
+        "unit": "Biology and Human Welfare",
+        "ncert": [
+          "Class 12 · Ch 9 Strategies for Enhancement in Food Production (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Animal husbandry: dairy, poultry, fisheries, bee-keeping",
+          "Plant breeding: steps, wheat and rice varieties, biofortification",
+          "Single cell protein",
+          "Tissue culture: totipotency, micropropagation, somatic hybridisation"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
       },
       {
         "name": "Biotechnology: Principles and Processes",
         "class": "12",
-        "unit": "Biotechnology and its Applications"
+        "unit": "Biotechnology and its Applications",
+        "ncert": [
+          "Class 12 · Ch 9 Biotechnology: Principles and Processes"
+        ],
+        "topics": [
+          "Principles and process of biotechnology",
+          "Genetic engineering (recombinant DNA technology)"
+        ]
       },
       {
         "name": "Biotechnology and its Applications",
         "class": "12",
-        "unit": "Biotechnology and its Applications"
+        "unit": "Biotechnology and its Applications",
+        "ncert": [
+          "Class 12 · Ch 10 Biotechnology and its Applications"
+        ],
+        "topics": [
+          "Application of biotechnology in health: human insulin and vaccine production",
+          "Gene therapy",
+          "Genetically modified organisms: Bt crops",
+          "Transgenic animals",
+          "Biosafety issues: biopiracy and patents"
+        ]
       },
       {
         "name": "Organisms and Populations",
         "class": "12",
-        "unit": "Ecology and Environment"
+        "unit": "Ecology and Environment",
+        "ncert": [
+          "Class 12 · Ch 11 Organisms and Populations"
+        ],
+        "topics": [
+          "Organisms and environment",
+          "Population interactions: mutualism, competition, predation, parasitism",
+          "Population attributes: growth, birth rate and death rate, age distribution"
+        ]
       },
       {
         "name": "Ecosystem",
         "class": "12",
-        "unit": "Ecology and Environment"
+        "unit": "Ecology and Environment",
+        "ncert": [
+          "Class 12 · Ch 12 Ecosystem"
+        ],
+        "topics": [
+          "Ecosystem: patterns and components",
+          "Productivity",
+          "Decomposition",
+          "Energy flow",
+          "Pyramids of number, biomass and energy"
+        ]
       },
       {
         "name": "Biodiversity and Conservation",
         "class": "12",
-        "unit": "Ecology and Environment"
+        "unit": "Ecology and Environment",
+        "ncert": [
+          "Class 12 · Ch 13 Biodiversity and Conservation"
+        ],
+        "topics": [
+          "Concept of biodiversity",
+          "Patterns of biodiversity",
+          "Importance of biodiversity",
+          "Loss of biodiversity",
+          "Biodiversity conservation",
+          "Hotspots, endangered organisms, extinction, Red Data Book",
+          "Biosphere reserves, national parks and sanctuaries, sacred groves"
+        ],
+        "extraTopics": [
+          "Hotspots, Red Data Book, Ramsar sites, biosphere reserves"
+        ]
+      },
+      {
+        "name": "Environmental Issues",
+        "class": "12",
+        "unit": "Ecology and Environment",
+        "ncert": [
+          "Class 12 · Ch 16 Environmental Issues (removed from current rationalised NCERT; use older edition or notes)"
+        ],
+        "topics": [
+          "Air pollution and its control",
+          "Water pollution and its control",
+          "Solid waste management",
+          "Agrochemicals and their effects",
+          "Radioactive waste",
+          "Greenhouse effect and global warming",
+          "Ozone depletion in the stratosphere",
+          "Deforestation"
+        ],
+        "status": "extra",
+        "note": "Not in NMC NEET-UG 2026 syllabus; included for complete coverage"
+      }
+    ]
+  },
+  "basis": "NCERT-based",
+  "verifiedAt": "2026-12-15",
+  "neet2027": {
+    "checkedAt": "2026-12-15",
+    "officialChange": false,
+    "summary": "No official NEET UG 2027 syllabus or syllabus-change notice from NMC or NTA was found as of 2026-12-15. The latest official syllabus is the NMC NEET (UG)-2026 syllabus (notice dated 22-12-2025; Careers360 found it unchanged versus 2025), and coaching sources advise using it for 2027, with a revised syllabus expected only if NMC notifies one (one blog guesses February 2027). On exam pattern, the Union Education Minister announced on 15-05-2026 that NEET-UG moves to computer-based test (CBT) from 2027; NTA has not published the full 2027 pattern or exam dates in the sources found. This file marks NCERT chapters outside the 2026 NMC list as extra so nothing relevant is missed.",
+    "claims": [
+      {
+        "source": "Careers360 - NEET 2027 syllabus",
+        "url": "https://medicine.careers360.com/articles/neet-2027-syllabus",
+        "date": "2026-11-27",
+        "claim": "Revised syllabus will be known only after NMC releases it on nmc.org.in; use previous year syllabus meanwhile. No added or removed chapters mentioned."
+      },
+      {
+        "source": "Careers360 - NMC NEET UG syllabus 2026 unchanged",
+        "url": "https://medicine.careers360.com/articles/nmc-neet-ug-syllabus-2026-unchanged-no-addition-or-reduction",
+        "date": "2025-12",
+        "claim": "The 2026 syllabus has no addition or reduction compared with 2025."
+      },
+      {
+        "source": "Physics Wallah - NEET Deleted Syllabus 2027",
+        "url": "https://www.pw.live/neet/exams/neet-deleted-syllabus",
+        "date": "2026-10-16",
+        "claim": "Cannot confirm any 2027 deletions or additions; lists topics (e.g. Potentiometer, Poisson's ratio, Reynolds number, Solid State, Polymers) as not explicitly in the 2026 syllabus, needing verification; says a final 2027 deleted-topic list could not be confirmed. (No Alakh Pandey claim found; YouTube not retrievable.)"
+      },
+      {
+        "source": "Aakash - NEET syllabus 2027",
+        "url": "https://www.aakash.ac.in/blog/neet-syllabus-2027/",
+        "date": "2026",
+        "claim": "Expected to closely mirror 2026 with no major deletions; minor additions unconfirmed."
+      },
+      {
+        "source": "Collegedunia - NEET 2027 CBT syllabus",
+        "url": "https://collegedunia.com/articles/e-457-neet-2027-cbt-syllabus",
+        "date": "2026",
+        "claim": "Describes a 79-chapter NMC syllabus (down from 97); appears to restate the existing syllabus, not a new notice. Unverified."
+      },
+      {
+        "source": "Matrix Edu blog",
+        "url": "https://www.matrixedu.in/blog/?p=9239",
+        "date": "2026",
+        "claim": "Expects NMC to release the 2027 syllabus around February 2027 with no chapters added or removed. Expectation only."
+      },
+      {
+        "source": "Vedantu / Unacademy NEET 2027 syllabus pages",
+        "url": "https://www.vedantu.com/neet/syllabus-neet-2027",
+        "date": "2026",
+        "claim": "No separate 2027 syllabus notified; treat the current NEET UG syllabus as authentic reference."
+      },
+      {
+        "source": "Careers360 / The Quint / Pioneer - NEET UG 2027 CBT",
+        "url": "https://www.thequint.com/news/breaking-news/neet-ug-2027-moves-to-computer-based-test",
+        "date": "2026-05-15",
+        "claim": "Education Minister announced NEET-UG moves from OMR to computer-based test from 2027; reportedly over several days at 1000+ centres. Full pattern not published by NTA; syllabus and marking expected unchanged."
+      },
+      {
+        "source": "Physics Wallah - NEET 2027 CBT",
+        "url": "https://www.pw.live/news/will-neet-2027-be-conducted-in-cbt-mode",
+        "date": "2026",
+        "claim": "PW article on CBT mode for NEET 2027; no syllabus change claimed."
       }
     ]
   }

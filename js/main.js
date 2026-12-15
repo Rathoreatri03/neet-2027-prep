@@ -1,45 +1,95 @@
-import { h, clear, icon, hydrateIcons, emptyState, toast } from './ui.js';
+import { h, clear, icon, emptyState, toast } from './ui.js';
 import * as store from './store.js';
+import { loadConfig } from './config.js';
+import { session, signOut, authEnabled } from './auth.js';
+import { applyPrefs } from './prefs.js';
+import { startSync, flush } from './sync.js';
+import login from './views/login.js';
 import home from './views/home.js';
-import vault from './views/vault.js';
+import dpps from './views/dpps.js';
+import exams from './views/exams.js';
+import vault, { chapterPage } from './views/vault.js';
 import mistakes from './views/mistakes.js';
 import settings from './views/settings.js';
-import { prestartDpp, prestartCustom } from './views/prestart.js';
+import { prestartPaper, prestartCustom } from './views/prestart.js';
 import test from './views/test.js';
 import result from './views/result.js';
+import admin from './views/admin.js';
 
 const routes = [
+  ['login', /^#\/login$/, login, 'public'],
   ['today', /^#\/today$/, home],
+  ['dpps', /^#\/dpps$/, dpps],
+  ['exams', /^#\/exams$/, exams],
   ['vault', /^#\/vault$/, vault],
+  ['chapter', /^#\/vault\/(Physics|Chemistry|Biology)\/(\d+)$/, chapterPage],
   ['mistakes', /^#\/mistakes$/, mistakes],
   ['settings', /^#\/settings$/, settings],
-  ['dpp', /^#\/dpp\/([a-z0-9-]+)$/, prestartDpp],
+  ['paper', /^#\/(dpp|exam)\/([a-z0-9-]+)$/, prestartPaper],
   ['practice', /^#\/practice$/, prestartCustom],
   ['test', /^#\/test$/, test],
   ['result', /^#\/result\/([\w-]+)$/, result],
+  ['admin', /^#\/admin(?:\/(\w+))?(?:\/([\w-]+))?(?:\/([\w-]+))?$/, admin, 'admin'],
 ];
-const TAB_OF = { today: 'today', dpp: 'today', result: 'today', vault: 'vault', practice: 'vault', mistakes: 'mistakes' };
 
-let current = null;
-let cleanup = null;
-let seq = 0;
+const STUDENT_NAV = [
+  ['today', '#/today', 'sun', 'Today'],
+  ['dpps', '#/dpps', 'zap', 'DPP'],
+  ['exams', '#/exams', 'trophy', 'Exams'],
+  ['vault', '#/vault', 'book', 'Syllabus'],
+  ['mistakes', '#/mistakes', 'target', 'Mistakes'],
+];
+const ADMIN_NAV = [
+  ['admin', '#/admin', 'grid', 'Dashboard'],
+  ['admin-create', '#/admin/create', 'sparkles', 'Create'],
+  ['admin-upload', '#/admin/upload', 'upload', 'Upload'],
+  ['admin-controls', '#/admin/controls', 'settings', 'Controls'],
+  ['dpps', '#/dpps', 'zap', 'DPPs', 'rail'],
+  ['exams', '#/exams', 'trophy', 'Exams', 'rail'],
+  ['vault', '#/vault', 'book', 'Syllabus', 'rail'],
+];
+const TAB_OF = { today: 'today', paper: null, result: 'today', dpps: 'dpps', exams: 'exams', vault: 'vault', chapter: 'vault', practice: 'vault', mistakes: 'mistakes' };
+
+let current = null, cleanup = null, seq = 0, me = null;
+
+function navItems() { return me?.role === 'admin' ? ADMIN_NAV : STUDENT_NAV; }
+
+function buildNav() {
+  const items = navItems();
+  const bottomItems = items.filter(x => x[4] !== 'rail');
+  const bottom = document.getElementById('bottomNavInner');
+  bottom.style.gridTemplateColumns = `repeat(${bottomItems.length}, minmax(0, 1fr))`;
+  bottom.replaceChildren(...bottomItems.map(([id, href, ic, label]) =>
+    h('a', { href, 'data-tab': id, class: 'nav-tab' }, icon(ic), h('span', null, label), id === 'mistakes' ? h('b', { class: 'nav-badge hidden', 'data-badge': '' }) : null)));
+  const rail = document.getElementById('railNav');
+  rail.replaceChildren(...items.map(([id, href, ic, label]) =>
+    h('a', { href, 'data-tab': id, class: 'rail-link' }, icon(ic), label, id === 'mistakes' ? h('b', { class: 'nav-badge hidden', 'data-badge': '' }) : null)));
+  document.getElementById('railFoot').replaceChildren(
+    h('a', { href: '#/settings', class: 'card px-3 py-3 flex items-center gap-3 tap' },
+      h('div', { class: 'w-10 h-10 rounded-2xl grid place-items-center font-extrabold text-white', style: { background: 'linear-gradient(135deg, rgb(var(--b500)), rgb(var(--acc)))' } }, (me?.name || 'U').replace(/^Dr\.?\s*/i, '').slice(0, 1).toUpperCase()),
+      h('div', { class: 'min-w-0 flex-1' }, h('div', { class: 'font-bold text-sm truncate' }, me?.name || 'Student'), h('div', { class: 'text-xs muted' }, me?.role === 'admin' ? 'Admin · Settings' : 'Theme & settings')),
+      icon('settings', 'w-4 h-4 muted')));
+  const sb = document.getElementById('settingsBtn');
+  sb.replaceChildren(icon('settings'));
+}
 
 export function refreshChrome() {
+  if (!me) return;
   const s = store.streak();
   const chip = document.getElementById('streakChip');
   clear(chip).append(icon('flame', 'w-3.5 h-3.5'), `${s.current}`);
-  chip.title = `${s.current}-day streak (best ${s.best})`;
+  chip.classList.toggle('hidden', me.role === 'admin');
   const n = store.activeMistakeCount();
-  const badge = document.getElementById('mistakeBadge');
-  badge.textContent = n > 99 ? '99+' : String(n);
-  badge.classList.toggle('hidden', n === 0);
+  document.querySelectorAll('[data-badge]').forEach(b => { b.textContent = n > 99 ? '99+' : String(n); b.classList.toggle('hidden', n === 0); });
 }
 
 async function route() {
   const hash = location.hash || '#/today';
-  const active = store.getActive();
+  me = session();
+  if (!me && hash !== '#/login') { location.replace('#/login'); return; }
+  if (me && hash === '#/login') { location.replace(me.role === 'admin' ? '#/admin' : '#/today'); return; }
 
-  // A running test owns the screen until it is submitted.
+  const active = me && store.getActive();
   if (active && hash !== '#/test') {
     if (current === 'test') toast('Finish or submit your test first.', 'warn');
     location.replace('#/test');
@@ -48,9 +98,10 @@ async function route() {
   if (active && current === 'test') return;
   if (!active && hash === '#/test') { location.replace('#/today'); return; }
 
-  const match = routes.map(([name, re, fn]) => [name, hash.match(re), fn]).find(([, m]) => m);
-  if (!match) { location.replace('#/today'); return; }
-  const [name, m, fn] = match;
+  const match = routes.map(([name, re, fn, access]) => [name, hash.match(re), fn, access]).find(([, m]) => m);
+  if (!match) { location.replace(me?.role === 'admin' ? '#/admin' : '#/today'); return; }
+  const [name, m, fn, access] = match;
+  if (access === 'admin' && me?.role !== 'admin') { location.replace('#/today'); return; }
 
   try { cleanup?.(); } catch {}
   cleanup = null;
@@ -58,13 +109,17 @@ async function route() {
   const my = ++seq;
 
   document.body.classList.toggle('testing', name === 'test');
+  document.body.classList.toggle('bare', name === 'login');
   document.getElementById('topbar').classList.toggle('hidden', name === 'test');
   document.getElementById('bottomnav').classList.toggle('hidden', name === 'test');
-  document.querySelectorAll('.nav-tab').forEach(a => a.classList.toggle('active', a.dataset.tab === TAB_OF[name]));
+  const tab = name === 'admin' ? (m[1] && ['upload', 'controls', 'create'].includes(m[1]) ? `admin-${m[1]}` : 'admin') : TAB_OF[name];
+  document.querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
 
   const view = document.getElementById('view');
   clear(view);
-  view.className = name === 'test' ? 'flex-1 w-full max-w-2xl mx-auto' : 'flex-1 w-full max-w-2xl mx-auto px-4 pt-4 pb-28';
+  view.className = name === 'test' || name === 'login'
+    ? 'flex-1 w-full'
+    : 'flex-1 w-full max-w-2xl lg:max-w-6xl mx-auto px-4 lg:px-10 pt-4 lg:pt-8 pb-28 lg:pb-12';
   window.scrollTo(0, 0);
   refreshChrome();
 
@@ -74,15 +129,45 @@ async function route() {
     else if (typeof c === 'function') c();
   } catch (e) {
     console.error(e);
-    if (my === seq) {
-      clear(view).append(emptyState('alert', 'Something went wrong', e.message || String(e),
-        h('a', { href: '#/today', class: 'btn btn-ghost' }, 'Go home')));
-    }
+    if (my === seq) clear(view).append(emptyState('alert', 'Something went wrong', e.message || String(e), h('a', { href: '#/today', class: 'btn btn-ghost' }, 'Go home')));
   }
 }
 
-hydrateIcons();
-document.getElementById('settingsBtn').append(icon('settings'));
-window.addEventListener('hashchange', route);
-window.addEventListener('storage', e => { if (e.key?.startsWith('neet27:')) refreshChrome(); });
-route();
+/** Called by the login view after a successful sign-in. */
+export function onSignedIn(s) {
+  me = s;
+  store.init(s.uid);
+  store.recordLogin();
+  buildNav();
+  startSync(s.uid);
+  location.hash = s.role === 'admin' ? '#/admin' : '#/today';
+}
+
+export function doSignOut() {
+  flush();
+  signOut();
+  me = null;
+  location.hash = '#/login';
+  location.reload();
+}
+
+// Study-time tracker: counts foreground minutes in the app (students only).
+let lastBeat = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  const dt = Math.round((now - lastBeat) / 1000);
+  lastBeat = now;
+  if (me && me.role !== 'admin' && document.visibilityState === 'visible' && dt > 0 && dt < 90) store.addUsage(dt);
+}, 30000);
+document.addEventListener('visibilitychange', () => { lastBeat = Date.now(); });
+
+(async function boot() {
+  applyPrefs();
+  await loadConfig();
+  me = session();
+  if (me) { store.init(me.uid); buildNav(); startSync(me.uid); }
+  if (!authEnabled() && me) { /* open mode */ }
+  window.addEventListener('hashchange', route);
+  window.addEventListener('storage', e => { if (e.key?.startsWith('neet27:')) refreshChrome(); });
+  route();
+})();

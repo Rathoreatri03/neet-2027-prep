@@ -1,0 +1,76 @@
+import { h, icon, emptyState, tabs, subjChip, openOverlay, niceDate, toast, stagger } from '../ui.js';
+import * as store from '../store.js';
+import { getIndex, isOpen } from '../api.js';
+import { downloadPdf, buildSyllabusSheet } from '../pdf.js';
+
+let tab = 'open';
+
+function countdown(ms) {
+  const d = Math.floor(ms / 86400000), hr = Math.floor((ms % 86400000) / 3600000), m = Math.floor((ms % 3600000) / 60000);
+  return d > 0 ? `${d}d ${hr}h` : hr > 0 ? `${hr}h ${m}m` : `${m}m`;
+}
+
+export function showExamSyllabus(e) {
+  const btn = h('button', { class: 'btn btn-primary w-full mt-5' }, icon('download', 'w-4 h-4'), 'Download syllabus PDF');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try {
+      await downloadPdf(buildSyllabusSheet({ title: `${e.title} · Syllabus`, subtitle: `${niceDate(e.date)} · ${e.questionCount} questions · ${e.durationMinutes} min`, chapters: e.syllabus }), `${e.id}-syllabus.pdf`);
+      toast('Syllabus downloaded', 'ok');
+    } catch (err) { toast(err.message, 'bad'); } finally { btn.disabled = false; }
+  });
+  openOverlay({
+    kind: 'sheet',
+    content: h('div', null,
+      h('div', { class: 'pr-10' }, h('span', { class: 'chip bg-amber-500/15 text-amber-300 mb-2' }, '📋 Exam syllabus'), h('h2', { class: 'text-xl font-extrabold' }, e.title),
+        h('p', { class: 'text-sm muted mt-1' }, `${niceDate(e.date)} · ${e.questionCount} Qs · ${e.durationMinutes} min · +4/−1`)),
+      e.instructions ? h('p', { class: 'text-sm mt-3 p-3 rounded-2xl bg-white/5' }, e.instructions) : null,
+      h('div', { class: 'mt-4 space-y-3' }, (e.syllabus || []).map((c, i) => h('div', { class: 'card card-pad fade-up', style: { '--i': i } },
+        h('div', { class: 'flex items-center gap-2 mb-2' }, subjChip(c.subject), h('span', { class: 'font-extrabold text-sm' }, c.chapter)),
+        h('ul', { class: 'text-sm space-y-1' }, (c.topics || []).map(t => h('li', { class: 'flex gap-2' }, h('span', { class: 'text-brand-300' }, '•'), t)))))),
+      btn),
+  });
+}
+
+function examCard(e, i) {
+  const open = isOpen(e);
+  const tries = store.attemptsFor(e.id);
+  const best = tries.reduce((b, a) => (!b || a.result.score > b.result.score ? a : b), null);
+  const ms = Date.parse(e.availableFrom) - Date.now();
+  const sylBtn = h('button', { class: 'btn btn-ghost py-2 text-sm', onclick: ev => { ev.preventDefault(); showExamSyllabus(e); } }, icon('list', 'w-4 h-4'), 'Syllabus');
+  return h('div', { class: 'card card-pad fade-up flex flex-col gap-3', style: { '--i': i, ...(open ? {} : { borderColor: 'rgb(245 158 11 / .35)' }) } },
+    h('div', { class: 'flex items-center gap-1.5 flex-wrap' },
+      open ? h('span', { class: 'chip bg-emerald-500/15 text-emerald-300' }, '● Open now') : h('span', { class: 'chip bg-amber-500/15 text-amber-300' }, `⏳ Opens in ${countdown(ms)}`),
+      e.subjects.map(subjChip)),
+    h('div', null, h('div', { class: 'font-extrabold text-lg leading-snug' }, e.title), h('div', { class: 'text-xs muted mt-1' }, `${niceDate(e.date)} · ${e.questionCount} questions · ${e.durationMinutes} min · max ${e.questionCount * 4}`)),
+    best ? h('div', { class: 'text-sm font-bold text-emerald-300' }, `✓ Best ${best.result.score}/${best.result.max} · ${best.result.accuracy}% accuracy`) : null,
+    h('div', { class: 'flex gap-2 mt-auto' }, sylBtn,
+      open ? h('a', { href: `#/exam/${e.id}`, class: 'btn btn-primary py-2 text-sm flex-1' }, icon('play', 'w-4 h-4'), best ? 'Re-attempt' : 'Start exam')
+        : h('span', { class: 'btn btn-ghost py-2 text-sm flex-1', 'aria-disabled': 'true' }, `🔒 ${new Date(e.availableFrom).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`)));
+}
+
+export default async function exams(view) {
+  const { exams: list } = await getIndex();
+  view.append(h('div', { class: 'mb-4 fade-up' },
+    h('h1', { class: 'text-2xl lg:text-3xl font-extrabold tracking-tight' }, 'Exams'),
+    h('p', { class: 'muted text-sm' }, 'Full mock tests in strict NEET conditions. Check the syllabus before each one.')));
+  if (!list.length) { view.append(emptyState('trophy', 'No exams yet', 'Mock tests will appear here when your mentor schedules them.')); return; }
+
+  const body = h('div');
+  view.append(body);
+  const render = () => {
+    const done = new Set(store.get().attempts.map(a => a.dppId));
+    const groups = {
+      open: list.filter(e => isOpen(e) && !done.has(e.id)),
+      upcoming: list.filter(e => !isOpen(e)).sort((a, b) => Date.parse(a.availableFrom) - Date.parse(b.availableFrom)),
+      done: list.filter(e => done.has(e.id)),
+    };
+    const items = groups[tab];
+    body.replaceChildren(
+      h('div', { class: 'mb-4 max-w-md' }, tabs([{ id: 'open', label: `Open (${groups.open.length})` }, { id: 'upcoming', label: `Upcoming (${groups.upcoming.length})` }, { id: 'done', label: `Done (${groups.done.length})` }], tab, v => { tab = v; render(); })),
+      items.length ? h('div', { class: 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3' }, stagger(items.map(examCard)))
+        : emptyState(tab === 'done' ? 'trophy' : 'calendar', tab === 'open' ? 'No open exams' : tab === 'upcoming' ? 'Nothing scheduled' : 'No exams taken yet',
+          tab === 'open' ? 'Check the Upcoming tab and prepare its syllabus.' : tab === 'upcoming' ? 'Your mentor will schedule the next one soon.' : 'Finished exams appear here with your best score.'));
+  };
+  render();
+}

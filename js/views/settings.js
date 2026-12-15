@@ -1,68 +1,73 @@
-import { h, icon, toggle, toast, confirmDialog } from '../ui.js';
+import { h, icon, toggle, toast, confirmDialog, stagger } from '../ui.js';
 import * as store from '../store.js';
+import { THEMES, SIZES, getPrefs, setPrefs } from '../prefs.js';
+import { session } from '../auth.js';
+import { doSignOut } from '../main.js';
+import { ghToken, setGhToken, checkToken, repoUrl } from '../github.js';
+import { syncEnabled, pending } from '../sync.js';
 
-function row(title, desc, control) {
-  return h('div', { class: 'flex items-center gap-3 py-3' },
-    h('div', { class: 'flex-1' }, h('div', { class: 'font-bold text-sm' }, title), desc ? h('div', { class: 'text-xs muted leading-relaxed mt-0.5' }, desc) : null),
-    control);
-}
+const section = (title, ...kids) => h('div', { class: 'card card-pad fade-up' }, h('h2', { class: 'font-extrabold mb-3' }, title), ...kids);
+const row = (label, sub, control) => h('div', { class: 'flex items-center justify-between gap-3 py-2' },
+  h('div', { class: 'min-w-0' }, h('div', { class: 'font-semibold text-sm' }, label), sub ? h('div', { class: 'text-xs muted mt-0.5' }, sub) : null), control);
 
 export default function settings(view) {
-  const st = store.get();
-  const set = fn => { store.update(fn); toast('Saved', 'ok', 1200); };
+  const me = session();
+  const admin = me?.role === 'admin';
+  view.append(h('div', { class: 'mb-4 fade-up' },
+    h('h1', { class: 'text-2xl font-extrabold tracking-tight' }, 'Settings'),
+    h('p', { class: 'muted text-sm' }, admin ? 'Appearance for this device, plus your admin tools.' : 'Make the app look the way you like.')));
 
-  view.append(h('h1', { class: 'text-2xl font-extrabold tracking-tight mb-4 fade-up' }, 'Settings'));
+  const grid = h('div', { class: 'grid lg:grid-cols-2 gap-4 items-start' });
+  view.append(grid);
 
-  // profile
-  const nameIn = h('input', { class: 'input', value: st.profile.name, maxlength: '30', placeholder: 'Your name' });
-  nameIn.addEventListener('change', () => set(s => { s.profile.name = nameIn.value.trim(); }));
-  const dateIn = h('input', { class: 'input', type: 'date', value: st.profile.examDate });
-  dateIn.addEventListener('change', () => { if (/^\d{4}-\d{2}-\d{2}$/.test(dateIn.value)) set(s => { s.profile.examDate = dateIn.value; }); });
-  view.append(h('div', { class: 'card card-pad mb-4 space-y-3 fade-up' },
-    h('h3', { class: 'font-extrabold' }, 'Profile'),
-    h('label', { class: 'block' }, h('span', { class: 'text-xs font-bold muted' }, 'Name (used in motivation messages)'), nameIn),
-    h('label', { class: 'block' }, h('span', { class: 'text-xs font-bold muted' }, 'NEET 2027 exam date (update when NTA announces it)'), dateIn)));
+  // ---- appearance (everyone) ----
+  const themeBox = h('div', { class: 'grid grid-cols-3 sm:grid-cols-5 gap-2' });
+  const drawThemes = () => themeBox.replaceChildren(...stagger(THEMES.map(t => {
+    const on = getPrefs().theme === t.id;
+    return h('button', { class: `card p-2 tap pop-in text-center ${on ? 'ring-2 ring-brand-400' : ''}`, 'aria-pressed': String(on), onclick: () => { setPrefs({ theme: t.id }); drawThemes(); toast(`${t.name} theme on`, 'ok', 1200); } },
+      h('div', { class: 'h-12 rounded-xl mb-1.5 relative overflow-hidden', style: { background: t.sw[1], border: '1px solid rgba(128,128,128,.25)' } },
+        h('div', { class: 'absolute left-2 bottom-2 w-6 h-6 rounded-full', style: { background: t.sw[0] } }),
+        on ? h('div', { class: 'absolute right-1.5 top-1.5 text-white bg-black/30 rounded-full w-5 h-5 grid place-items-center' }, icon('check', 'w-3 h-3')) : null),
+      h('div', { class: 'text-xs font-bold' }, t.name), h('div', { class: 'text-[0.65rem] muted' }, t.mode === 'dark' ? 'Dark' : 'Light'));
+  })));
+  drawThemes();
 
-  // test rules
-  const strikesSel = h('select', { class: 'input w-24 text-sm' }, [2, 3, 5].map(n => h('option', { value: String(n), selected: n === st.settings.maxStrikes }, String(n))));
-  strikesSel.addEventListener('change', () => set(s => { s.settings.maxStrikes = Number(strikesSel.value); }));
-  view.append(h('div', { class: 'card card-pad mb-4 fade-up divide-y divide-white/5' },
-    h('h3', { class: 'font-extrabold pb-2 flex items-center gap-2' }, icon('shield', 'w-5 h-5 text-brand-300'), 'Exam mode'),
-    row('Strict mode', 'Auto-submit the test when she leaves the screen too many times.', toggle(st.settings.strict, v => set(s => { s.settings.strict = v; }), 'Strict mode')),
-    row('Allowed screen exits', 'The last one auto-submits (strict mode). With 3, the first exit says "2 attempts left".', strikesSel),
-    row('Full screen during tests', 'Recommended. Exiting full screen counts as leaving. (iPhone Safari does not support full screen; the other checks still work.)', toggle(st.settings.fullscreen, v => set(s => { s.settings.fullscreen = v; }), 'Full screen')),
-    row('Focus tracker on by default', 'Turns on the camera-based attention score on the start screen.', toggle(st.settings.camera, v => set(s => { s.settings.camera = v; }), 'Camera default'))));
+  const sizeBox = h('div', { class: 'seg' });
+  const drawSizes = () => sizeBox.replaceChildren(...SIZES.map(s => h('button', { 'aria-pressed': String(getPrefs().size === s.id), onclick: () => { setPrefs({ size: s.id }); drawSizes(); } }, s.name)));
+  drawSizes();
 
-  // backup
-  const file = h('input', { type: 'file', accept: 'application/json,.json', class: 'hidden' });
-  file.addEventListener('change', async () => {
-    const f = file.files?.[0];
-    file.value = '';
-    if (!f) return;
-    const ok = await confirmDialog({ title: 'Replace data with this backup?', body: 'All attempts, streaks and mistakes on this device will be replaced by the backup file.', ok: 'Import', danger: true, iconName: 'upload' });
-    if (!ok) return;
-    try { store.importBackup(await f.text()); toast('Backup restored ✓', 'ok'); setTimeout(() => location.reload(), 600); }
-    catch (e) { toast(`Import failed: ${e.message}`, 'bad', 5000); }
-  });
-  view.append(h('div', { class: 'card card-pad mb-4 fade-up' },
-    h('h3', { class: 'font-extrabold mb-1 flex items-center gap-2' }, icon('download', 'w-5 h-5 text-brand-300'), 'Backup'),
-    h('p', { class: 'text-xs muted mb-3 leading-relaxed' }, `Your progress lives only in this browser (${st.attempts.length} attempts, ${Object.keys(st.mistakes).length} mistake-bank entries, ~${store.storageKB()} KB). Export a backup weekly, and before switching phones or clearing browser data.`),
-    h('div', { class: 'grid grid-cols-2 gap-2' },
-      h('button', { class: 'btn btn-ghost', onclick: () => { store.exportBackup(); toast('Backup downloaded', 'ok'); } }, icon('download', 'w-4 h-4'), 'Export JSON'),
-      h('button', { class: 'btn btn-ghost', onclick: () => file.click() }, icon('upload', 'w-4 h-4'), 'Import JSON')),
-    file));
+  grid.append(section('🎨 Appearance',
+    h('div', { class: 'text-xs font-bold muted uppercase tracking-wider mb-2' }, 'Theme'), themeBox,
+    h('div', { class: 'text-xs font-bold muted uppercase tracking-wider mt-4 mb-2' }, 'Text size'), sizeBox,
+    h('div', { class: 'mt-3 border-t border-white/5 pt-2' }, row('Reduce animations', 'Calmer screens, less movement', toggle(getPrefs().motion === 'reduce', v => setPrefs({ motion: v ? 'reduce' : 'full' }), 'Reduce animations')))));
 
-  // danger
-  view.append(h('div', { class: 'card card-pad mb-4 fade-up border-rose-500/20' },
-    h('h3', { class: 'font-extrabold mb-1 text-rose-300' }, 'Reset'),
-    h('p', { class: 'text-xs muted mb-3' }, 'Deletes all attempts, streaks, bookmarks and mistakes from this device.'),
-    h('button', { class: 'btn btn-ghost text-rose-300 w-full', onclick: async () => {
-      if (await confirmDialog({ title: 'Delete everything?', body: 'This cannot be undone. Export a backup first if you might need it.', ok: 'Delete all', danger: true, iconName: 'trash' })) {
-        store.resetAll(); toast('All data cleared', 'ok'); setTimeout(() => { location.hash = '#/today'; location.reload(); }, 500);
-      }
-    } }, icon('trash', 'w-4 h-4'), 'Reset all data')));
+  // ---- account ----
+  grid.append(section('👤 Account',
+    row(me?.name || 'Student', `ID: ${me?.uid || '–'} · ${admin ? 'Admin' : 'Student'}`, h('span', { class: 'chip chip-soft' }, admin ? 'Admin' : 'Signed in')),
+    !admin ? h('p', { class: 'text-xs muted leading-relaxed mt-1' }, '🔒 Your ID, password, tests and rules are managed by your mentor. Ask them if anything needs changing.') : null,
+    !admin ? h('div', { class: 'mt-3' }, h('button', { class: 'btn btn-ghost w-full', onclick: () => { store.exportBackup(me?.uid); toast('Progress file downloaded', 'ok'); } }, icon('download', 'w-4 h-4'), 'Download my progress file'),
+      h('p', { class: 'text-[0.7rem] muted mt-1.5' }, `Stored on this phone: ${store.storageKB()} KB${syncEnabled() ? ` · ${pending(me?.uid)} item(s) waiting to sync` : ''}`)) : null,
+    h('button', { class: 'btn btn-ghost w-full mt-3 text-rose-300', onclick: async () => {
+      if (await confirmDialog({ title: 'Sign out?', body: 'Your progress stays saved on this device.', ok: 'Sign out', danger: true, iconName: 'x' })) doSignOut();
+    } }, 'Sign out')));
 
-  view.append(h('p', { class: 'text-center text-xs muted mt-6 leading-relaxed' },
-    'NEET 2027 DPP · made with 💜 for daily practice.', h('br'),
-    'Everything stays on this device. The focus tracker processes video locally and never uploads it.'));
+  if (!admin) return;
+
+  // ---- admin: GitHub publishing ----
+  const tokenIn = h('input', { class: 'input', type: 'password', placeholder: 'github_pat_…', value: ghToken(), autocomplete: 'off' });
+  const status = h('p', { class: 'text-xs muted mt-2' }, ghToken() ? 'A token is saved on this device.' : 'No token yet. Uploading and Controls need one.');
+  grid.append(section('🔑 GitHub publishing (admin)',
+    h('p', { class: 'text-xs muted leading-relaxed mb-3' }, 'Uploads and Controls save files straight to the repo, and the site redeploys in about a minute. Create a fine-grained token with access only to this repo and the "Contents: Read and write" permission. It stays on this device only.'),
+    tokenIn,
+    h('div', { class: 'grid grid-cols-2 gap-2 mt-2' },
+      h('button', { class: 'btn btn-primary', onclick: async () => {
+        setGhToken(tokenIn.value);
+        if (!tokenIn.value.trim()) { status.textContent = 'Token removed.'; return; }
+        status.textContent = 'Checking…';
+        try { status.textContent = `✓ Can publish to ${await checkToken()}`; toast('Token works', 'ok'); }
+        catch (e) { status.textContent = `✗ ${e.message}`; }
+      } }, 'Save & test'),
+      h('a', { class: 'btn btn-ghost', href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'Create token ↗')),
+    status,
+    h('a', { class: 'text-xs text-brand-300 font-bold mt-2 inline-block', href: repoUrl(), target: '_blank', rel: 'noopener' }, 'Open repository ↗')));
 }

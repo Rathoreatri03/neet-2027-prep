@@ -1,0 +1,252 @@
+{
+  "id": "2026-12-15-chem-ch1-t1",
+  "kind": "dpp",
+  "title": "DPP 1 · Chemistry · Matter and its Nature",
+  "date": "2026-12-15",
+  "subject": "Chemistry",
+  "chapter": "Some Basic Concepts in Chemistry",
+  "topic": "Matter and its nature",
+  "durationMinutes": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "States of matter",
+      "difficulty": "Easy",
+      "question": "Given below are two statements:\nAssertion (A): Gases have neither a definite volume nor a definite shape.\nReason (R): In gases, the particles are far apart compared with solids and liquids, and their movement is easy and fast.\nChoose the correct option:",
+      "options": [
+        "Both A and R are true and R is the correct explanation of A",
+        "Both A and R are true but R is NOT the correct explanation of A",
+        "A is true but R is false",
+        "A is false but R is true"
+      ],
+      "correctIndex": 0,
+      "explanation": "Step 1 – Assertion: a gas spreads out to fill whatever container it is put in, so it has no fixed volume or shape. A is true.\nStep 2 – Reason: NCERT says that in gases the particles are far apart and move easily and fast. R is true.\nStep 3 – NCERT gives this particle arrangement as the cause: because the particles are far apart and move freely, a gas has no definite volume or shape. So R correctly explains A.\nTrap: do not pick (B) just because R describes particles while A describes bulk behaviour. The particle arrangement is exactly what explains the bulk property."
+    },
+    {
+      "id": "q2",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Classification of matter: mixtures",
+      "difficulty": "Easy",
+      "question": "Which of the following is a heterogeneous mixture?",
+      "options": [
+        "Air",
+        "Sugar solution in water",
+        "Brass",
+        "Grains and pulses mixed with some dirt (stone) pieces"
+      ],
+      "correctIndex": 3,
+      "explanation": "Step 1 – In a homogeneous mixture the components mix completely and the composition is uniform throughout. In a heterogeneous mixture the composition is not uniform and the components can often be seen separately.\nStep 2 – Air (a mixture of gases), sugar solution and brass (an alloy of Cu and Zn) all have uniform composition, so they are homogeneous.\nStep 3 – In grains and pulses with dirt, you can see and pick out each component, so the composition is not uniform. This is NCERT's own example of a heterogeneous mixture.\nTrap: brass is a solid, but it is still a homogeneous mixture (a solid solution), not a pure substance."
+    },
+    {
+      "id": "q3",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "SI base units",
+      "difficulty": "Easy",
+      "question": "Which of the following is NOT an SI base unit?",
+      "options": [
+        "kelvin",
+        "candela",
+        "litre",
+        "ampere"
+      ],
+      "correctIndex": 2,
+      "explanation": "Step 1 – The seven SI base units are metre (length), kilogram (mass), second (time), ampere (electric current), kelvin (thermodynamic temperature), mole (amount of substance) and candela (luminous intensity).\nStep 2 – The litre is a common unit of volume, but it is not an SI unit at all. The SI unit of volume is $\\text{m}^3$, a derived unit, and $1\\,\\text{L} = 1\\,\\text{dm}^3 = 10^{-3}\\,\\text{m}^3$.\nTrap: candela and ampere are less familiar, but both are SI base units."
+    },
+    {
+      "id": "q4",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Temperature scales",
+      "difficulty": "Easy",
+      "question": "Normal human body temperature is $37\\,^\\circ\\text{C}$. On the Kelvin scale, this temperature is:",
+      "options": [
+        "$310.15\\,\\text{K}$",
+        "$236.15\\,\\text{K}$",
+        "$98.6\\,\\text{K}$",
+        "$273.15\\,\\text{K}$"
+      ],
+      "correctIndex": 0,
+      "explanation": "Step 1 – The Kelvin and Celsius scales are related by $\\text{K} = {}^\\circ\\text{C} + 273.15$.\nStep 2 – $\\text{K} = 37 + 273.15 = 310.15\\,\\text{K}$.\nWhy the others are wrong: $236.15$ comes from subtracting 37 instead of adding it. $98.6$ is body temperature in $^\\circ\\text{F}$, not in K. $273.15\\,\\text{K}$ is $0\\,^\\circ\\text{C}$."
+    },
+    {
+      "id": "q5",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Physical and chemical properties",
+      "difficulty": "Easy",
+      "question": "Which of the following is a chemical property of a substance?",
+      "options": [
+        "Density",
+        "Boiling point",
+        "Combustibility",
+        "Colour"
+      ],
+      "correctIndex": 2,
+      "explanation": "Step 1 – A physical property can be measured or observed without changing the identity or composition of the substance. Examples are colour, odour, melting point, boiling point and density.\nStep 2 – A chemical property can only be observed when the substance undergoes a chemical change. Examples are composition, combustibility and reactivity with acids and bases.\nStep 3 – Testing combustibility means burning the substance, which turns it into new substances. So combustibility is a chemical property. The other three options are physical properties."
+    },
+    {
+      "id": "q6",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Mass and weight",
+      "difficulty": "Medium",
+      "question": "Given below are two statements:\nStatement I: Mass of a substance is the amount of matter present in it, while weight is the force exerted by gravity on an object.\nStatement II: The mass of an object decreases when it is taken from the Earth to the Moon, because the acceleration due to gravity on the Moon is less.\nChoose the correct option:",
+      "options": [
+        "Both Statement I and Statement II are correct",
+        "Both Statement I and Statement II are incorrect",
+        "Statement I is correct but Statement II is incorrect",
+        "Statement I is incorrect but Statement II is correct"
+      ],
+      "correctIndex": 2,
+      "explanation": "Step 1 – Statement I is the NCERT definition of mass and weight, so it is correct.\nStep 2 – Mass is constant: the amount of matter does not change with location. Weight $(W = mg)$ is what changes, because $g$ changes from place to place. On the Moon the weight becomes about $\\tfrac{1}{6}$ of its value on Earth, but the mass stays the same. So Statement II is incorrect.\nTrap: Statement II gives a reason that sounds right (lower $g$ on the Moon), but it applies that reason to mass instead of weight."
+    },
+    {
+      "id": "q7",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Density and SI units",
+      "difficulty": "Medium",
+      "question": "The density of aluminium is $2.7\\,\\text{g cm}^{-3}$. Its density expressed in SI units is:",
+      "options": [
+        "$2.7 \\times 10^{-3}\\,\\text{kg m}^{-3}$",
+        "$2.7 \\times 10^{2}\\,\\text{kg m}^{-3}$",
+        "$2.7\\,\\text{kg m}^{-3}$",
+        "$2.7 \\times 10^{3}\\,\\text{kg m}^{-3}$"
+      ],
+      "correctIndex": 3,
+      "explanation": "Step 1 – The SI unit of density is $\\text{kg m}^{-3}$. Use $1\\,\\text{g} = 10^{-3}\\,\\text{kg}$ and $1\\,\\text{cm}^3 = (10^{-2}\\,\\text{m})^3 = 10^{-6}\\,\\text{m}^3$.\nStep 2 – $$1\\,\\text{g cm}^{-3} = \\frac{10^{-3}\\,\\text{kg}}{10^{-6}\\,\\text{m}^3} = 10^{3}\\,\\text{kg m}^{-3}$$\nStep 3 – $2.7\\,\\text{g cm}^{-3} = 2.7 \\times 10^{3}\\,\\text{kg m}^{-3}$.\nTrap: $2.7 \\times 10^{-3}$ comes from converting only the mass and forgetting the volume. $2.7 \\times 10^{2}$ comes from taking $1\\,\\text{cm}^3 = 10^{-2}\\,\\text{m}^3$ instead of cubing the factor."
+    },
+    {
+      "id": "q8",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Temperature scales",
+      "difficulty": "Medium",
+      "question": "At which temperature do the Celsius and Fahrenheit scales show the same numerical reading?",
+      "options": [
+        "$-40$",
+        "$40$",
+        "$-32$",
+        "$-273.15$"
+      ],
+      "correctIndex": 0,
+      "explanation": "Step 1 – The two scales are related by $^\\circ\\text{F} = \\frac{9}{5}(^\\circ\\text{C}) + 32$.\nStep 2 – Put both readings equal to $x$: $$x = \\frac{9}{5}x + 32 \\;\\Rightarrow\\; -\\frac{4}{5}x = 32 \\;\\Rightarrow\\; x = -40$$\nStep 3 – Check: $-40\\,^\\circ\\text{C} = \\frac{9}{5}(-40) + 32 = -72 + 32 = -40\\,^\\circ\\text{F}$.\nTrap: $+40$ is a sign slip. $-273.15$ is absolute zero in $^\\circ\\text{C}$ and has nothing to do with this question."
+    },
+    {
+      "id": "q9",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Classification of matter",
+      "difficulty": "Medium",
+      "question": "Match List I (substance) with List II (type of matter):\nList I: (a) Silver  (b) Carbon dioxide  (c) Air  (d) Grains and pulses with dirt pieces\nList II: (i) Heterogeneous mixture  (ii) Element  (iii) Homogeneous mixture  (iv) Compound\nChoose the correct answer:",
+      "options": [
+        "a-ii, b-iii, c-iv, d-i",
+        "a-ii, b-iv, c-iii, d-i",
+        "a-iv, b-ii, c-i, d-iii",
+        "a-ii, b-iv, c-i, d-iii"
+      ],
+      "correctIndex": 1,
+      "explanation": "(a) Silver contains only one kind of atom (Ag), so it is an element → (ii).\n(b) $\\ce{CO2}$ is made of carbon and oxygen atoms combined in a fixed ratio, so it is a compound → (iv).\n(c) Air is a mixture of gases ($\\ce{N2}$, $\\ce{O2}$, $\\ce{CO2}$, etc.) with uniform composition, so it is a homogeneous mixture → (iii).\n(d) Grains and pulses with dirt is a mixture whose composition is not uniform and whose components can be seen, so it is a heterogeneous mixture → (i).\nTrap: option (A) swaps $\\ce{CO2}$ and air. $\\ce{CO2}$ is a single pure compound, while air contains $\\ce{CO2}$ as one of its components."
+    },
+    {
+      "id": "q10",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Temperature scales",
+      "difficulty": "Medium",
+      "question": "Given below are two statements:\nAssertion (A): Like the Celsius scale, the Kelvin scale can also have negative temperature values.\nReason (R): The lowest temperature on the Kelvin scale is $0\\,\\text{K}$, which corresponds to $-273.15\\,^\\circ\\text{C}$.\nChoose the correct option:",
+      "options": [
+        "Both A and R are true and R is the correct explanation of A",
+        "Both A and R are true but R is NOT the correct explanation of A",
+        "A is true but R is false",
+        "A is false but R is true"
+      ],
+      "correctIndex": 3,
+      "explanation": "Step 1 – Temperatures below $0\\,^\\circ\\text{C}$ (negative values) are possible on the Celsius scale. On the Kelvin scale, however, negative temperatures are not possible (NCERT). A is false.\nStep 2 – $0\\,\\text{K}$ is absolute zero. Using $\\text{K} = {}^\\circ\\text{C} + 273.15$, $0\\,\\text{K} = -273.15\\,^\\circ\\text{C}$. R is true.\nStep 3 – In fact, R is the reason A is false: since the Kelvin scale starts at absolute zero, it has no negative values.\nTrap: the Celsius and Fahrenheit scales can both go negative, but the Kelvin scale cannot."
+    },
+    {
+      "id": "q11",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "States of matter",
+      "difficulty": "Medium",
+      "question": "Consider the following statements about the three states of matter:\nI. In solids, the particles are held very close to each other in an orderly fashion and there is not much freedom of movement.\nII. In liquids, the particles are close to each other but can move around; liquids have a definite volume but not a definite shape.\nIII. In gases, the particles are far apart and their movement is easy and fast.\nIV. The three states of matter are interconvertible by changing the conditions of temperature and pressure.\nV. Gases have a definite volume but take the shape of the container in which they are placed.\nChoose the correct option:",
+      "options": [
+        "I, II and III only",
+        "I, II, III and IV only",
+        "II, III and V only",
+        "I, II, III, IV and V"
+      ],
+      "correctIndex": 1,
+      "explanation": "I – Correct. This is how NCERT describes particle arrangement in solids, which is why solids have a definite volume and shape.\nII – Correct. Liquid particles can move past each other, so a liquid takes the shape of its container but keeps its own volume.\nIII – Correct. This is NCERT's description of the gaseous state.\nIV – Correct. For example, ice ⇌ water ⇌ steam on heating or cooling. NCERT says the three states are interconvertible by changing temperature and pressure.\nV – Incorrect. A gas has no definite volume: it fills the whole container. A definite volume with no definite shape describes a liquid.\nSo I, II, III and IV are correct. Trap: option (A) leaves out IV, which is a correct NCERT statement."
+    },
+    {
+      "id": "q12",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Pure substances vs mixtures",
+      "difficulty": "Hard",
+      "question": "Consider the following statements about the classification of matter:\nI. Pure substances have a fixed composition, whereas mixtures may contain their components in any ratio.\nII. The components of a mixture can be separated by physical methods such as hand-picking, filtration, crystallisation and distillation.\nIII. The constituents of a compound cannot be separated into simpler substances by physical methods, but they can be separated by chemical methods.\nIV. A compound retains the properties of its constituent elements.\nV. An element consists of only one type of particles, which may be atoms or molecules.\nChoose the correct option:",
+      "options": [
+        "I, II, III and V only",
+        "I, II and III only",
+        "II, III, IV and V only",
+        "I, II, III, IV and V"
+      ],
+      "correctIndex": 0,
+      "explanation": "I – Correct. A pure substance such as water always has a fixed composition. A mixture such as sugar solution can have its components in any ratio.\nII – Correct. The components of a mixture keep their own identities, so they can be separated by physical methods.\nIII – Correct. The atoms in a compound are chemically combined, so they can only be separated by chemical methods. For example, water is broken into $\\ce{H2}$ and $\\ce{O2}$ by electrolysis.\nIV – Incorrect. A compound has properties different from those of its constituent elements. $\\ce{H2}$ is combustible and $\\ce{O2}$ supports combustion, but water is a liquid used to put out fires.\nV – Correct. An element can consist of atoms (Na, Cu, Ag) or of molecules ($\\ce{H2}$, $\\ce{O2}$). In both cases, all the atoms are of one kind.\nSo the answer is I, II, III and V. Trap: some students reject V because they think elements contain only single atoms, but polyatomic molecules like $\\ce{O2}$ also count as one type of particle."
+    },
+    {
+      "id": "q13",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Temperature scales",
+      "difficulty": "Hard",
+      "question": "At what temperature will the reading on the Fahrenheit scale be numerically equal to the reading on the Kelvin scale?",
+      "options": [
+        "$-40$",
+        "$459.67$",
+        "$574.59$",
+        "$255.37$"
+      ],
+      "correctIndex": 2,
+      "explanation": "Step 1 – Combine $^\\circ\\text{F} = \\frac{9}{5}(^\\circ\\text{C}) + 32$ with $^\\circ\\text{C} = \\text{K} - 273.15$: $$^\\circ\\text{F} = \\frac{9}{5}(\\text{K} - 273.15) + 32$$\nStep 2 – Put $^\\circ\\text{F} = \\text{K} = x$: $$x = \\frac{9}{5}x - 491.67 + 32 \\;\\Rightarrow\\; \\frac{4}{5}x = 459.67 \\;\\Rightarrow\\; x = 574.59$$\nStep 3 – Check: $574.59\\,\\text{K} = 301.44\\,^\\circ\\text{C}$, and $\\frac{9}{5}(301.44) + 32 = 542.59 + 32 = 574.59\\,^\\circ\\text{F}$. ✓\nWhy the others are wrong: $-40$ is where the Celsius and Fahrenheit readings are equal, and the Kelvin scale cannot be negative anyway. $459.67$ is the size of absolute zero on the Fahrenheit scale ($0\\,\\text{K} = -459.67\\,^\\circ\\text{F}$). $255.37\\,\\text{K}$ is $0\\,^\\circ\\text{F}$."
+    },
+    {
+      "id": "q14",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Measurement of physical properties",
+      "difficulty": "Hard",
+      "question": "Consider the following statements about the measurement of physical properties:\nI. The SI unit of volume is $\\text{m}^3$, and $1\\,\\text{L} = 1\\,\\text{dm}^3 = 1000\\,\\text{cm}^3$.\nII. The mass of a substance can be determined very accurately in the laboratory by using an analytical balance.\nIII. The SI unit of density is $\\text{g cm}^{-3}$.\nIV. $1\\,\\text{mL} = 1\\,\\text{cm}^3 = 10^{-3}\\,\\text{m}^3$.\nV. The Kelvin and Celsius scales are related by $\\text{K} = {}^\\circ\\text{C} + 273.15$.\nChoose the correct option:",
+      "options": [
+        "I, II, III and V only",
+        "I, II and V only",
+        "I, III, IV and V only",
+        "II, IV and V only"
+      ],
+      "correctIndex": 1,
+      "explanation": "I – Correct. $1\\,\\text{dm} = 10\\,\\text{cm}$, so $1\\,\\text{dm}^3 = 1000\\,\\text{cm}^3 = 1\\,\\text{L}$.\nII – Correct. NCERT says that mass is determined very accurately in the laboratory with an analytical balance.\nIII – Incorrect. $\\text{g cm}^{-3}$ is a commonly used unit, but the SI unit of density is $\\text{kg m}^{-3}$.\nIV – Incorrect. $1\\,\\text{cm}^3 = (10^{-2}\\,\\text{m})^3 = 10^{-6}\\,\\text{m}^3$. The value $10^{-3}\\,\\text{m}^3$ is the volume of $1\\,\\text{L}$ ($1\\,\\text{dm}^3$), not of $1\\,\\text{mL}$.\nV – Correct. This is the standard Kelvin–Celsius relation.\nSo the answer is I, II and V. Trap: option (A) treats $\\text{g cm}^{-3}$ as the SI unit of density because it is the unit used most often."
+    },
+    {
+      "id": "q15",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Temperature scales",
+      "difficulty": "Hard",
+      "question": "On a new temperature scale X, water freezes at $-20\\,^\\circ\\text{X}$ and boils at $130\\,^\\circ\\text{X}$ (at 1 atm). The reading on scale X that corresponds to $50\\,^\\circ\\text{C}$ is:",
+      "options": [
+        "$75\\,^\\circ\\text{X}$",
+        "$55\\,^\\circ\\text{X}$",
+        "$30\\,^\\circ\\text{X}$",
+        "$95\\,^\\circ\\text{X}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "Step 1 – Any two linear temperature scales can be related using the fixed points of water: $$\\frac{\\text{reading} - \\text{freezing point}}{\\text{boiling point} - \\text{freezing point}} \\text{ is the same on both scales}$$\nStep 2 – $$\\frac{X - (-20)}{130 - (-20)} = \\frac{50 - 0}{100 - 0} \\;\\Rightarrow\\; \\frac{X + 20}{150} = \\frac{1}{2}$$\nStep 3 – $X + 20 = 75 \\Rightarrow X = 55\\,^\\circ\\text{X}$.\nWhy the others are wrong: $75$ applies the scale factor ($1.5$ per degree) but forgets the $-20$ offset. $95$ adds the offset instead of subtracting it. $30$ subtracts 20 but ignores the scale factor. This is the same method that gives $^\\circ\\text{F} = \\frac{9}{5}(^\\circ\\text{C}) + 32$ from 32 and 212."
+    }
+  ]
+}

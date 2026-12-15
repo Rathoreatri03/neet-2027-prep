@@ -1,34 +1,73 @@
 {
   "generatedAt": "2026-12-15",
-  "total": 1,
+  "total": 3,
   "dpps": [
     {
-      "id": "sample-01",
-      "title": "Demo DPP · Mixed Warm-up",
+      "id": "2026-12-15-bio-ch1-t1",
+      "kind": "dpp",
+      "title": "DPP 1 · Biology · What is Living?",
       "date": "2026-12-15",
-      "subject": "Mixed",
+      "subject": "Biology",
       "subjects": [
-        "Physics",
-        "Chemistry",
         "Biology"
       ],
-      "chapter": "Mixed",
+      "chapter": "The Living World",
       "chapters": [
-        "Kinematics",
-        "Rotational Motion",
-        "Some Basic Concepts in Chemistry",
-        "Chemical Kinetics",
-        "Molecular Basis of Inheritance",
-        "Photosynthesis in Higher Plants"
+        "The Living World"
       ],
-      "topic": "Kinematics · Rolling · Mole Concept · Kinetics · DNA · C4 Pathway",
-      "questionCount": 6,
-      "durationMinutes": 9,
+      "topic": "What is living?",
+      "questionCount": 15,
+      "durationMinutes": 15,
       "difficulty": {
-        "Easy": 2,
-        "Medium": 2,
-        "Hard": 2
+        "Easy": 5,
+        "Medium": 6,
+        "Hard": 4
+      }
+    },
+    {
+      "id": "2026-12-15-chem-ch1-t1",
+      "kind": "dpp",
+      "title": "DPP 1 · Chemistry · Matter and its Nature",
+      "date": "2026-12-15",
+      "subject": "Chemistry",
+      "subjects": [
+        "Chemistry"
+      ],
+      "chapter": "Some Basic Concepts in Chemistry",
+      "chapters": [
+        "Some Basic Concepts in Chemistry"
+      ],
+      "topic": "Matter and its nature",
+      "questionCount": 15,
+      "durationMinutes": 20,
+      "difficulty": {
+        "Easy": 5,
+        "Medium": 6,
+        "Hard": 4
+      }
+    },
+    {
+      "id": "2026-12-15-phy-ch1-t1",
+      "kind": "dpp",
+      "title": "DPP 1 · Physics · Units of Measurement",
+      "date": "2026-12-15",
+      "subject": "Physics",
+      "subjects": [
+        "Physics"
+      ],
+      "chapter": "Physics and Measurement",
+      "chapters": [
+        "Physics and Measurement"
+      ],
+      "topic": "Units of measurements · SI units",
+      "questionCount": 15,
+      "durationMinutes": 20,
+      "difficulty": {
+        "Easy": 5,
+        "Medium": 6,
+        "Hard": 4
       }
     }
-  ]
+  ],
+  "exams": []
 }

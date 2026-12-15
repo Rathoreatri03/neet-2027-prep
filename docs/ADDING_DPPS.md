@@ -69,3 +69,9 @@ GitHub Actions re-validates and deploys. The new DPP shows on her phone within a
 - Include NEET-style formats: assertion–reason, multi-statement ("how many are correct"), match-the-column, and graph or numerical reasoning.
 - Explanations should show steps, name the concept, and point out the trap behind each tempting wrong option.
 - Double-check every answer key. One wrong key does more harm than a missing question.
+
+## Update (phase 2)
+- The easiest way is **Admin → Create → Copy AI prompt → Upload → Publish**. No git needed.
+- DPPs go in `data/dpps/`, exams in `data/exams/` (`"kind": "exam"`, `"availableFrom": "2026-12-20T09:00:00+05:30"`, optional `"instructions"`).
+- The full schema and rules for AI generation are in `docs/AI_PROMPT.md`.
+- Assign papers to days in `config/app.json → tasks` (or Admin → Controls → Daily tasks).

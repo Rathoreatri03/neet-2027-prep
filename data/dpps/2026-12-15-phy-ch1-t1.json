@@ -1,0 +1,252 @@
+{
+  "id": "2026-12-15-phy-ch1-t1",
+  "kind": "dpp",
+  "title": "DPP 1 · Physics · Units of Measurement",
+  "date": "2026-12-15",
+  "subject": "Physics",
+  "chapter": "Physics and Measurement",
+  "topic": "Units of measurements · SI units",
+  "durationMinutes": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "SI base units",
+      "difficulty": "Easy",
+      "question": "Which one of the following is NOT an SI base unit?",
+      "options": [
+        "kelvin",
+        "candela",
+        "newton",
+        "mole"
+      ],
+      "correctIndex": 2,
+      "explanation": "Step 1 – The seven SI base units are the metre (m), kilogram (kg), second (s), ampere (A), kelvin (K), mole (mol) and candela (cd).\nStep 2 – The newton is a derived unit: $1\\,\\text{N} = 1\\,\\text{kg m s}^{-2}$, built from the base units kg, m and s.\nTrap: kelvin (temperature), candela (luminous intensity) and mole (amount of substance) are less familiar than metre or second, but all three are base units."
+    },
+    {
+      "id": "q2",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "SI base units",
+      "difficulty": "Easy",
+      "question": "The SI unit of luminous intensity is:",
+      "options": [
+        "candela ($\\text{cd}$)",
+        "lumen ($\\text{lm}$)",
+        "lux ($\\text{lx}$)",
+        "watt ($\\text{W}$)"
+      ],
+      "correctIndex": 0,
+      "explanation": "Step 1 – Luminous intensity is one of the seven SI base quantities, and its base unit is the candela (cd).\nStep 2 – The other options are derived units. The lumen ($1\\,\\text{lm} = 1\\,\\text{cd sr}$) measures luminous flux, the lux ($1\\,\\text{lx} = 1\\,\\text{lm m}^{-2}$) measures illuminance, and the watt measures power.\nTrap: lumen and lux are also photometric units, but neither one is luminous intensity."
+    },
+    {
+      "id": "q3",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Rules for writing SI units",
+      "difficulty": "Easy",
+      "question": "Which of the following is written correctly according to the SI rules for writing units?",
+      "options": [
+        "$20\\,\\text{Kg}$",
+        "$300\\,^\\circ\\text{K}$",
+        "$50\\,\\text{Newtons}$",
+        "$75\\,\\text{kg}$"
+      ],
+      "correctIndex": 3,
+      "explanation": "Step 1 – The prefix kilo is written with a lowercase k, so $\\text{kg}$ is correct and $\\text{Kg}$ is wrong.\nStep 2 – The kelvin is written as $\\text{K}$ without a degree sign, so $^\\circ\\text{K}$ is wrong.\nStep 3 – Units named after scientists have a capital symbol (N), but the full name is written in lowercase (newton or newtons). So $\\text{Newtons}$ with a capital N is wrong.\nSo only $75\\,\\text{kg}$ follows the rules."
+    },
+    {
+      "id": "q4",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Practical units of length",
+      "difficulty": "Easy",
+      "question": "$1$ fermi is equal to:",
+      "options": [
+        "$10^{-12}\\,\\text{m}$",
+        "$10^{-15}\\,\\text{m}$",
+        "$10^{-10}\\,\\text{m}$",
+        "$10^{-18}\\,\\text{m}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "Step 1 – The fermi is the femtometre: $1\\,\\text{fermi} = 1\\,\\text{fm} = 10^{-15}\\,\\text{m}$. It is used for nuclear sizes.\nStep 2 – Why the other options are wrong: $10^{-10}\\,\\text{m}$ is 1 angstrom (atomic sizes), $10^{-12}\\,\\text{m}$ is 1 picometre, and $10^{-18}\\,\\text{m}$ is 1 attometre.\nTrap: do not mix up the fermi (nuclear scale) with the angstrom (atomic scale)."
+    },
+    {
+      "id": "q5",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Practical units of length",
+      "difficulty": "Easy",
+      "question": "A light year is a unit of:",
+      "options": [
+        "time",
+        "distance",
+        "speed",
+        "intensity of light"
+      ],
+      "correctIndex": 1,
+      "explanation": "Step 1 – A light year is the distance light travels in vacuum in one year.\nStep 2 – $1\\,\\text{ly} = (3\\times10^{8}\\,\\text{m s}^{-1})\\times(3.16\\times10^{7}\\,\\text{s}) \\approx 9.46\\times10^{15}\\,\\text{m}$.\nTrap: the word 'year' suggests time, but a light year is a speed multiplied by a time, which gives a distance. It is used for astronomical distances."
+    },
+    {
+      "id": "q6",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Solid angle (steradian)",
+      "difficulty": "Medium",
+      "question": "A small plane area of $4\\,\\text{cm}^2$ is placed $2\\,\\text{m}$ from a point O, with its plane perpendicular to the line joining it to O. The solid angle subtended by the area at O is:",
+      "options": [
+        "$1\\times10^{-4}\\,\\text{sr}$",
+        "$2\\times10^{-4}\\,\\text{sr}$",
+        "$1\\,\\text{sr}$",
+        "$4\\times10^{-4}\\,\\text{sr}$"
+      ],
+      "correctIndex": 0,
+      "explanation": "Step 1 – Solid angle: $d\\Omega = \\dfrac{dA}{r^2}$, where $dA$ is perpendicular to $r$.\nStep 2 – Convert to SI: $dA = 4\\,\\text{cm}^2 = 4\\times10^{-4}\\,\\text{m}^2$, and $r^2 = 4\\,\\text{m}^2$.\n$$d\\Omega = \\frac{4\\times10^{-4}}{4} = 1\\times10^{-4}\\,\\text{sr}$$\nTraps: dividing by $r$ instead of $r^2$ gives (B); not converting $\\text{cm}^2$ to $\\text{m}^2$ gives $4/4 = 1\\,\\text{sr}$ (C); forgetting to divide by $r^2$ gives (D)."
+    },
+    {
+      "id": "q7",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Conversion between systems of units",
+      "difficulty": "Medium",
+      "question": "A pressure of $1\\,\\text{Pa}$ expressed in CGS units is:",
+      "options": [
+        "$10^{-1}\\,\\text{dyne cm}^{-2}$",
+        "$10^{5}\\,\\text{dyne cm}^{-2}$",
+        "$10^{3}\\,\\text{dyne cm}^{-2}$",
+        "$10\\,\\text{dyne cm}^{-2}$"
+      ],
+      "correctIndex": 3,
+      "explanation": "Step 1 – $1\\,\\text{Pa} = 1\\,\\text{N m}^{-2}$.\nStep 2 – $1\\,\\text{N} = 1\\,\\text{kg m s}^{-2} = (10^{3}\\,\\text{g})(10^{2}\\,\\text{cm})\\,\\text{s}^{-2} = 10^{5}\\,\\text{dyne}$.\nStep 3 – $1\\,\\text{m}^2 = 10^{4}\\,\\text{cm}^2$, so\n$$1\\,\\text{Pa} = \\frac{10^{5}\\,\\text{dyne}}{10^{4}\\,\\text{cm}^2} = 10\\,\\text{dyne cm}^{-2}$$\nTraps: converting only the newton and forgetting the area gives $10^{5}$ (B); dividing the wrong way round gives $10^{-1}$ (A)."
+    },
+    {
+      "id": "q8",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Supplementary units (radian)",
+      "difficulty": "Medium",
+      "question": "Given below are two statements:\nAssertion (A): The radian is the SI unit of plane angle.\nReason (R): The radian is one of the seven SI base units.\nChoose the correct answer from the options given below:",
+      "options": [
+        "Both (A) and (R) are true and (R) is the correct explanation of (A)",
+        "Both (A) and (R) are true but (R) is NOT the correct explanation of (A)",
+        "(A) is true but (R) is false",
+        "(A) is false but (R) is true"
+      ],
+      "correctIndex": 2,
+      "explanation": "Step 1 – (A) is true. Plane angle $d\\theta = \\dfrac{ds}{r}$ is measured in radians (rad).\nStep 2 – (R) is false. The seven base units are m, kg, s, A, K, mol and cd. The radian (plane angle) and steradian (solid angle) are the two extra units defined apart from these seven. They are not base units.\nSo (A) is true but (R) is false. Trap: the radian is an SI unit, but that does not make it a base unit."
+    },
+    {
+      "id": "q9",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "SI units and conventions",
+      "difficulty": "Medium",
+      "question": "Consider the following statements about SI units:\n(a) The SI has seven base units.\n(b) A unit named after a scientist has a symbol that begins with a capital letter, but its full name is written in lowercase (e.g. N and newton).\n(c) Unit symbols take a plural 's', e.g. 10 kgs.\n(d) The SI unit of amount of substance is the mole.\nThe number of correct statements is:",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctIndex": 2,
+      "explanation": "Step 1 – (a) is correct: m, kg, s, A, K, mol and cd.\nStep 2 – (b) is correct: the symbols N, Pa and K are capitalised, but the full names newton, pascal and kelvin are written in lowercase.\nStep 3 – (c) is wrong: unit symbols never take a plural, so we write $10\\,\\text{kg}$, not 10 kgs. (A plural is allowed only for full names, e.g. 10 kilograms.)\nStep 4 – (d) is correct: the mole (mol) is the base unit of amount of substance.\nSo 3 statements are correct."
+    },
+    {
+      "id": "q10",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Derived units",
+      "difficulty": "Medium",
+      "question": "The SI unit of power, the watt, expressed in terms of SI base units is:",
+      "options": [
+        "$\\text{kg m}^2\\,\\text{s}^{-2}$",
+        "$\\text{kg m}^2\\,\\text{s}^{-3}$",
+        "$\\text{kg m s}^{-2}$",
+        "$\\text{kg m}^{-1}\\,\\text{s}^{-2}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "Step 1 – $1\\,\\text{N} = 1\\,\\text{kg m s}^{-2}$, so $1\\,\\text{J} = 1\\,\\text{N m} = 1\\,\\text{kg m}^2\\,\\text{s}^{-2}$.\nStep 2 – $1\\,\\text{W} = 1\\,\\text{J s}^{-1} = 1\\,\\text{kg m}^2\\,\\text{s}^{-3}$.\nDistractors: (A) is the joule, (C) is the newton, and (D) is the pascal ($\\text{N m}^{-2}$). Trap: forgetting the extra $\\text{s}^{-1}$ that turns energy into power."
+    },
+    {
+      "id": "q11",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Units and prefixes",
+      "difficulty": "Medium",
+      "question": "Which of the following statements are correct?\n(a) $1\\,\\text{kWh} = 3.6\\times10^{6}\\,\\text{J}$\n(b) $1$ light year $\\approx 9.46\\times10^{15}\\,\\text{m}$\n(c) $1$ angstrom $= 10^{-9}\\,\\text{m}$\n(d) $1\\,\\mu\\text{s} = 10^{-9}\\,\\text{s}$\nChoose the correct answer from the options given below:",
+      "options": [
+        "(a) and (b) only",
+        "(a), (b) and (c) only",
+        "(b) and (d) only",
+        "(a), (c) and (d) only"
+      ],
+      "correctIndex": 0,
+      "explanation": "Step 1 – (a) is correct: $1\\,\\text{kWh} = (10^{3}\\,\\text{W})(3600\\,\\text{s}) = 3.6\\times10^{6}\\,\\text{J}$.\nStep 2 – (b) is correct: $1\\,\\text{ly} = c\\times 1\\,\\text{year} \\approx 9.46\\times10^{15}\\,\\text{m}$.\nStep 3 – (c) is wrong: $1$ angstrom $= 10^{-10}\\,\\text{m}$. ($10^{-9}\\,\\text{m}$ is 1 nanometre.)\nStep 4 – (d) is wrong: micro means $10^{-6}$, so $1\\,\\mu\\text{s} = 10^{-6}\\,\\text{s}$. ($10^{-9}\\,\\text{s}$ is 1 ns.)\nSo only (a) and (b) are correct. Trap: mixing up the prefixes micro ($10^{-6}$) and nano ($10^{-9}$)."
+    },
+    {
+      "id": "q12",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Definitions of SI base units",
+      "difficulty": "Hard",
+      "question": "In the revised SI (2019), each base unit is defined by fixing the numerical value of a constant. Match List-I with List-II.\nList-I (base unit): (a) kilogram  (b) second  (c) kelvin  (d) mole\nList-II (defining constant): (I) Boltzmann constant $k$  (II) Avogadro constant $N_A$  (III) Planck constant $h$  (IV) hyperfine transition frequency of the caesium-133 atom $\\Delta\\nu_{Cs}$\nChoose the correct answer from the options given below:",
+      "options": [
+        "(a)-III, (b)-I, (c)-IV, (d)-II",
+        "(a)-II, (b)-IV, (c)-I, (d)-III",
+        "(a)-IV, (b)-III, (c)-II, (d)-I",
+        "(a)-III, (b)-IV, (c)-I, (d)-II"
+      ],
+      "correctIndex": 3,
+      "explanation": "Step 1 – Kilogram: fixed by the Planck constant, $h = 6.62607015\\times10^{-34}\\,\\text{J s}$ ($\\text{J s} = \\text{kg m}^2\\,\\text{s}^{-1}$), so (a)-III.\nStep 2 – Second: fixed by the caesium-133 hyperfine frequency, $\\Delta\\nu_{Cs} = 9\\,192\\,631\\,770\\,\\text{Hz}$, so (b)-IV.\nStep 3 – Kelvin: fixed by the Boltzmann constant, $k = 1.380649\\times10^{-23}\\,\\text{J K}^{-1}$, so (c)-I.\nStep 4 – Mole: fixed by the Avogadro constant, $N_A = 6.02214076\\times10^{23}\\,\\text{mol}^{-1}$, so (d)-II.\nTrap: the kilogram is no longer defined by the platinum–iridium prototype, and the mole is linked to $N_A$, not to $h$."
+    },
+    {
+      "id": "q13",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Conversion between systems of units",
+      "difficulty": "Hard",
+      "question": "In SI units, the universal gravitational constant is $G = 6.67\\times10^{-11}\\,\\text{N m}^2\\,\\text{kg}^{-2}$. Its value in CGS units ($\\text{dyne cm}^2\\,\\text{g}^{-2}$) is:",
+      "options": [
+        "$6.67\\times10^{-8}$",
+        "$6.67\\times10^{-10}$",
+        "$6.67\\times10^{4}$",
+        "$6.67\\times10^{-14}$"
+      ],
+      "correctIndex": 0,
+      "explanation": "Step 1 – Convert each unit: $1\\,\\text{N} = 10^{5}\\,\\text{dyne}$, $1\\,\\text{m}^2 = 10^{4}\\,\\text{cm}^2$, and $1\\,\\text{kg}^{-2} = (10^{3}\\,\\text{g})^{-2} = 10^{-6}\\,\\text{g}^{-2}$.\nStep 2 – Multiply:\n$$G = 6.67\\times10^{-11}\\times10^{5}\\times10^{4}\\times10^{-6} = 6.67\\times10^{-8}\\,\\text{dyne cm}^2\\,\\text{g}^{-2}$$\nTraps: using $10^{2}$ for $\\text{m}^2$ (instead of $10^{4}$) gives (B); taking $\\text{kg}^{-2}$ as $10^{+6}$ gives (C); inverting every conversion factor gives (D)."
+    },
+    {
+      "id": "q14",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Astronomical units of distance",
+      "difficulty": "Hard",
+      "question": "One parsec is the distance at which the mean Earth–Sun distance ($1\\,\\text{AU}$) subtends an angle of $1$ second of arc. Approximately, $1$ parsec equals:",
+      "options": [
+        "$6.3\\times10^{4}\\,\\text{AU}$",
+        "$2.06\\times10^{5}\\,\\text{AU}$",
+        "$3.26\\,\\text{AU}$",
+        "$3.6\\times10^{3}\\,\\text{AU}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "Step 1 – Convert the angle to radians: $1'' = \\dfrac{1}{3600}^\\circ = \\dfrac{1}{3600}\\times\\dfrac{\\pi}{180}\\,\\text{rad} \\approx 4.85\\times10^{-6}\\,\\text{rad}$.\nStep 2 – For a small angle, arc = radius × angle, so $1\\,\\text{AU} = d\\,\\theta$ and\n$$d = \\frac{1\\,\\text{AU}}{4.85\\times10^{-6}} \\approx 2.06\\times10^{5}\\,\\text{AU}\\;(\\approx 3.08\\times10^{16}\\,\\text{m})$$\nTraps: $3.26$ is the number of light years in a parsec, not AU (C); $6.3\\times10^{4}\\,\\text{AU}$ is one light year (A); $3600$ comes from not converting degrees to radians (D)."
+    },
+    {
+      "id": "q15",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Fundamental and derived units",
+      "difficulty": "Hard",
+      "question": "How many of the following are SI base units?\nnewton, kelvin, gram, candela, coulomb, mole, ampere, radian, joule, kilogram, hertz",
+      "options": [
+        "4",
+        "6",
+        "5",
+        "7"
+      ],
+      "correctIndex": 2,
+      "explanation": "Step 1 – The base units in the list are kelvin, candela, mole, ampere and kilogram, which makes 5.\nStep 2 – The rest are not base units. Newton, coulomb ($1\\,\\text{C} = 1\\,\\text{A s}$), joule and hertz ($\\text{s}^{-1}$) are derived units. The radian is the extra unit for plane angle. The gram is not the SI base unit of mass; the kilogram is.\nTraps: counting the radian gives 6, and counting the gram as well gives 7. Counting the coulomb instead of the ampere is another common slip, because charge is not a base quantity but current is."
+    }
+  ]
+}

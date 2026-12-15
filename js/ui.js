@@ -148,10 +148,12 @@ export function toast(msg, kind = '', ms = 2600) {
 }
 
 // ---------- modal / sheet ----------
-export function openOverlay({ kind = 'modal', content, dismissible = true, onClose }) {
+export function openOverlay({ kind = 'modal', wide = false, content, dismissible = true, onClose }) {
   const root = document.getElementById('overlay-root');
   const backdrop = h('div', { class: 'backdrop' });
-  const box = h('div', { class: kind, role: 'dialog', 'aria-modal': 'true' }, kind === 'sheet' ? h('div', { class: 'grab' }) : null, content);
+  const box = h('div', { class: `${kind}${wide ? ' wide' : ''}`, role: 'dialog', 'aria-modal': 'true' }, kind === 'sheet' ? h('div', { class: 'grab' }) : null,
+    dismissible ? h('button', { class: 'icon-btn absolute top-3 right-3 z-10', 'aria-label': 'Close', onclick: () => close() }, icon('x', 'w-4 h-4')) : null, content);
+  box.style.position = 'fixed';
   let closed = false;
   const close = () => {
     if (closed) return; closed = true;
@@ -192,7 +194,7 @@ export function emptyState(iconName, title, text, action) {
     action ? h('div', { class: 'mt-4' }, action) : null);
 }
 
-export function statTile(label, value, sub, accent = 'text-white') {
+export function statTile(label, value, sub, accent = '') {
   return h('div', { class: 'card px-3 py-3' },
     h('div', { class: 'text-[0.68rem] uppercase tracking-wider font-bold muted' }, label),
     h('div', { class: `text-xl font-extrabold tabular mt-0.5 ${accent}` }, value),
@@ -208,3 +210,39 @@ export function toggle(checked, onChange, label) {
   });
   return b;
 }
+
+// ---------- extras ----------
+export function confetti(n = 70) {
+  if (document.documentElement.getAttribute('data-motion') === 'reduce') return;
+  const colors = ['#a78bfa', '#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#fb7185'];
+  const box = h('div', { class: 'confetti' });
+  for (let i = 0; i < n; i++) {
+    const c = h('i');
+    c.style.left = `${Math.random() * 100}%`;
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty('--dx', `${(Math.random() - 0.5) * 220}px`);
+    c.style.setProperty('--r', `${Math.random() * 900 - 450}deg`);
+    c.style.animationDelay = `${Math.random() * 0.5}s`;
+    box.append(c);
+  }
+  document.body.append(box);
+  setTimeout(() => box.remove(), 3600);
+}
+
+/** Pill tabs. items: [{id, label}] */
+export function tabs(items, active, onPick) {
+  const el = h('div', { class: 'tabs', role: 'tablist' }, items.map(it =>
+    h('button', { role: 'tab', 'aria-selected': String(it.id === active), onclick: () => onPick(it.id) }, it.label)));
+  return el;
+}
+
+/** Stagger children entrance: sets --i on each element. */
+export function stagger(nodes) { nodes.forEach((n, i) => n && n.style && n.style.setProperty('--i', String(Math.min(i, 12)))); return nodes; }
+
+export const relTime = ts => {
+  const s = Math.round((Date.now() - ts) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  return `${Math.floor(s / 86400)} d ago`;
+};

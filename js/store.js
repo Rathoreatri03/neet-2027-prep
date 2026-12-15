@@ -1,53 +1,63 @@
-// All persistence lives in localStorage (this device only).
+// Per-user persistence in localStorage (this device), mirrored to the cloud via sync.js when configured.
 import { localDate, toast } from './ui.js';
+import { enqueue } from './sync.js';
 
-const KEY = 'neet27:data:v1';
-const ACTIVE = 'neet27:active:v1';
+let uid = 'local';
+const KEY = () => `neet27:data:v1:${uid}`;
+const ACTIVE = () => `neet27:active:v1:${uid}`;
 const PENDING = 'neet27:pending:v1';
 
-export const DEFAULT_EXAM_DATE = '2027-05-02'; // NEET is usually held on the first Sunday of May. Change it in Settings once NTA announces the date.
-
 const defaults = () => ({
-  version: 1,
-  profile: { name: '', examDate: DEFAULT_EXAM_DATE },
-  settings: { strict: true, maxStrikes: 3, fullscreen: true, camera: false },
+  version: 2,
   attempts: [],
   mistakes: {},
+  usage: {},        // { 'YYYY-MM-DD': seconds in app }
+  ticks: {},        // { 'YYYY-MM-DD': { '<task index>': true } }
+  logins: [],       // [timestamp]
+  oos: {},          // { '<Subject>::<Chapter>': true } chapters she marked out of syllabus
 });
 
-let state = load();
+let state = defaults();
 
-function load() {
+export function init(userId) {
+  uid = userId || 'local';
+  // one-time migration from the single-user v1 keys
+  const old = localStorage.getItem('neet27:data:v1');
+  if (old && !localStorage.getItem(KEY())) {
+    localStorage.setItem(KEY(), old);
+    const act = localStorage.getItem('neet27:active:v1');
+    if (act) localStorage.setItem(ACTIVE(), act);
+    localStorage.removeItem('neet27:data:v1');
+    localStorage.removeItem('neet27:active:v1');
+  }
+  state = load(KEY());
+}
+export const currentUid = () => uid;
+
+export function load(key) {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (!raw || typeof raw !== 'object') return defaults();
+    const raw = JSON.parse(localStorage.getItem(key) || 'null');
     const d = defaults();
-    return {
-      ...d, ...raw,
-      profile: { ...d.profile, ...(raw.profile || {}) },
-      settings: { ...d.settings, ...(raw.settings || {}) },
-      attempts: Array.isArray(raw.attempts) ? raw.attempts : [],
-      mistakes: raw.mistakes && typeof raw.mistakes === 'object' ? raw.mistakes : {},
-    };
+    if (!raw || typeof raw !== 'object') return d;
+    for (const k of Object.keys(d)) if (raw[k] != null && typeof raw[k] === typeof d[k]) d[k] = raw[k];
+    return d;
   } catch { return defaults(); }
 }
 
 function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
-  catch (e) { toast('Storage is full. Export a backup from Settings, then clear old data.', 'bad', 5000); return false; }
+  try { localStorage.setItem(KEY(), JSON.stringify(state)); return true; }
+  catch { toast('Storage is full. Ask your mentor to clear old data.', 'bad', 5000); return false; }
 }
 
 export const get = () => state;
 export function update(fn) { fn(state); persist(); return state; }
 
 // ---------- active test session ----------
-export function getActive() {
-  try { return JSON.parse(localStorage.getItem(ACTIVE) || 'null'); } catch { return null; }
-}
-export function setActive(s) { try { localStorage.setItem(ACTIVE, JSON.stringify(s)); } catch {} }
-export function clearActive() { localStorage.removeItem(ACTIVE); }
+export function getActive() { try { return JSON.parse(localStorage.getItem(ACTIVE()) || 'null'); } catch { return null; } }
+export function setActive(s) { try { localStorage.setItem(ACTIVE(), JSON.stringify(s)); } catch {} }
+export function clearActive() { localStorage.removeItem(ACTIVE()); }
 
-// ---------- a custom practice set waiting on the pre-start screen ----------
+// ---------- a custom practice set waiting on the start screen ----------
 export function setPending(p) { sessionStorage.setItem(PENDING, JSON.stringify(p)); }
 export function getPending() { try { return JSON.parse(sessionStorage.getItem(PENDING) || 'null'); } catch { return null; } }
 
@@ -56,110 +66,92 @@ export function addAttempt(attempt) {
   update(s => {
     s.attempts.push(attempt);
     attempt.questions.forEach((q, i) => {
+      if (attempt.oos?.[i]) return; // flagged out of syllabus: not a mistake
       const key = q.uid;
       const ans = attempt.answers[i];
       const correct = ans === q.correctIndex;
-      const skipped = ans == null;
       const bookmarked = !!attempt.bookmarks[i];
       let m = s.mistakes[key];
       if (!correct || bookmarked) {
         if (!m) m = s.mistakes[key] = { key, q, wrong: 0, skipped: 0, bookmarked: false, mastered: false, firstSeen: attempt.submittedAt };
-        m.q = q; // keep the freshest copy
-        if (!correct) { skipped ? m.skipped++ : m.wrong++; m.mastered = false; m.lastPick = ans; }
+        m.q = q;
+        if (!correct) { ans == null ? m.skipped++ : m.wrong++; m.mastered = false; m.lastPick = ans; }
         if (bookmarked) m.bookmarked = true;
         m.lastSeen = attempt.submittedAt;
       } else if (m) {
-        m.mastered = true; // answered right later → moves to "Mastered"
+        m.mastered = true;
         m.lastSeen = attempt.submittedAt;
       }
     });
   });
+  enqueue('attempt', attempt.id, attempt);
 }
 
-export function attemptsFor(dppId) { return state.attempts.filter(a => a.dppId === dppId); }
-export function attemptById(id) { return state.attempts.find(a => a.id === id); }
+export const attemptsFor = id => state.attempts.filter(a => a.dppId === id);
+export const attemptById = id => state.attempts.find(a => a.id === id);
+export const activeMistakeCount = () => Object.values(state.mistakes).filter(m => !m.mastered && (m.wrong || m.skipped)).length;
 
-export function activeMistakeCount() {
-  return Object.values(state.mistakes).filter(m => !m.mastered && (m.wrong || m.skipped)).length;
+// ---------- usage, logins, tasks, out-of-syllabus ----------
+export function addUsage(seconds) {
+  const d = localDate();
+  state.usage[d] = (state.usage[d] || 0) + seconds;
+  persist();
+  enqueue('usage', d, { date: d, seconds: state.usage[d] });
+}
+export function recordLogin() {
+  update(s => { s.logins.push(Date.now()); s.logins = s.logins.slice(-100); });
+  enqueue('login', '', { at: Date.now(), ua: navigator.userAgent.slice(0, 120) });
+}
+export function toggleTick(date, idx, total) {
+  update(s => {
+    const t = (s.ticks[date] ||= {});
+    if (t[idx]) delete t[idx]; else t[idx] = true;
+  });
+  enqueue('tasks', date, { date, done: Object.keys(state.ticks[date] || {}).map(Number), total });
+}
+export const isOos = (subject, chapter) => !!state.oos[`${subject}::${chapter}`];
+export function setOos(subject, chapter, on) {
+  update(s => { if (on) s.oos[`${subject}::${chapter}`] = true; else delete s.oos[`${subject}::${chapter}`]; });
+  enqueue('oos', 'chapters', { chapters: Object.keys(state.oos) });
 }
 
 // ---------- streak ----------
-export function streak() {
-  const days = new Set(state.attempts.map(a => localDate(new Date(a.submittedAt))));
-  const today = localDate();
-  const doneToday = days.has(today);
+export function streakOf(attempts) {
+  const days = new Set(attempts.map(a => localDate(new Date(a.submittedAt))));
+  const doneToday = days.has(localDate());
   const d = new Date();
   if (!doneToday) d.setDate(d.getDate() - 1);
   let current = 0;
   while (days.has(localDate(d))) { current++; d.setDate(d.getDate() - 1); }
-  // best streak
-  const sorted = [...days].sort();
   let best = 0, run = 0, prev = null;
-  for (const day of sorted) {
+  for (const day of [...days].sort()) {
     const t = new Date(day + 'T00:00:00');
     run = prev && Math.round((t - prev) / 86400000) === 1 ? run + 1 : 1;
     best = Math.max(best, run); prev = t;
   }
   return { current, best: Math.max(best, current), doneToday, days };
 }
+export const streak = () => streakOf(state.attempts);
 
-export function daysToExam() {
-  const t = new Date((state.profile.examDate || DEFAULT_EXAM_DATE) + 'T09:00:00');
-  return Math.max(0, Math.ceil((t - new Date()) / 86400000));
-}
-
-// ---------- backup ----------
-export function exportBackup() {
-  const blob = new Blob([JSON.stringify({ app: 'neet27-dpp', exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: 'application/json' });
+// ---------- backup (export only for students) ----------
+export function exportBackup(name = uid) {
+  const blob = new Blob([JSON.stringify({ app: 'neet27-dpp', user: uid, exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `neet27-backup-${localDate()}.json`;
+  a.download = `neet27-progress-${name}-${localDate()}.json`;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-const isStr = v => typeof v === 'string';
-function validQuestion(q) {
-  return q && isStr(q.uid) && isStr(q.question) && Array.isArray(q.options) && q.options.length === 4 && q.options.every(isStr)
-    && Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < 4 && isStr(q.subject);
-}
-
-/** Validates a backup file strictly before replacing local data. Throws on bad input. */
-export function importBackup(text) {
-  if (text.length > 4_500_000) throw new Error('File is too large.');
-  const parsed = JSON.parse(text);
-  const data = parsed?.app === 'neet27-dpp' ? parsed.data : null;
-  if (!data || !Array.isArray(data.attempts) || typeof data.mistakes !== 'object') throw new Error('This is not a NEET DPP backup file.');
-  for (const a of data.attempts) {
-    if (!isStr(a.id) || !Array.isArray(a.questions) || !a.questions.every(validQuestion) || !Array.isArray(a.answers) || !Number.isFinite(a.submittedAt)) {
-      throw new Error('Backup contains a damaged attempt.');
-    }
-  }
-  for (const m of Object.values(data.mistakes)) if (!validQuestion(m?.q)) throw new Error('Backup contains a damaged mistake entry.');
+/** Parse a progress file for the admin dashboard (read-only; never written into the student's storage). */
+export function parseBackup(text) {
+  if (text.length > 8_000_000) throw new Error('File is too large.');
+  const j = JSON.parse(text);
+  if (j?.app !== 'neet27-dpp' || !j.data || !Array.isArray(j.data.attempts)) throw new Error('This is not a NEET DPP progress file.');
   const d = defaults();
-  state = {
-    ...d,
-    profile: { ...d.profile, name: isStr(data.profile?.name) ? data.profile.name.slice(0, 40) : '', examDate: /^\d{4}-\d{2}-\d{2}$/.test(data.profile?.examDate) ? data.profile.examDate : d.profile.examDate },
-    settings: {
-      strict: data.settings?.strict !== false,
-      maxStrikes: [2, 3, 5].includes(data.settings?.maxStrikes) ? data.settings.maxStrikes : 3,
-      fullscreen: data.settings?.fullscreen !== false,
-      camera: !!data.settings?.camera,
-    },
-    attempts: data.attempts,
-    mistakes: data.mistakes,
-  };
-  persist();
-  return state;
+  for (const k of Object.keys(d)) if (j.data[k] != null && typeof j.data[k] === typeof d[k]) d[k] = j.data[k];
+  d.attempts = d.attempts.filter(a => a && typeof a.id === 'string' && Array.isArray(a.questions) && a.result);
+  return { user: j.user || 'imported', data: d };
 }
 
-export function resetAll() {
-  localStorage.removeItem(KEY);
-  localStorage.removeItem(ACTIVE);
-  sessionStorage.removeItem(PENDING);
-  state = defaults();
-}
-
-export function storageKB() {
-  return Math.round(((localStorage.getItem(KEY) || '').length + (localStorage.getItem(ACTIVE) || '').length) / 1024);
-}
+export function storageKB() { return Math.round(((localStorage.getItem(KEY()) || '').length) / 1024); }

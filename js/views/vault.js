@@ -1,130 +1,181 @@
-import { h, icon, emptyState, pct, shuffle, fill } from '../ui.js';
+import { h, icon, emptyState, pct, shuffle, tabs, toggle, openOverlay, toast, subjChip, stagger } from '../ui.js';
 import * as store from '../store.js';
 import { getAllQuestions, getIndex, getSyllabus } from '../api.js';
-import { dppRow } from './home.js';
 import { practiceDuration } from './prestart.js';
+import { downloadPdf, buildSyllabusSheet } from '../pdf.js';
 
-const SUBJECTS = ['All', 'Physics', 'Chemistry', 'Biology'];
-const DIFFS = ['All', 'Easy', 'Medium', 'Hard'];
-const COLOR = { Physics: '#38bdf8', Chemistry: '#fbbf24', Biology: '#34d399' };
+const COLOR = { Physics: 'var(--phy)', Chemistry: 'var(--chem)', Biology: 'var(--bio)' };
+let subject = 'Physics';
+let showExtra = true;
 
-// Filters persist for the browser session.
-const F = JSON.parse(sessionStorage.getItem('neet27:vaultFilter') || 'null') || { subject: 'All', chapter: '', topic: '', diff: 'All', count: 10 };
-
-export default async function vault(view) {
-  view.append(h('div', { class: 'mb-4 fade-up' },
-    h('h1', { class: 'text-2xl font-extrabold tracking-tight' }, 'Chapter Vault'),
-    h('p', { class: 'muted text-sm' }, 'Every DPP, saved by chapter and topic, for last-minute revision.')));
-
-  const [index, all, syllabus] = await Promise.all([getIndex(), getAllQuestions(), getSyllabus()]);
-  if (!all.length) { view.append(emptyState('archive', 'Vault is empty', 'DPPs will collect here as they are published.')); return; }
-
-  // attempted-question stats from history
-  const seen = new Map(); // uid -> {n, correct}
+function seenMap() {
+  const seen = new Map();
   for (const a of store.get().attempts) a.questions.forEach((q, i) => {
     const s = seen.get(q.uid) || { n: 0, correct: 0 };
     s.n++; if (a.answers[i] === q.correctIndex) s.correct++;
     seen.set(q.uid, s);
   });
+  return seen;
+}
 
-  const save = () => sessionStorage.setItem('neet27:vaultFilter', JSON.stringify(F));
-  const filtersBox = h('div', { class: 'card card-pad mb-4 space-y-3 fade-up' });
-  const results = h('div');
-  view.append(filtersBox, results);
+function startPractice(qs, title, topic, subjectLabel) {
+  const seen = seenMap();
+  const pool = [...shuffle(qs.filter(q => !seen.has(q.uid))), ...shuffle(qs.filter(q => seen.has(q.uid)))];
+  store.setPending({ kind: 'custom', title, topic, subjectLabel, questions: pool, durationMinutes: practiceDuration(pool.length) });
+  location.hash = '#/practice';
+}
 
-  function matches(q, ignore) {
-    return (F.subject === 'All' || q.subject === F.subject)
-      && (ignore === 'chapter' || !F.chapter || q.chapter === F.chapter)
-      && (ignore === 'topic' || !F.topic || q.topic === F.topic)
-      && (F.diff === 'All' || q.difficulty === F.diff);
-  }
+async function downloadSyllabus(syl, subjects, btn) {
+  btn.disabled = true;
+  try {
+    const chapters = subjects.flatMap(s => syl.subjects[s].filter(c => showExtra || c.status !== 'extra').map(c => ({ subject: s, chapter: c.name, topics: c.topics, extraTopics: showExtra ? c.extraTopics : [], ncert: c.ncert, extra: c.status === 'extra' })));
+    await downloadPdf(buildSyllabusSheet({ title: subjects.length > 1 ? 'NEET 2027 · Complete Syllabus' : `NEET 2027 · ${subjects[0]} Syllabus`, subtitle: 'Official NMC NEET-UG list + NCERT topics', chapters, note: syl.source }), `neet-syllabus-${subjects.length > 1 ? 'all' : subjects[0].toLowerCase()}.pdf`);
+    toast('Syllabus downloaded', 'ok');
+  } catch (e) { toast(e.message, 'bad'); } finally { btn.disabled = false; }
+}
 
-  function seg(options, value, onPick) {
-    const el = h('div', { class: 'seg' }, options.map(o => h('button', { 'aria-pressed': String(o === value), onclick: () => onPick(o) }, o)));
-    return el;
-  }
+function whatsNew(syl) {
+  const n = syl.neet2027 || {};
+  openOverlay({
+    kind: 'sheet',
+    content: h('div', null,
+      h('div', { class: 'text-4xl mb-2' }, '🗞️'),
+      h('h2', { class: 'text-xl font-extrabold pr-10' }, 'NEET 2027: what we know'),
+      h('p', { class: 'text-sm mt-2 leading-relaxed' }, n.summary || 'No official NEET 2027 syllabus notice yet.'),
+      h('p', { class: 'text-xs muted mt-3' }, `Checked ${n.checkedAt || ''}. Official 2027 change: ${n.officialChange ? 'YES' : 'not announced yet'}.`),
+      h('div', { class: 'mt-4 space-y-2' }, (n.claims || []).map((c, i) => h('div', { class: 'card px-3 py-2.5 fade-up', style: { '--i': i } },
+        h('div', { class: 'text-xs font-bold text-brand-300' }, `${c.source}${c.date ? ` · ${c.date}` : ''}`),
+        h('div', { class: 'text-sm mt-0.5' }, c.claim)))),
+      h('p', { class: 'text-xs muted mt-4' }, syl.source)),
+  });
+}
 
-  function render() {
-    save();
-    const chapters = [...new Set(all.filter(q => matches(q, 'chapter')).map(q => q.chapter))].sort();
+function practiceBuilder(all) {
+  const F = { subject: 'All', chapter: '', diff: 'All', count: 10 };
+  const box = h('div');
+  const ov = openOverlay({ kind: 'sheet', content: h('div', null, h('h2', { class: 'text-xl font-extrabold mb-1 pr-10' }, '🎯 Custom practice'), h('p', { class: 'text-sm muted mb-4' }, 'Pick what to revise. New questions come first.'), box) });
+  const render = () => {
+    const usable = all.filter(q => !store.isOos(q.subject, q.chapter));
+    const chapters = [...new Set(usable.filter(q => F.subject === 'All' || q.subject === F.subject).map(q => q.chapter))].sort();
     if (F.chapter && !chapters.includes(F.chapter)) F.chapter = '';
-    const topics = [...new Set(all.filter(q => matches(q, 'topic')).map(q => q.topic))].sort();
-    if (F.topic && !topics.includes(F.topic)) F.topic = '';
-
-    const chapterSel = h('select', { class: 'input text-sm', 'aria-label': 'Chapter', onchange: e => { F.chapter = e.target.value; F.topic = ''; render(); } },
-      h('option', { value: '' }, `All chapters (${chapters.length})`), chapters.map(c => h('option', { value: c, selected: c === F.chapter }, c)));
-    const topicSel = h('select', { class: 'input text-sm', 'aria-label': 'Topic', onchange: e => { F.topic = e.target.value; render(); } },
-      h('option', { value: '' }, `All topics (${topics.length})`), topics.map(t => h('option', { value: t, selected: t === F.topic }, t)));
-
-    fill(filtersBox, 
-      seg(SUBJECTS, F.subject, v => { F.subject = v; F.chapter = ''; F.topic = ''; render(); }),
-      h('div', { class: 'grid grid-cols-1 sm:grid-cols-2 gap-2' }, chapterSel, topicSel),
-      h('div', { class: 'flex items-center gap-2' }, h('span', { class: 'text-xs font-bold muted' }, 'Difficulty'), seg(DIFFS, F.diff, v => { F.diff = v; render(); })));
-
-    const qs = all.filter(q => matches(q));
-    const unattempted = qs.filter(q => !seen.has(q.uid)).length;
-    const counts = [5, 10, 20, 30].filter(c => c < qs.length);
-    if (!counts.includes(F.count) && F.count !== 0) F.count = counts.at(-1) || 0;
-
-    const countSeg = qs.length > 5 ? h('div', { class: 'flex items-center gap-2 mt-3' }, h('span', { class: 'text-xs font-bold text-white/80' }, 'How many?'),
-      h('div', { class: 'seg' }, [...counts, 0].map(c => h('button', { 'aria-pressed': String(F.count === c), onclick: () => { F.count = c; render(); } }, c === 0 ? `All ${qs.length}` : String(c))))) : null;
-
-    const startBtn = h('button', { class: 'btn bg-white text-ink-900 w-full mt-3', disabled: !qs.length }, icon('play', 'w-4 h-4'), 'Practise this set');
-    startBtn.addEventListener('click', () => {
-      // unattempted first, then the rest, randomised
-      const pool = [...shuffle(qs.filter(q => !seen.has(q.uid))), ...shuffle(qs.filter(q => seen.has(q.uid)))];
-      const chosen = F.count ? pool.slice(0, F.count) : pool;
-      const label = F.topic || F.chapter || (F.subject === 'All' ? 'All subjects' : F.subject);
-      store.setPending({
-        kind: 'custom', title: `Revision · ${label}`, topic: [F.subject !== 'All' ? F.subject : null, F.chapter, F.topic, F.diff !== 'All' ? F.diff : null].filter(Boolean).join(' › ') || 'Mixed revision',
-        subjectLabel: F.subject === 'All' ? 'Mixed' : F.subject, questions: chosen, durationMinutes: practiceDuration(chosen.length),
-      });
-      location.hash = '#/practice';
-    });
-
-    const dpps = index.filter(d => qs.some(q => q.dppId === d.id));
-
-    fill(results, 
-      h('div', { class: 'hero p-4 mb-4 fade-up' },
-        h('div', { class: 'flex items-end justify-between' },
-          h('div', null, h('div', { class: 'text-3xl font-extrabold' }, String(qs.length)), h('div', { class: 'text-xs font-bold text-white/75' }, 'questions match')),
-          h('div', { class: 'text-right text-xs font-bold text-white/80' }, `${unattempted} never attempted`, h('br'), `${qs.length - unattempted} practised`)),
-        countSeg, startBtn),
-      dpps.length ? h('div', { class: 'section-title' }, `DPPs in this filter (${dpps.length})`) : null,
-      h('div', { class: 'space-y-2' }, dpps.map(dppRow)),
-      coverage());
-  }
-
-  function coverage() {
-    const subjects = F.subject === 'All' ? ['Physics', 'Chemistry', 'Biology'] : [F.subject];
-    return h('div', null,
-      h('div', { class: 'section-title' }, 'Syllabus coverage'),
-      h('p', { class: 'text-xs muted -mt-1 mb-3' }, syllabus.source),
-      subjects.map(sub => {
-        const chapters = syllabus.subjects[sub];
-        const rows = chapters.map(ch => {
-          const qs = all.filter(q => q.subject === sub && q.chapter === ch.name);
-          const done = qs.filter(q => seen.has(q.uid));
-          const correct = done.reduce((n, q) => n + (seen.get(q.uid).correct > 0 ? 1 : 0), 0);
-          return { ch, qs, done, correct };
-        });
-        const practised = rows.filter(r => r.done.length).length;
-        const details = h('details', { class: 'card mb-2 overflow-hidden' },
-          h('summary', { class: 'px-4 py-3 cursor-pointer list-none' },
-            h('div', { class: 'flex items-center justify-between mb-2' },
-              h('span', { class: 'font-extrabold', style: { color: COLOR[sub] } }, sub),
-              h('span', { class: 'text-xs font-bold muted' }, `${practised}/${chapters.length} chapters practised ▾`)),
-            h('div', { class: 'bar' }, h('i', { style: { width: `${pct(practised, chapters.length)}%`, background: COLOR[sub] } }))),
-          h('div', { class: 'px-4 pb-3 divide-y divide-white/5' }, rows.map(r => h('button', {
-            class: 'w-full flex items-center gap-2 py-2 text-left text-sm',
-            onclick: () => { if (!r.qs.length) return; F.subject = sub; F.chapter = r.ch.name; F.topic = ''; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
-          },
-          h('span', { class: `w-2 h-2 rounded-full flex-none ${r.done.length ? 'bg-emerald-400' : r.qs.length ? 'bg-amber-400' : 'bg-white/15'}` }),
-          h('span', { class: `flex-1 ${r.qs.length ? '' : 'text-slate-500'}` }, r.ch.name, h('span', { class: 'text-[0.65rem] muted ml-1' }, `· Class ${r.ch.class}`)),
-          h('span', { class: 'text-xs muted tabular' }, r.qs.length ? `${r.done.length}/${r.qs.length}` : 'soon')))));
-        return details;
-      }));
-  }
-
+    const qs = usable.filter(q => (F.subject === 'All' || q.subject === F.subject) && (!F.chapter || q.chapter === F.chapter) && (F.diff === 'All' || q.difficulty === F.diff));
+    const n = F.count ? Math.min(F.count, qs.length) : qs.length;
+    box.replaceChildren(
+      tabs(['All', 'Physics', 'Chemistry', 'Biology'].map(x => ({ id: x, label: x })), F.subject, v => { F.subject = v; render(); }),
+      h('select', { class: 'input mt-3', onchange: e => { F.chapter = e.target.value; render(); } }, h('option', { value: '' }, `All chapters (${chapters.length})`), chapters.map(c => h('option', { value: c, selected: c === F.chapter }, c))),
+      h('div', { class: 'mt-3' }, tabs(['All', 'Easy', 'Medium', 'Hard'].map(x => ({ id: x, label: x })), F.diff, v => { F.diff = v; render(); })),
+      h('div', { class: 'mt-3' }, tabs([5, 10, 20, 0].map(x => ({ id: x, label: x ? `${x} Qs` : 'All' })), F.count, v => { F.count = v; render(); })),
+      h('button', { class: 'btn btn-primary w-full mt-5', disabled: !qs.length, onclick: () => {
+        ov.close();
+        startPractice(qs.slice(0, n || qs.length), `Revision · ${F.chapter || F.subject}`, [F.subject, F.chapter, F.diff !== 'All' ? F.diff : ''].filter(Boolean).join(' › '), F.subject === 'All' ? 'Mixed' : F.subject);
+      } }, icon('play', 'w-4 h-4'), qs.length ? `Start ${n} questions` : 'No questions match yet'));
+  };
   render();
+}
+
+export default async function vault(view) {
+  const [syl, all] = await Promise.all([getSyllabus(), getAllQuestions()]);
+  const seen = seenMap();
+
+  view.append(h('div', { class: 'flex flex-wrap items-end justify-between gap-3 mb-4 fade-up' },
+    h('div', null,
+      h('h1', { class: 'text-2xl lg:text-3xl font-extrabold tracking-tight' }, 'Chapter Vault'),
+      h('p', { class: 'muted text-sm' }, 'The full NEET syllabus, chapter by chapter. ', h('b', { class: 'text-brand-300' }, 'NCERT-based.'))),
+    h('div', { class: 'flex gap-2' },
+      h('button', { class: 'btn btn-ghost py-2 text-sm', onclick: () => whatsNew(syl) }, '🗞️ NEET 2027'),
+      h('button', { class: 'btn btn-primary py-2 text-sm', onclick: () => practiceBuilder(all) }, icon('play', 'w-4 h-4'), 'Custom practice'))));
+
+  const body = h('div');
+  view.append(body);
+  const render = () => {
+    const chapters = syl.subjects[subject].map((c, idx) => ({ ...c, idx })).filter(c => showExtra || c.status !== 'extra');
+    const core = syl.subjects[subject].filter(c => c.status !== 'extra' && !store.isOos(subject, c.name));
+    const practised = core.filter(c => all.some(q => q.subject === subject && q.chapter === c.name && seen.has(q.uid))).length;
+    const dlSub = h('button', { class: 'btn btn-ghost py-2 text-sm' }, icon('download', 'w-4 h-4'), `${subject} PDF`);
+    dlSub.addEventListener('click', () => downloadSyllabus(syl, [subject], dlSub));
+    const dlAll = h('button', { class: 'btn btn-ghost py-2 text-sm' }, icon('download', 'w-4 h-4'), 'Full syllabus PDF');
+    dlAll.addEventListener('click', () => downloadSyllabus(syl, ['Physics', 'Chemistry', 'Biology'], dlAll));
+
+    body.replaceChildren(
+      h('div', { class: 'grid lg:grid-cols-3 gap-4 items-start' },
+        h('div', { class: 'space-y-3 lg:sticky lg:top-8' },
+          tabs(['Physics', 'Chemistry', 'Biology'].map(x => ({ id: x, label: x })), subject, v => { subject = v; render(); }),
+          h('div', { class: 'card card-pad fade-up' },
+            h('div', { class: 'flex items-center justify-between mb-2' }, h('span', { class: 'font-extrabold', style: { color: COLOR[subject] } }, subject), h('span', { class: 'text-xs font-bold muted' }, `${practised}/${core.length} chapters practised`)),
+            h('div', { class: 'bar' }, h('i', { style: { width: `${pct(practised, core.length)}%`, background: COLOR[subject] } })),
+            h('div', { class: 'grid grid-cols-3 gap-2 mt-4 text-center' },
+              [['Chapters', core.length], ['Topics', core.reduce((n, c) => n + c.topics.length, 0)], ['Questions', all.filter(q => q.subject === subject).length]].map(([k, v]) =>
+                h('div', { class: 'rounded-2xl bg-white/5 py-2' }, h('div', { class: 'font-extrabold text-lg' }, String(v)), h('div', { class: 'text-[0.65rem] uppercase tracking-wider muted font-bold' }, k)))),
+            h('label', { class: 'flex items-center justify-between gap-3 mt-4 text-sm font-semibold' }, h('span', null, 'Show extra chapters', h('span', { class: 'block text-xs muted font-normal' }, 'NCERT chapters outside the official NMC list')), toggle(showExtra, v => { showExtra = v; render(); }, 'Show extra')),
+            h('div', { class: 'grid grid-cols-2 gap-2 mt-4' }, dlSub, dlAll)),
+          h('p', { class: 'text-[0.7rem] muted leading-relaxed px-1' }, syl.source)),
+        h('div', { class: 'lg:col-span-2 space-y-2' }, stagger(chapters.map((c, i) => {
+          const qs = all.filter(q => q.subject === subject && q.chapter === c.name);
+          const done = qs.filter(q => seen.has(q.uid)).length;
+          const oos = store.isOos(subject, c.name);
+          return h('a', { href: `#/vault/${subject}/${c.idx}`, class: `card px-4 py-3 flex items-center gap-3 tap fade-up ${oos ? 'opacity-50' : ''}` },
+            h('div', { class: 'w-10 h-10 flex-none rounded-2xl grid place-items-center font-extrabold text-sm', style: { background: 'rgb(var(--line) / .06)', color: COLOR[subject] } }, String(i + 1)),
+            h('div', { class: 'flex-1 min-w-0' },
+              h('div', { class: 'font-bold leading-snug' }, c.name),
+              h('div', { class: 'flex items-center gap-1.5 flex-wrap mt-1' },
+                h('span', { class: 'chip chip-soft' }, `Class ${c.class}`),
+                h('span', { class: 'text-xs muted' }, `${c.topics.length} topics`),
+                c.status === 'extra' ? h('span', { class: 'chip bg-amber-500/15 text-amber-300' }, 'Extra') : null,
+                oos ? h('span', { class: 'chip bg-rose-500/15 text-rose-300' }, 'Out of syllabus') : null)),
+            h('div', { class: 'text-right flex-none' },
+              h('div', { class: `text-xs font-extrabold ${qs.length ? 'text-emerald-300' : 'muted'}` }, qs.length ? `${done}/${qs.length} Qs` : 'Qs soon'),
+              icon('right', 'w-4 h-4 muted ml-auto mt-1')));
+        })))));
+  };
+  render();
+}
+
+export async function chapterPage(view, subj, idxStr) {
+  const [syl, all, index] = await Promise.all([getSyllabus(), getAllQuestions(), getIndex()]);
+  const list = syl.subjects[subj];
+  const idx = Number(idxStr);
+  const c = list?.[idx];
+  if (!c) { view.append(emptyState('book', 'Chapter not found', '', h('a', { href: '#/vault', class: 'btn btn-ghost' }, 'Back'))); return; }
+  const num = list.slice(0, idx + 1).filter(x => showExtra || x.status !== 'extra').length;
+  const qs = all.filter(q => q.subject === subj && q.chapter === c.name);
+  const seen = seenMap();
+  const papers = [...index.dpps, ...index.exams].filter(p => (p.chapters || []).includes(c.name));
+
+  view.append(h('a', { href: '#/vault', class: 'inline-flex items-center gap-1 text-sm font-bold muted mb-3' }, icon('left', 'w-4 h-4'), 'Syllabus'));
+  const oosSwitch = toggle(store.isOos(subj, c.name), v => { store.setOos(subj, c.name, v); toast(v ? 'Marked out of syllabus: excluded from practice and coverage' : 'Back in your syllabus', 'ok'); }, 'Out of syllabus');
+  const dl = h('button', { class: 'btn btn-ghost py-2.5 text-sm' }, icon('download', 'w-4 h-4'), 'Chapter PDF');
+  dl.addEventListener('click', async () => {
+    dl.disabled = true;
+    try { await downloadPdf(buildSyllabusSheet({ title: `${c.name} · Syllabus`, subtitle: subj, chapters: [{ subject: subj, chapter: c.name, topics: c.topics, extraTopics: c.extraTopics, ncert: c.ncert, extra: c.status === 'extra' }] }), `${c.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`); }
+    catch (e) { toast(e.message, 'bad'); } finally { dl.disabled = false; }
+  });
+
+  view.append(h('div', { class: 'hero p-5 lg:p-7 mb-4 fade-up' },
+    h('div', { class: 'flex gap-1.5 flex-wrap mb-2' }, subjChip(subj), h('span', { class: 'chip bg-white/15 text-white' }, `Class ${c.class}`), h('span', { class: 'chip bg-white/15 text-white' }, 'NCERT-based'), c.status === 'extra' ? h('span', { class: 'chip bg-amber-400/30 text-white' }, 'Extra chapter') : null),
+    h('h1', { class: 'text-2xl lg:text-3xl font-extrabold leading-tight' }, `${num}. ${c.name}`),
+    h('p', { class: 'text-white/80 text-sm mt-2' }, (c.ncert || []).join(' · ')),
+    c.note ? h('p', { class: 'text-white/80 text-xs mt-2' }, `ℹ️ ${c.note}`) : null,
+    h('div', { class: 'grid grid-cols-3 gap-2 mt-4' },
+      [['Topics', c.topics.length], ['Questions', qs.length], ['Practised', qs.filter(q => seen.has(q.uid)).length]].map(([k, v]) =>
+        h('div', { class: 'hero-stat' }, h('div', { class: 'text-lg font-extrabold' }, String(v)), h('div', { class: 'text-[0.62rem] uppercase tracking-wider text-white/75 font-bold' }, k))))));
+
+  const left = h('div', { class: 'lg:col-span-2 space-y-4' });
+  const right = h('div', { class: 'space-y-3' });
+  view.append(h('div', { class: 'grid lg:grid-cols-3 gap-4 items-start' }, left, right));
+
+  left.append(h('div', { class: 'card card-pad fade-up' },
+    h('h3', { class: 'font-extrabold mb-3' }, '📚 Topics (index)'),
+    h('ol', { class: 'space-y-1.5' }, stagger(c.topics.map((t, j) => h('li', { class: 'flex gap-3 items-start p-2 rounded-xl fade-up', style: { background: 'rgb(var(--line) / .03)' } },
+      h('span', { class: 'text-xs font-extrabold tabular text-brand-300 w-10 flex-none pt-0.5' }, `${num}.${j + 1}`),
+      h('span', { class: 'text-sm leading-relaxed' }, t))))),
+    c.extraTopics?.length ? [h('h4', { class: 'font-extrabold text-sm mt-5 mb-2 text-amber-300' }, '➕ Extra topics (NCERT, outside the official list)'),
+      h('ul', { class: 'space-y-1' }, c.extraTopics.map(t => h('li', { class: 'text-sm muted flex gap-2' }, h('span', null, '•'), t)))] : null));
+
+  right.append(
+    h('div', { class: 'card card-pad space-y-3 fade-up' },
+      h('button', { class: 'btn btn-primary w-full', disabled: !qs.length, onclick: () => startPractice(qs, `Chapter · ${c.name}`, c.name, subj) }, icon('play', 'w-4 h-4'), qs.length ? `Practise ${qs.length} questions` : 'No questions yet'),
+      dl,
+      h('label', { class: 'flex items-center justify-between gap-3 text-sm font-semibold pt-2' }, h('span', null, 'Mark out of syllabus', h('span', { class: 'block text-xs muted font-normal' }, 'Excluded from practice sets and coverage')), oosSwitch)),
+    papers.length ? h('div', { class: 'card card-pad fade-up' }, h('h3', { class: 'font-extrabold mb-2 text-sm' }, 'Appears in'),
+      h('div', { class: 'space-y-1.5' }, papers.map(p => h('a', { href: `#/${p.kind === 'exam' ? 'exam' : 'dpp'}/${p.id}`, class: 'flex items-center gap-2 text-sm p-2 rounded-xl bg-white/5' }, p.kind === 'exam' ? '🏆' : '📝', h('span', { class: 'truncate flex-1' }, p.title), icon('right', 'w-4 h-4 muted'))))) : null);
 }

@@ -28,7 +28,8 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp -r index.html icon.svg manifest.webmanifest .nojekyll css js data _site/
+          cp -r index.html icon.svg manifest.webmanifest .nojekyll css js data config _site/
+          mkdir -p _site/docs && cp docs/AI_PROMPT.md _site/docs/
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
