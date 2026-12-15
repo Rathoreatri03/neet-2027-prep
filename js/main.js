@@ -25,7 +25,7 @@ const routes = [
   ['dpps', /^#\/dpps$/, dpps],
   ['exams', /^#\/exams$/, exams],
   ['vault', /^#\/vault$/, vault],
-  ['chapter', /^#\/vault\/(Physics|Chemistry|Biology)\/(\d+)$/, chapterPage],
+  ['chapter', /^#\/vault\/(Physics|Chemistry|Biology)\/([^/]+)$/, chapterPage],
   ['mistakes', /^#\/mistakes$/, mistakes],
   ['settings', /^#\/settings$/, settings],
   ['paper', /^#\/(dpp|exam)\/([a-z0-9-]+)$/, prestartPaper],
@@ -232,7 +232,7 @@ async function refreshData(force = false) {
   if ((before !== after && ['today', 'dpps', 'exams'].includes(current)) || (remarked && ['today', 'dpps', 'exams', 'result', 'mistakes'].includes(current))) route();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); });
-setInterval(() => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); }, 5 * 60000);
+setInterval(() => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); }, 2 * 60000); // also how fast a "Ring now" alarm arrives
 
 // Home-screen app on phones that draw it under the status bar but report no safe area (some Android versions):
 // keep the top bar below the clock/battery so its buttons stay tappable.

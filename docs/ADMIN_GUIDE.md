@@ -162,3 +162,10 @@ The first time sync is on, her phone also uploads everything she did before, so 
 
 ## 8. Honest limits
 This is a free static website. The login keeps the app private in normal use, but the question files are public JSON in a public repo. Do not put anything secret in them.
+
+## Dashboard, study log and study alarms
+
+- **Dashboard** is per student, in tabs: **Overview** (today's task, what she studied today, score trend, time in app, subject accuracy), **Weak spots** (weakest topics/chapters and every question she got wrong, with her answer and the correct one), **Tests**, **Study log**, **Activity**. The 📝 buttons open Create with those topics already ticked.
+- **Study log**: she ticks topics on Today (📖 Today's study → + Add topic, or her own custom topic) or ✓ in the Syllabus, then taps Submit. It shows under Study log; tap 📝 Make DPP to make a paper on it. In Controls → Daily tasks you can also add a "📖 Study topic" item.
+- **Out of syllabus per topic**: in the Syllabus chapter page she can 🚩 one topic, not only the whole chapter.
+- **Study alarms** (Controls → Students → pick her → ⏰ Study alarms): pick a ready-made line or write your own, then **🔔 Ring now** or **+ Daily alarm** (time + days). Save & publish. Her phone rings (sound, vibration, big pop-up with "I'm studying now" / "Snooze 10 min") while the app is open or in the background; if the app was closed, it rings when she opens it (up to 1 hour late). Ring now reaches her within about 2–3 minutes of publishing. Never during a test.

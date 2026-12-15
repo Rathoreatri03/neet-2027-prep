@@ -13,8 +13,8 @@
 const ADMIN_KEY_SHA256 = 'PASTE_YOUR_ADMIN_KEY_SHA256_HERE';
 const MAX_BODY = 900000;          // bytes per request
 const CELL = 45000;               // Sheets cell limit is 50k characters
-const TYPES = ['attempt', 'usage', 'login', 'tasks', 'oos', 'activity', 'now'];
-const MINE = ['attempt', 'usage', 'login', 'tasks', 'oos']; // what her other devices download
+const TYPES = ['attempt', 'usage', 'login', 'tasks', 'oos', 'activity', 'now', 'study'];
+const MINE = ['attempt', 'usage', 'login', 'tasks', 'oos', 'study']; // what her other devices download
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();

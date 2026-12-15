@@ -57,6 +57,7 @@ export function backfill(uid, data) {
   for (const [d, sec] of Object.entries(data.usage || {})) box.push({ type: 'usage', id: d, data: { date: d, seconds: sec }, t: Date.now() });
   for (const [d, t] of Object.entries(data.ticks || {})) box.push({ type: 'tasks', id: d, data: { date: d, done: Object.keys(t).map(Number) }, t: Date.now() });
   for (const at of (data.logins || []).slice(-30)) box.push({ type: 'login', id: '', data: { at }, t: at });
+  for (const [d, v] of Object.entries(data.study || {})) box.push({ type: 'study', id: d, data: { date: d, ...v }, t: Date.now() });
   if (Object.keys(data.oos || {}).length) box.push({ type: 'oos', id: 'chapters', data: { chapters: Object.keys(data.oos) }, t: Date.now() });
   try { localStorage.setItem(key, JSON.stringify(box)); localStorage.setItem(BACKFILL(uid), mark); } catch {}
   uidRef = prev || uid;

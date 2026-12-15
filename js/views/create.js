@@ -17,6 +17,26 @@ const mix = n => { const e = Math.round(n * 0.33), hd = Math.round(n * 0.27); re
 const duration = n => Math.max(5, Math.ceil(n * (kind === 'exam' ? 1 : 1.3)));
 export const UPLOAD_DRAFT = 'neet27:uploadDraft';
 
+/**
+ * Open Create with these topics ticked (from the dashboard: what she studied, or where she is weak).
+ * items: [{ s, c, t, custom? }]; custom topics (not in the syllabus) go into the extra instructions.
+ */
+export function prefillCreate(items, note = '') {
+  sel.clear();
+  const custom = [];
+  for (const x of items) {
+    if (x.custom || !x.c || x.c === 'Custom') { custom.push(`${x.t}${x.s ? ` (${x.s})` : ''}`); continue; }
+    const k = `${x.s}::${x.c}`;
+    if (!sel.has(k)) sel.set(k, new Set());
+    if (x.t && x.t !== x.c) sel.get(k).add(x.t);
+  }
+  const first = items.find(x => !x.custom && x.s);
+  if (first) subjTab = first.s;
+  kind = 'dpp'; form.date = localDate(); form.title = ''; form.id = '';
+  form.extra = [note, custom.length ? `Also cover these topics she studied: ${custom.join('; ')}.` : ''].filter(Boolean).join('\n');
+  location.hash = '#/admin/create';
+}
+
 function selection() {
   return [...sel.entries()].map(([k, topics]) => { const [subject, chapter] = k.split('::'); return { subject, chapter, topics: [...topics] }; });
 }

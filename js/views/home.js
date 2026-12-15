@@ -5,6 +5,7 @@ import { getConfig, examDate, texts, goalsFor, quoteFor, personalize, cheerFor, 
 import { session } from '../auth.js';
 import { todayTask } from '../tasks.js';
 import { dayLog } from '../daylog.js';
+import { studyCard } from './study.js';
 
 const daysTo = iso => Math.max(0, Math.ceil((new Date(iso + 'T09:00:00') - new Date()) / 86400000));
 
@@ -56,7 +57,11 @@ export function taskList(task, onChange) {
     const check = h('span', { class: `check ${it.done ? 'on' : ''}` }, it.done ? icon('check', 'w-4 h-4') : null);
     const body = h('div', { class: 'flex-1 min-w-0' },
       h('div', { class: `font-bold text-sm ${it.done ? 'line-through muted' : ''}` }, it.label),
-      it.kind !== 'todo' ? h('div', { class: 'text-xs muted' }, `${it.kind === 'exam' ? '🏆 Exam' : '📝 DPP'} · ${it.paper.questionCount} Qs · ${it.paper.durationMinutes} min${it.best ? ` · best ${it.best.result.score}/${it.best.result.max}` : ''}`) : null);
+      it.kind === 'study' ? h('div', { class: 'text-xs muted' }, `${it.sub} · tap ✓ when studied`) : it.kind !== 'todo' ? h('div', { class: 'text-xs muted' }, `${it.kind === 'exam' ? '🏆 Exam' : '📝 DPP'} · ${it.paper.questionCount} Qs · ${it.paper.durationMinutes} min${it.best ? ` · best ${it.best.result.score}/${it.best.result.max}` : ''}`) : null);
+    if (it.kind === 'study') {
+      const tick = h('button', { type: 'button', class: 'flex-none', 'aria-label': it.done ? 'Mark not studied' : 'Mark studied', onclick: () => { store.toggleStudy(task.date, it.study, !it.done); onChange?.(); } }, check);
+      return h('div', { class: 'flex items-center gap-3 p-3 rounded-2xl bg-white/5 fade-up', style: { '--i': k } }, tick, h('a', { href: it.href, class: 'flex-1 min-w-0 flex items-center gap-2 tap' }, body, icon('right', 'w-4 h-4 muted')));
+    }
     const row = it.kind === 'todo'
       ? h('button', { class: 'w-full text-left flex items-center gap-3 p-3 rounded-2xl bg-white/5 tap fade-up', style: { '--i': k }, onclick: () => { if (it.missing) return; store.toggleTick(task.date, it.i, task.items.length); onChange?.(); } }, check, body)
       : h('a', { href: it.href, class: 'flex items-center gap-3 p-3 rounded-2xl bg-white/5 tap fade-up', style: { '--i': k } }, check, body, icon('right', 'w-4 h-4 muted'));
@@ -146,6 +151,9 @@ export default async function home(view) {
     left.append(h('div', { class: 'hero p-5 fade-up' }, h('p', { class: 'font-bold' }, '🌿 ', T.noTask), goalBox,
       index.dpps[0] ? h('a', { href: `#/dpp/${index.dpps[0].id}`, class: 'btn bg-white/20 text-white mt-4' }, icon('play', 'w-4 h-4'), 'Latest DPP') : null));
   }
+
+  // ---------- 3b. what she studied today (sent to the mentor)
+  if (me && !me.open) right.append(studyCard(today, () => { if (task?.items.some(it => it.kind === 'study')) dispatchEvent(new HashChangeEvent('hashchange')); }));
 
   // ---------- 4. compact progress + next exam
   const stat = (emoji, value, label) => h('div', { class: 'text-center flex-1' }, h('div', { class: 'text-xl font-extrabold tabular' }, `${emoji} ${value}`), h('div', { class: 'text-[0.68rem] font-bold muted uppercase tracking-wide mt-0.5 whitespace-nowrap' }, label));

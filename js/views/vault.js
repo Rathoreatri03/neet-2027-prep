@@ -1,4 +1,4 @@
-import { h, icon, emptyState, pct, shuffle, tabs, toggle, openOverlay, toast, subjChip, stagger, dropdown } from '../ui.js';
+import { h, icon, emptyState, pct, shuffle, tabs, toggle, openOverlay, toast, subjChip, stagger, dropdown, localDate } from '../ui.js';
 import * as store from '../store.js';
 import { getAllQuestions, getIndex, getSyllabus } from '../api.js';
 import { practiceDuration } from './prestart.js';
@@ -55,7 +55,7 @@ function practiceBuilder(all) {
   const box = h('div');
   const ov = openOverlay({ kind: 'sheet', content: h('div', null, h('h2', { class: 'text-xl font-extrabold mb-1 pr-10' }, '🎯 Custom practice'), h('p', { class: 'text-sm muted mb-4' }, 'Pick what to revise. New questions come first.'), box) });
   const render = () => {
-    const usable = all.filter(q => !store.isOos(q.subject, q.chapter));
+    const usable = all.filter(q => !store.isQuestionOos(q));
     const chapters = [...new Set(usable.filter(q => F.subject === 'All' || q.subject === F.subject).map(q => q.chapter))].sort();
     if (F.chapter && !chapters.includes(F.chapter)) F.chapter = '';
     const qs = usable.filter(q => (F.subject === 'All' || q.subject === F.subject) && (!F.chapter || q.chapter === F.chapter) && (F.diff === 'All' || q.difficulty === F.diff));
@@ -123,7 +123,7 @@ export default async function vault(view) {
                 h('span', { class: 'chip chip-soft' }, `Class ${c.class}`),
                 h('span', { class: 'text-xs muted' }, `${c.topics.length} topics`),
                 c.status === 'extra' ? h('span', { class: 'chip bg-amber-500/15 text-amber-300' }, 'Extra') : null,
-                oos ? h('span', { class: 'chip bg-rose-500/15 text-rose-300' }, 'Out of syllabus') : null)),
+                oos ? h('span', { class: 'chip bg-rose-500/15 text-rose-300' }, 'Out of syllabus') : (() => { const n = c.topics.filter(t => store.isTopicOos(subject, c.name, t)).length; return n ? h('span', { class: 'chip bg-rose-500/10 text-rose-300' }, `${n} topic${n > 1 ? 's' : ''} out`) : null; })())),
             h('div', { class: 'text-right flex-none' },
               h('div', { class: `text-xs font-extrabold ${qs.length ? 'text-emerald-300' : 'muted'}` }, qs.length ? `${done}/${qs.length} Qs` : 'Qs soon'),
               icon('right', 'w-4 h-4 muted ml-auto mt-1')));
@@ -135,7 +135,7 @@ export default async function vault(view) {
 export async function chapterPage(view, subj, idxStr) {
   const [syl, all, index] = await Promise.all([getSyllabus(), getAllQuestions(), getIndex()]);
   const list = syl.subjects[subj];
-  const idx = Number(idxStr);
+  let idx = /^\d+$/.test(idxStr) ? Number(idxStr) : (list || []).findIndex(x => x.name === decodeURIComponent(idxStr));
   const c = list?.[idx];
   if (!c) { view.append(emptyState('book', 'Chapter not found', '', h('a', { href: '#/vault', class: 'btn btn-ghost' }, 'Back'))); return; }
   const num = list.slice(0, idx + 1).filter(x => showExtra || x.status !== 'extra').length;
@@ -144,7 +144,7 @@ export async function chapterPage(view, subj, idxStr) {
   const papers = [...index.dpps, ...index.exams].filter(p => (p.chapters || []).includes(c.name));
 
   view.append(h('a', { href: '#/vault', class: 'inline-flex items-center gap-1 text-sm font-bold muted mb-3' }, icon('left', 'w-4 h-4'), 'Syllabus'));
-  const oosSwitch = toggle(store.isOos(subj, c.name), v => { store.setOos(subj, c.name, v); toast(v ? 'Marked out of syllabus: excluded from practice and coverage' : 'Back in your syllabus', 'ok'); }, 'Out of syllabus');
+  const oosSwitch = toggle(store.isOos(subj, c.name), v => { store.setOos(subj, c.name, v); drawTopics(); toast(v ? 'Marked out of syllabus: excluded from practice and coverage' : 'Back in your syllabus', 'ok'); }, 'Out of syllabus');
   const dl = h('button', { class: 'btn btn-ghost py-2.5 text-sm' }, icon('download', 'w-4 h-4'), 'Chapter PDF');
   dl.addEventListener('click', async () => {
     dl.disabled = true;
@@ -165,11 +165,22 @@ export async function chapterPage(view, subj, idxStr) {
   const right = h('div', { class: 'space-y-3' });
   view.append(h('div', { class: 'grid lg:grid-cols-3 gap-4 items-start' }, left, right));
 
+  const today = localDate();
+  const topicList = h('ol', { class: 'space-y-1.5' });
+  const drawTopics = () => topicList.replaceChildren(...c.topics.map((t, j) => {
+    const done = store.studiedOnDay(today, subj, c.name, t), ever = store.studiedEver(subj, c.name, t);
+    const out = store.isTopicOos(subj, c.name, t), chOut = store.isOos(subj, c.name);
+    return h('li', { class: `flex gap-2 items-center p-2 rounded-xl ${out ? 'opacity-60' : ''}`, style: { background: 'rgb(var(--line) / .03)' } },
+      h('span', { class: 'text-xs font-extrabold tabular text-brand-300 w-10 flex-none' }, `${num}.${j + 1}`),
+      h('span', { class: `text-sm leading-relaxed flex-1 min-w-0 break-words ${out ? 'line-through' : ''}` }, t, ever && !done ? h('span', { class: 'text-[0.66rem] text-emerald-400 font-bold ml-1.5 whitespace-nowrap' }, '✓ studied before') : null),
+      h('button', { type: 'button', class: `topic-btn ${done ? 'on-ok' : ''}`, 'aria-pressed': String(done), 'aria-label': `${done ? 'Untick' : 'Tick'} ${t} as studied today`, onclick: () => { store.toggleStudy(today, { s: subj, c: c.name, t }); drawTopics(); toast(done ? 'Removed from today' : 'Ticked for today ✓', done ? '' : 'ok', 1600); } }, icon('check', 'w-4 h-4')),
+      h('button', { type: 'button', class: `topic-btn ${out ? 'on-bad' : ''}`, disabled: chOut, title: chOut ? 'The whole chapter is out of syllabus' : '', 'aria-pressed': String(out), 'aria-label': `${t}: ${out ? 'back in syllabus' : 'out of syllabus'}`, onclick: () => { store.setTopicOos(subj, c.name, t, !out); drawTopics(); toast(!out ? '🚩 Topic out of syllabus: left out of practice' : 'Topic back in your syllabus', 'ok', 2000); } }, '🚩'));
+  }));
+  drawTopics();
   left.append(h('div', { class: 'card card-pad fade-up' },
     h('h3', { class: 'font-extrabold mb-3' }, '📚 Topics (index)'),
-    h('ol', { class: 'space-y-1.5' }, stagger(c.topics.map((t, j) => h('li', { class: 'flex gap-3 items-start p-2 rounded-xl fade-up', style: { background: 'rgb(var(--line) / .03)' } },
-      h('span', { class: 'text-xs font-extrabold tabular text-brand-300 w-10 flex-none pt-0.5' }, `${num}.${j + 1}`),
-      h('span', { class: 'text-sm leading-relaxed' }, t))))),
+    h('p', { class: 'text-xs muted -mt-2 mb-3' }, 'Tap ✓ when you study a topic today (your mentor sees it). 🚩 marks just that topic out of syllabus.'),
+    topicList,
     c.extraTopics?.length ? [h('h4', { class: 'font-extrabold text-sm mt-5 mb-2 text-amber-300' }, '➕ Extra topics (NCERT, outside the official list)'),
       h('ul', { class: 'space-y-1' }, c.extraTopics.map(t => h('li', { class: 'text-sm muted flex gap-2' }, h('span', null, '•'), t)))] : null));
 
@@ -177,7 +188,7 @@ export async function chapterPage(view, subj, idxStr) {
     h('div', { class: 'card card-pad space-y-3 fade-up' },
       h('button', { class: 'btn btn-primary w-full', disabled: !qs.length, onclick: () => startPractice(qs, `Chapter · ${c.name}`, c.name, subj) }, icon('play', 'w-4 h-4'), qs.length ? `Practise ${qs.length} questions` : 'No questions yet'),
       dl,
-      h('label', { class: 'flex items-center justify-between gap-3 text-sm font-semibold pt-2' }, h('span', null, 'Mark out of syllabus', h('span', { class: 'block text-xs muted font-normal' }, 'Excluded from practice sets and coverage')), oosSwitch)),
+      h('label', { class: 'flex items-center justify-between gap-3 text-sm font-semibold pt-2' }, h('span', null, 'Mark out of syllabus', h('span', { class: 'block text-xs muted font-normal' }, 'The whole chapter. For single topics use 🚩 next to each topic.')), oosSwitch)),
     papers.length ? h('div', { class: 'card card-pad fade-up' }, h('h3', { class: 'font-extrabold mb-2 text-sm' }, 'Appears in'),
       h('div', { class: 'space-y-1.5' }, papers.map(p => h('a', { href: `#/${p.kind === 'exam' ? 'exam' : 'dpp'}/${p.id}`, class: 'flex items-center gap-2 text-sm p-2 rounded-xl bg-white/5' }, p.kind === 'exam' ? '🏆' : '📝', h('span', { class: 'truncate flex-1' }, p.title), icon('right', 'w-4 h-4 muted'))))) : null);
 }

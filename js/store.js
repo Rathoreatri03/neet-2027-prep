@@ -15,7 +15,8 @@ const defaults = () => ({
   usage: {},        // { 'YYYY-MM-DD': seconds in app }
   ticks: {},        // { 'YYYY-MM-DD': { '<task index>': true } }
   logins: [],       // [timestamp]
-  oos: {},          // { '<Subject>::<Chapter>': true } chapters she marked out of syllabus
+  oos: {},          // { '<Subject>::<Chapter>': true } chapters (or '<Subject>::<Chapter>::<Topic>' topics) she marked out of syllabus
+  study: {},        // { 'YYYY-MM-DD': { items: [{ s, c, t, custom? }], sent? } } topics she studied that day
   resetAt: 0,       // last admin "fresh start" this copy has applied (users[].resetAt in config)
 });
 
@@ -170,7 +171,7 @@ export function mergeRemote(rows, waiting = [], resetAt = 0) {
   const pend = new Set(waiting.map(x => `${x.type}|${x.id}`));
   let changed = false, retest = false;
   const s = state;
-  const lastTicks = {}; let lastOos = null;
+  const lastTicks = {}, lastStudy = {}; let lastOos = null;
   for (const r of rows) {
     const x = r.data || {};
     if ((Date.parse(r.ts) || 0) < resetAt) continue; // before the mentor's last "fresh start"
@@ -182,11 +183,17 @@ export function mergeRemote(rows, waiting = [], resetAt = 0) {
     else if (r.type === 'login' && +x.at && !s.logins.includes(+x.at)) { s.logins.push(+x.at); changed = true; }
     else if (r.type === 'tasks' && x.date) lastTicks[x.date] = x.done || [];
     else if (r.type === 'oos') lastOos = x.chapters || [];
+    else if (r.type === 'study' && x.date) lastStudy[x.date] = { items: x.items || [], ...(x.sent ? { sent: x.sent } : {}) };
   }
   for (const [d, done] of Object.entries(lastTicks)) {
     if (pend.has(`tasks|${d}`)) continue;
     const want = Object.fromEntries(done.map(i => [i, true]));
     if (JSON.stringify(Object.keys(want).sort()) !== JSON.stringify(Object.keys(s.ticks[d] || {}).sort())) { s.ticks[d] = want; changed = true; }
+  }
+  for (const [d, v] of Object.entries(lastStudy)) {
+    if (pend.has(`study|${d}`) || JSON.stringify(v) === JSON.stringify(s.study[d] || null)) continue;
+    if (v.items.length || v.sent) s.study[d] = v; else delete s.study[d];
+    changed = true;
   }
   if (lastOos && !pend.has('oos|chapters')) {
     const want = Object.fromEntries(lastOos.map(c => [c, true]));
@@ -230,6 +237,38 @@ export function toggleTick(date, idx, total) {
   enqueue('tasks', date, { date, done: Object.keys(state.ticks[date] || {}).map(Number), total });
 }
 export const isOos = (subject, chapter) => !!state.oos[`${subject}::${chapter}`];
+/** A topic is out of syllabus if she marked it, or its whole chapter. */
+export const isTopicOos = (subject, chapter, topic) => !!state.oos[`${subject}::${chapter}`] || (!!topic && !!state.oos[`${subject}::${chapter}::${topic}`]);
+export const isQuestionOos = q => isTopicOos(q.subject, q.chapter, q.topic);
+export function setTopicOos(subject, chapter, topic, on) {
+  const k = `${subject}::${chapter}::${topic}`;
+  update(s => { if (on) s.oos[k] = true; else delete s.oos[k]; });
+  enqueue('oos', 'chapters', { chapters: Object.keys(state.oos) });
+}
+
+// ---------- study log: topics she studied, per day (sent to the mentor) ----------
+const sameItem = (a, b) => a.s === b.s && a.c === b.c && a.t === b.t;
+export const studyOn = date => state.study[date]?.items || [];
+export const studiedEver = (s, c, t) => Object.values(state.study).some(d => (d.items || []).some(x => sameItem(x, { s, c, t })));
+export const studiedOnDay = (date, s, c, t) => studyOn(date).some(x => sameItem(x, { s, c, t }));
+function sendStudy(date) { enqueue('study', date, { date, ...(state.study[date] || { items: [] }) }); }
+/** Tick / untick a topic for a day. item = { s, c, t, custom? } */
+export function toggleStudy(date, item, on) {
+  update(s => {
+    const d = (s.study[date] ||= { items: [] });
+    const has = d.items.some(x => sameItem(x, item));
+    const want = on ?? !has;
+    if (want && !has) d.items.push({ s: item.s || '', c: item.c || '', t: item.t, ...(item.custom ? { custom: true } : {}) });
+    if (!want && has) d.items = d.items.filter(x => !sameItem(x, item));
+    if (!d.items.length && !d.sent) delete s.study[date];
+  });
+  sendStudy(date);
+}
+/** "Submit today's study": marks the day as sent (the mentor sees the time). */
+export function submitStudy(date) {
+  update(s => { (s.study[date] ||= { items: [] }).sent = Date.now(); });
+  sendStudy(date);
+}
 export function setOos(subject, chapter, on) {
   update(s => { if (on) s.oos[`${subject}::${chapter}`] = true; else delete s.oos[`${subject}::${chapter}`]; });
   enqueue('oos', 'chapters', { chapters: Object.keys(state.oos) });

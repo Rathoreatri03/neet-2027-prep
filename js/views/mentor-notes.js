@@ -1,6 +1,6 @@
 // Admin side of mentor messages (config.notes) and missed-day messages (config.angry, users[].angry).
-import { h, icon, toast, localDate, relTime } from '../ui.js';
-import { getConfig, notesFor, newNoteId, personalize, ANGRY_PRESETS, angryShared, angryFor } from '../config.js';
+import { h, icon, toast, localDate, relTime, toggle } from '../ui.js';
+import { getConfig, notesFor, newNoteId, personalize, ANGRY_PRESETS, angryShared, angryFor, ALARM_PRESETS } from '../config.js';
 import { getDraft, changed, saveBar } from './admin-draft.js';
 
 const nickOf = u => u.nickname || (u.name || u.id || '').replace(/^Dr\.?\s*/i, '').split(' ')[0] || 'her';
@@ -8,10 +8,10 @@ const whoOf = u => ({ uid: u.id, name: u.name, nickname: u.nickname });
 const isLive = (uid, id) => notesFor(uid, getConfig()).some(n => n.id === id);
 const stamp = at => new Date(at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-function addNote(draft, uid, text, ref) {
+function addNote(draft, uid, text, ref, extra = {}) {
   draft.notes = draft.notes && typeof draft.notes === 'object' && !Array.isArray(draft.notes) ? draft.notes : {};
   if (!Array.isArray(draft.notes[uid])) draft.notes[uid] = [];
-  draft.notes[uid].push({ id: newNoteId(), at: Date.now(), text, ...(ref ? { ref } : {}) });
+  draft.notes[uid].push({ id: newNoteId(), at: Date.now(), text, ...(ref ? { ref } : {}), ...extra });
   changed();
 }
 function delNote(draft, uid, id) {
@@ -33,7 +33,7 @@ function composer({ kit, who, placeholder, button, onSend }) {
 function noteRow(draft, uid, n, who, onDelete) {
   const live = isLive(uid, n.id);
   return h('div', { class: 'flex gap-2 items-start rounded-xl px-3 py-2', style: { background: 'rgb(var(--line) / .04)' } },
-    h('span', { class: 'flex-none pt-0.5' }, n.ref ? '✍️' : '💬'),
+    h('span', { class: 'flex-none pt-0.5' }, n.alarm ? '⏰' : n.ref ? '✍️' : '💬'),
     h('div', { class: 'min-w-0 flex-1' },
       h('div', { class: 'text-sm leading-snug break-words whitespace-pre-line' }, personalize(n.text, who)),
       h('div', { class: 'text-[0.68rem] muted mt-0.5 flex flex-wrap gap-x-2' }, h('span', null, `${stamp(n.at)} · ${relTime(n.at)}`), n.ref ? h('span', null, 'feedback on a test') : null,
@@ -57,6 +57,71 @@ export function messageCard(draft, u, kit) {
         h('div', { class: 'text-xs font-bold muted' }, `Sent (${list.length})`),
         shown.map(n => noteRow(draft, u.id, n, who, draw)),
         list.length > shown.length ? h('button', { type: 'button', class: 'btn btn-ghost w-full text-xs py-1.5', onclick: () => { all = true; draw(); } }, `Show all ${list.length}`) : null) : null);
+  };
+  draw();
+  return box;
+}
+
+const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const newAlarmId = () => `a_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
+const daysText = days => (!days?.length || days.length === 7 ? 'Every day' : days.length === 5 && [1, 2, 3, 4, 5].every(d => days.includes(d)) ? 'Mon–Fri' : [...days].sort().map(d => DAY_NAMES[d]).join(', '));
+const time12 = t => { const [H, M] = t.split(':').map(Number); return `${((H + 11) % 12) + 1}:${String(M).padStart(2, '0')} ${H < 12 ? 'am' : 'pm'}`; };
+
+/** Controls → Students → student: "⏰ Study alarms": ring now (with ready-made or own text) + daily alarms at set times. */
+export function alarmCard(draft, u, kit) {
+  const box = h('div', { class: 'card card-pad' });
+  let text = ALARM_PRESETS[0];
+  const listOf = () => (draft.alarms && Array.isArray(draft.alarms[u.id]) ? draft.alarms[u.id] : []);
+  const setList = list => {
+    draft.alarms = draft.alarms && typeof draft.alarms === 'object' && !Array.isArray(draft.alarms) ? draft.alarms : {};
+    if (list.length) draft.alarms[u.id] = list; else delete draft.alarms[u.id];
+    if (!Object.keys(draft.alarms).length) delete draft.alarms;
+    changed();
+  };
+  const draw = () => {
+    const who = whoOf(u);
+    const ta = h('textarea', { class: 'input', rows: 2, maxlength: 300, style: { fontFamily: 'inherit', fontSize: '.9rem' }, oninput: () => { text = ta.value; } });
+    ta.value = text;
+    const presetPick = h('div', { class: 'flex gap-1.5 overflow-x-auto pb-1 mt-2 no-scrollbar' }, ALARM_PRESETS.map(p => h('button', { type: 'button', class: `chip ${p === text ? 'chip-on' : 'chip-soft'} px-2.5 py-1 text-[0.7rem] tap whitespace-nowrap flex-none`, title: personalize(p, who), onclick: () => { text = p; draw(); } }, personalize(p, who).slice(0, 34) + (p.length > 34 ? '…' : ''))));
+    const ring = () => {
+      const v = ta.value.trim();
+      if (!v) { toast('Write the alarm text first', 'bad'); return; }
+      addNote(draft, u.id, v, null, { alarm: true });
+      toast('⏰ Added. Save & publish to ring her phone.', 'ok', 3500);
+      draw();
+    };
+    const add = (time, t = text) => { setList([...listOf(), { id: newAlarmId(), time, days: [], text: (t || ALARM_PRESETS[0]).trim() }]); draw(); };
+    const alarmRow = a => {
+      const upd = patch => { setList(listOf().map(x => (x.id === a.id ? { ...x, ...patch } : x))); };
+      const days = Array.isArray(a.days) ? a.days : [];
+      const timeIn = h('input', { type: 'time', class: 'input py-1.5 w-[7.5rem] flex-none tabular', value: a.time, onchange: e => { if (/^\d{2}:\d{2}$/.test(e.target.value)) { upd({ time: e.target.value }); draw(); } } });
+      const txt = h('input', { class: 'input py-1.5 text-sm', value: a.text, maxlength: 300, onchange: e => { const v = e.target.value.trim(); if (v) upd({ text: v }); else e.target.value = a.text; } });
+      return h('div', { class: `rounded-xl px-3 py-2.5 space-y-2 ${a.off ? 'opacity-60' : ''}`, style: { background: 'rgb(var(--line) / .04)' } },
+        h('div', { class: 'flex items-center gap-2' }, timeIn,
+          h('span', { class: 'text-[0.72rem] muted min-w-0 truncate' }, `${time12(a.time)} · ${daysText(days)}`),
+          h('span', { class: 'ml-auto flex-none' }, toggle(!a.off, v => { upd({ off: !v || undefined }); draw(); }, 'Alarm on')),
+          h('button', { type: 'button', class: 'icon-btn flex-none', 'aria-label': 'Delete alarm', onclick: () => { setList(listOf().filter(x => x.id !== a.id)); draw(); } }, icon('trash', 'w-4 h-4'))),
+        h('div', { class: 'flex gap-1' }, DAYS.map((d, i) => h('button', { type: 'button', class: `day-chip ${days.includes(i) ? 'on' : ''}`, title: DAY_NAMES[i], 'aria-pressed': String(days.includes(i)), onclick: () => { const nd = days.includes(i) ? days.filter(x => x !== i) : [...days, i].sort(); upd({ days: nd.length === 7 ? [] : nd }); draw(); } }, d)),
+          h('span', { class: 'text-[0.66rem] muted self-center ml-1' }, days.length ? '' : 'none picked = every day')),
+        txt);
+    };
+    const list = listOf().slice().sort((a, b) => a.time.localeCompare(b.time));
+    const rung = notesFor(u.id, draft).filter(n => n.alarm).sort((a, b) => b.at - a.at).slice(0, 3);
+    box.replaceChildren(
+      h('h3', { class: 'font-extrabold mb-1' }, `⏰ Study alarms for ${nickOf(u)}`),
+      kit.hint('Her phone rings (sound, vibration and a big pop-up) with your text. Pick a ready-made line or write your own.'),
+      h('div', { class: 'mt-2' }, presetPick, ta, kit.tokenChips(ta),
+        h('div', { class: 'grid grid-cols-2 gap-2 mt-2' },
+          h('button', { type: 'button', class: 'btn btn-primary py-2', onclick: ring }, '🔔 Ring now'),
+          h('button', { type: 'button', class: 'btn btn-ghost py-2', onclick: () => add('18:00', ta.value) }, '+ Daily alarm'))),
+      rung.length ? h('div', { class: 'mt-3 space-y-1.5' }, h('div', { class: 'text-xs font-bold muted' }, 'Rung recently'), rung.map(n => noteRow(draft, u.id, n, who, draw))) : null,
+      h('div', { class: 'mt-4 pt-3', style: { borderTop: '1px solid rgb(var(--line) / .08)' } },
+        h('div', { class: 'flex items-center gap-2 mb-2 flex-wrap' }, h('div', { class: 'text-xs font-bold muted uppercase tracking-wider' }, `Daily alarms (${list.length})`),
+          h('div', { class: 'ml-auto flex gap-1.5 flex-wrap' },
+            [['06:00', '🌅', ALARM_PRESETS[5]], ['16:00', '📚', ALARM_PRESETS[1]], ['21:30', '🌙', ALARM_PRESETS[6]]].map(([t, e, p]) => h('button', { type: 'button', class: 'chip chip-soft px-2 py-1 text-[0.7rem] tap', onclick: () => add(t, p) }, `${e} ${time12(t)}`)))),
+        list.length ? h('div', { class: 'space-y-2' }, list.map(alarmRow)) : h('p', { class: 'muted text-sm' }, 'No daily alarms. Add one to ring her at the same time every day.'),
+        h('p', { class: 'text-[0.68rem] muted mt-2 leading-snug' }, 'Rings while her app is open or in the background on her phone (with notifications allowed). If the app was closed, it rings when she opens it, up to 1 hour late.')));
   };
   draw();
   return box;

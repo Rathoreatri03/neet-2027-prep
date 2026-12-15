@@ -153,3 +153,22 @@ export function angryFor(date, me, c = getConfig()) {
   const day = Math.floor(Date.parse(date + 'T12:00:00') / 86400000);
   return personalize(pool[((day % pool.length) + pool.length) % pool.length], me);
 }
+
+/** Ready-made study alarm lines (the admin can also write their own). */
+export const ALARM_PRESETS = [
+  "⏰ Study time, {nick}! Open today's DPP and start now.",
+  '📚 {nick}, 45 focused minutes. Phone face down, books open.',
+  '🧬 Biology NCERT time, {nick}: read one topic, then tick it in your Syllabus.',
+  '⚛️ Physics numericals, {nick}! 10 questions before the break.',
+  '🧪 Chemistry revision, {nick}: reactions and formulas, 30 minutes.',
+  '🌅 Good morning, {nick}! Start the day with your DPP.',
+  '🌙 Before bed, {nick}: 10 questions from your Mistake Bank.',
+  "🔥 Don't break your streak, {nick}! Do today's task now.",
+  '💧 Break over, {nick}. Water, stretch, and back to study.',
+];
+/** Daily alarms for a student: config.alarms[uid] plus config.alarms['*'] (everyone). Each { id, time 'HH:MM', days [0-6] (empty = every day), text, off? }. */
+export function alarmsFor(uid, c = getConfig()) {
+  const a = c.alarms && typeof c.alarms === 'object' && !Array.isArray(c.alarms) ? c.alarms : {};
+  const ok = x => x && typeof x.id === 'string' && /^\d{2}:\d{2}$/.test(x.time || '') && typeof x.text === 'string' && x.text.trim();
+  return [...(Array.isArray(a[uid]) ? a[uid] : []), ...(Array.isArray(a['*']) ? a['*'] : [])].filter(ok);
+}

@@ -541,3 +541,29 @@ input[type=date].input, input[type=datetime-local].input { min-height: 2.75rem; 
 .dl-row.bad .dl-sub { color: #f43f5e; } .dl-row.done .dl-sub { color: #10b981; }
 .dl-bar { height: .3rem; border-radius: 99px; background: rgb(var(--line) / .08); overflow: hidden; margin-top: .3rem; }
 .dl-bar i { display: block; height: 100%; background: rgb(var(--b500)); transition: width .3s; }
+.topic-btn { flex: none; width: 2.1rem; height: 2.1rem; border-radius: .7rem; display: grid; place-items: center; background: rgb(var(--line) / .06); color: rgb(var(--mut)); font-size: .85rem; transition: background .15s, transform .1s; }
+.topic-btn:active { transform: scale(.92); }
+.topic-btn:disabled { opacity: .35; }
+.topic-btn.on-ok { background: #10b981; color: #fff; }
+.topic-btn.on-bad { background: rgb(244 63 94 / .2); }
+
+/* admin dashboard: one row of tabs that scrolls sideways on phones */
+.dash-tabs { position: sticky; top: calc(var(--sat, 0px) + 3.6rem); z-index: 5; }
+.dash-tabs .tabs { flex-wrap: nowrap; overflow-x: auto; backdrop-filter: blur(10px); background: rgb(var(--s2, 15 23 42) / .85); }
+.dash-tabs .tabs button { flex: 1 0 auto; }
+@media (min-width: 1024px) { .dash-tabs { top: .5rem; } }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.chip-on { background: rgb(var(--b500)); color: #fff; }
+
+/* study alarms */
+.day-chip { width: 2rem; height: 2rem; border-radius: .6rem; font-size: .75rem; font-weight: 800; background: rgb(var(--line) / .07); color: rgb(var(--mut)); transition: background .15s, transform .1s; }
+.day-chip.on { background: rgb(var(--b500)); color: #fff; }
+.day-chip:active { transform: scale(.92); }
+.alarm-ring { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1.25rem; padding-top: calc(var(--sat, 0px) + 1.25rem); background: rgb(2 6 23 / .72); backdrop-filter: blur(6px); animation: fadeIn .2s ease; }
+.alarm-card { width: min(100%, 24rem); text-align: center; padding: 1.6rem 1.3rem 1.3rem; border-radius: 1.5rem; background: rgb(var(--s2, 15 23 42)); color: rgb(var(--fg)); border: 1px solid rgb(var(--line) / .12); box-shadow: 0 30px 80px -20px rgb(0 0 0 / .7); animation: alarmPop .35s cubic-bezier(.2,.9,.25,1.2); }
+.alarm-bell { font-size: 3.4rem; line-height: 1; display: inline-block; margin-bottom: .6rem; animation: alarmShake .9s ease-in-out infinite; transform-origin: 50% 10%; }
+@keyframes alarmShake { 0%, 50%, 100% { transform: rotate(0); } 10% { transform: rotate(-18deg); } 20% { transform: rotate(16deg); } 30% { transform: rotate(-12deg); } 40% { transform: rotate(8deg); } }
+@keyframes alarmPop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .alarm-bell, .alarm-card, .alarm-ring { animation: none; } }

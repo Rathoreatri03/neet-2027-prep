@@ -4,11 +4,11 @@ import { GREETING_PRESETS, personalize, canSee, students } from '../config.js';
 import { adminKey, setAdminKey, makeUser, sha256, session, sealToken } from '../auth.js';
 import { testSync, isSyncUrl } from '../sync.js';
 import { ghToken } from '../github.js';
-import { getIndex } from '../api.js';
+import { getIndex, getSyllabus } from '../api.js';
 import { getDraft, changed, saveBar, discardDraft } from './admin-draft.js';
 import { askText, tokenNotice, pickStudent } from './admin.js';
 import { viewersOf, givePaper, setAutoPapers, enrollNew } from './papers.js';
-import { messageCard, angryStudentCard, angryListCard } from './mentor-notes.js';
+import { messageCard, angryStudentCard, angryListCard, alarmCard } from './mentor-notes.js';
 
 const THEMES = ['mint', 'midnight', 'ocean', 'blossom', 'daylight'];
 const TABS = [['students', '👥 Students'], ['messages', '💬 Messages'], ['tasks', '✅ Daily tasks'], ['rules', '🛡️ Test rules'], ['sync', '☁️ Cloud sync']];
@@ -193,7 +193,7 @@ function studentsTab(draft, box, index) {
 
     // mentor message + missed-day (😠) messages for this student
     const kit = { hint, tokenChips, previewOf, listEditor };
-    sections.push(messageCard(draft, u, kit), angryStudentCard(draft, u, kit));
+    sections.push(messageCard(draft, u, kit), alarmCard(draft, u, kit), angryStudentCard(draft, u, kit));
 
     // papers: one tick per paper; same data as Papers → 👥 (config.papers[id].only)
     sections.push(card('📚 Papers', studentPapers(draft, u, index, () => { changed(); })));
@@ -297,13 +297,13 @@ function messagesTab(draft, box) {
 // ---------------------------------------------------------------- daily tasks
 let openDay = null, taskPage = 0, taskSort = 'new';
 const TASKS_PER = 8;
-function tasksTab(draft, box, index) {
+function tasksTab(draft, box, index, syl) {
   const t = (draft.tasks ||= {});
   const dated = Object.keys(t).filter(k => k !== 'default').sort((a, b) => taskSort === 'old' ? a.localeCompare(b) : b.localeCompare(a));
   const pages = Math.max(1, Math.ceil(dated.length / TASKS_PER)); taskPage = Math.min(taskPage, pages - 1);
   const keys = [...(t.default ? ['default'] : []), ...pageSlice(dated, taskPage, TASKS_PER)];
   openDay ??= t[localDate()] ? localDate() : null;
-  const redraw = () => tasksTab(draft, box, index);
+  const redraw = () => tasksTab(draft, box, index, syl);
   const paperOpts = type => [...(type === 'dpp' ? [['latest', '⭐ Latest DPP (automatic)']] : []), ...(type === 'exam' ? index.exams : index.dpps).map(p => [p.id, p.title])];
   const num = (obj, key, ph) => h('input', { class: 'input py-2', type: 'number', min: 0, max: 1000, placeholder: ph, value: obj[key] ?? '', oninput: e => { const v = parseInt(e.target.value, 10); if (Number.isFinite(v) && v > 0) obj[key] = v; else delete obj[key]; changed(); } });
   const addIn = h('input', { class: 'input py-2 min-w-0 flex-1', type: 'date', value: (() => { const x = new Date(); x.setDate(x.getDate() + 1); return localDate(x); })() });
@@ -338,9 +338,19 @@ function tasksTab(draft, box, index) {
         h('div', { class: 'grid grid-cols-2 gap-2' }, h('div', null, lbl('Study goal (min)'), num((task.goals ||= {}), 'studyMinutes', 'use default')), h('div', null, lbl('Questions goal'), num(task.goals, 'questions', 'use default'))),
         lbl('What to do'),
         h('div', { class: 'space-y-2' }, task.items.map((it, i) => {
-          const type = h('div', { class: 'w-32 flex-none' }, dropdown({ value: it.type, label: 'Item type', search: false, options: [{ value: 'dpp', label: '📝 DPP' }, { value: 'exam', label: '🏆 Exam' }, { value: 'todo', label: '✅ To-do' }], onChange: v => { task.items[i] = v === 'todo' ? { type: 'todo', text: '' } : { type: v, id: v === 'dpp' ? 'latest' : (index.exams[0]?.id || '') }; changed(); redraw(); } }));
+          const type = h('div', { class: 'w-32 flex-none' }, dropdown({ value: it.type, label: 'Item type', search: false, options: [{ value: 'dpp', label: '📝 DPP' }, { value: 'exam', label: '🏆 Exam' }, { value: 'todo', label: '✅ To-do' }, { value: 'study', label: '📖 Study topic' }], onChange: v => { task.items[i] = v === 'todo' ? { type: 'todo', text: '' } : v === 'study' ? { type: 'study', subject: 'Physics', chapter: '', topic: '' } : { type: v, id: v === 'dpp' ? 'latest' : (index.exams[0]?.id || '') }; changed(); redraw(); } }));
           let val, warn = null;
-          if (it.type === 'todo') val = h('input', { class: 'input py-2', placeholder: 'e.g. Read NCERT Ch 5, pages 70–80', value: it.text || '', oninput: e => { it.text = e.target.value; changed(); } });
+          if (it.type === 'study') {
+            // one topic (or a whole chapter) from the syllabus: she ticks it when studied
+            const opts = [];
+            for (const s of ['Physics', 'Chemistry', 'Biology']) for (const c of (syl?.subjects?.[s] || []).filter(x => x.status !== 'extra')) {
+              opts.push({ value: JSON.stringify([s, c.name, '']), label: `${c.name} (whole chapter)`, sub: s, group: s });
+              for (const t of c.topics) opts.push({ value: JSON.stringify([s, c.name, t]), label: t, sub: `${s} · ${c.name}`, group: s });
+            }
+            val = dropdown({ value: JSON.stringify([it.subject || '', it.chapter || '', it.topic || '']), label: 'Topic', title: 'Choose a topic to study', search: true, placeholder: 'Search topics or chapters…', options: opts.length ? opts : [{ value: '', label: 'Syllabus not loaded' }],
+              onChange: v => { const [s, c, t] = JSON.parse(v); Object.assign(it, { subject: s, chapter: c, topic: t }); if (!t) delete it.topic; changed(); redraw(); } });
+            if (!it.chapter) warn = h('p', { class: 'text-[0.7rem] text-amber-400 mt-1' }, 'Pick a topic.');
+          } else if (it.type === 'todo') val = h('input', { class: 'input py-2', placeholder: 'e.g. Read NCERT Ch 5, pages 70–80', value: it.text || '', oninput: e => { it.text = e.target.value; changed(); } });
           else {
             const papersOf = it.type === 'exam' ? index.exams : index.dpps;
             val = dropdown({ value: it.id, label: 'Paper', title: it.type === 'exam' ? 'Choose an exam' : 'Choose a DPP', search: true, placeholder: 'Search papers…', onChange: v => { it.id = v; changed(); redraw(); },
@@ -350,9 +360,10 @@ function tasksTab(draft, box, index) {
           return h('div', null, h('div', { class: 'flex gap-2 items-center' }, type, h('div', { class: 'min-w-0 flex-1' }, val),
             h('button', { class: 'icon-btn flex-none', 'aria-label': 'Remove item', onclick: () => { task.items.splice(i, 1); changed(); redraw(); } }, icon('trash', 'w-4 h-4'))), warn);
         })),
-        h('div', { class: 'flex gap-2 mt-3' },
+        h('div', { class: 'flex gap-2 mt-3 flex-wrap' },
           h('button', { class: 'btn btn-ghost py-2 text-sm flex-1', onclick: () => { task.items.push({ type: 'dpp', id: 'latest' }); changed(); redraw(); } }, '+ Paper'),
           h('button', { class: 'btn btn-ghost py-2 text-sm flex-1', onclick: () => { task.items.push({ type: 'todo', text: '' }); changed(); redraw(); } }, '+ To-do'),
+          h('button', { class: 'btn btn-ghost py-2 text-sm flex-1', onclick: () => { task.items.push({ type: 'study', subject: 'Physics', chapter: '', topic: '' }); changed(); redraw(); } }, '+ Study topic'),
           k !== 'default' ? h('button', { class: 'btn btn-ghost py-2 text-sm text-rose-400', onclick: async () => { if (await confirmDialog({ title: `Delete ${niceDate(k)}?`, body: 'This day\'s plan is removed (the papers stay).', ok: 'Delete', danger: true })) { delete t[k]; changed(); redraw(); } } }, icon('trash', 'w-4 h-4'), 'Day') : null));
     })),
     pager(dated.length, taskPage, TASKS_PER, p => { taskPage = p; redraw(); })));
@@ -408,10 +419,11 @@ function syncTab(draft, box) {
 }
 
 // ---------------------------------------------------------------- page
-export default async function controls(view, sub) {
+export default async function controls(view, sub, who) {
   if (TABS.some(([id]) => id === sub)) tab = sub;
+  if (sub === 'students' && who) { selUser = who; adding = false; }
   const draft = await getDraft();
-  const index = await getIndex().catch(() => ({ dpps: [], exams: [] }));
+  const [index, syl] = await Promise.all([getIndex().catch(() => ({ dpps: [], exams: [] })), getSyllabus().catch(() => null)]);
   view.append(h('div', { class: 'flex items-start justify-between gap-3 mb-4 fade-up flex-wrap' },
     h('div', null, h('h1', { class: 'text-2xl font-extrabold tracking-tight' }, 'Controls'), h('p', { class: 'muted text-sm' }, 'Everything she sees. Changes go live after Save & publish.')),
     h('button', { class: 'btn btn-ghost text-sm py-2', onclick: async () => { if (await confirmDialog({ title: 'Discard unsaved edits?', body: 'Go back to the settings that are live now.', ok: 'Discard', danger: true })) { discardDraft(); selUser = null; adding = false; dispatchEvent(new HashChangeEvent('hashchange')); } } }, icon('refresh', 'w-4 h-4'), 'Discard edits')));
@@ -424,7 +436,7 @@ export default async function controls(view, sub) {
   const show = () => {
     if (tab === 'students') studentsTab(draft, body, index);
     else if (tab === 'messages') messagesTab(draft, body);
-    else if (tab === 'tasks') tasksTab(draft, body, index);
+    else if (tab === 'tasks') tasksTab(draft, body, index, syl);
     else if (tab === 'rules') rulesTab(draft, body);
     else syncTab(draft, body);
   };

@@ -2,7 +2,7 @@
 // Events are found by comparing the live config + papers index with a per-user snapshot kept in localStorage
 // (the first run only takes the snapshot, so nothing floods in; recent mentor messages are the exception).
 import { h, icon, openOverlay, relTime, toast, toggle, localDate, niceDate } from './ui.js';
-import { getConfig, canSee, paperOosIds, personalize, notesFor } from './config.js';
+import { getConfig, canSee, paperOosIds, personalize, notesFor, alarmsFor } from './config.js';
 import { session } from './auth.js';
 import * as store from './store.js';
 
@@ -156,6 +156,7 @@ export function detect(uid, c, idx, prev) {
     if (seen.has(n.id)) continue;
     if (!Array.isArray(was.notes) && !(+n.at && now - n.at < RECENT)) continue;
     if (n.ref) { const a = store.attemptById(n.ref); push(`note:${n.id}`, '✍️', `Feedback on ${a ? quoteT(a.title) : 'your test'}: ${P(n.text)}`, `#/result/${n.ref}`, n.at); }
+    else if (n.alarm) { push(`note:${n.id}`, '⏰', P(n.text), '#/today', n.at); items[items.length - 1].alarm = true; }
     else push(`note:${n.id}`, '💬', `Message from your mentor: ${P(n.text)}`, null, n.at);
   }
 
@@ -216,8 +217,10 @@ function announce(uid, fresh) {
     list.forEach(showSystem);
     if (fresh.length > 3) showSystem({ id: `more:${Date.now()}`, ic: '🔔', text: `${fresh.length - 3} more update(s) in the app.`, href: '#/today' });
   }
+  // the mentor's "Ring now" study alarms (only fresh ones: a new phone must not ring for last week's)
+  fresh.filter(x => x.alarm && Date.now() - x.at < 2 * 3600000).slice(0, 1).forEach(x => ringAlarm(x.text));
   // flag reviews already get their own toast (views/flags.js); the bell still keeps them
-  const t = fresh.filter(x => !x.id.startsWith('flag:'));
+  const t = fresh.filter(x => !x.id.startsWith('flag:') && !x.alarm);
   if (t.length && document.visibilityState === 'visible') toast(`🔔 ${t.length > 1 ? `${t.length} new notifications` : `${t[0].ic} ${t[0].text.slice(0, 90)}${t[0].text.length > 90 ? '…' : ''}`}`, '', 3500);
 }
 
@@ -326,3 +329,84 @@ export function feedbackCard(attempt) {
       h('p', { class: 'text-sm leading-relaxed break-words whitespace-pre-line' }, personalize(n.text, me)),
       h('p', { class: 'text-[0.68rem] muted mt-0.5' }, relTime(n.at))))));
 }
+
+// ---------------------------------------------------------------- study alarms (config.alarms + "Ring now")
+const FIRED = uid => `neet27:alarmFired:v1:${uid}`;
+const SNOOZE = uid => `neet27:alarmSnooze:v1:${uid}`;
+let ringing = null, pendingRing = null;
+
+function beep(ctx, t0) {
+  [0, 0.28, 0.56].forEach(dt => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = dt === 0.56 ? 1175 : 880;
+    g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.35, t0 + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.22);
+    o.connect(g).connect(ctx.destination); o.start(t0 + dt); o.stop(t0 + dt + 0.25);
+  });
+}
+
+/** Big ringing pop-up with sound + vibration until she taps a button (sound stops after 40 s). */
+export function ringAlarm(text) {
+  if (document.body.classList.contains('testing')) return; // never disturb a running test (it stays in the 🔔)
+  if (document.visibilityState !== 'visible') { pendingRing = text; return; }
+  ringing?.stop();
+  let ctx = null, timer = null;
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume?.();
+    const loop = () => { if (ctx.state !== 'closed') beep(ctx, ctx.currentTime + 0.05); };
+    loop(); timer = setInterval(loop, 1600);
+  } catch { /* no sound on this browser */ }
+  try { navigator.vibrate?.([400, 200, 400, 200, 400, 800, 400, 200, 400]); } catch { /* ignore */ }
+  const stopAt = setTimeout(() => { clearInterval(timer); try { ctx?.close(); } catch {} }, 40000);
+  const me = student();
+  const el = h('div', { class: 'alarm-ring', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'Study alarm' },
+    h('div', { class: 'alarm-card' },
+      h('div', { class: 'alarm-bell' }, '⏰'),
+      h('div', { class: 'text-[0.7rem] uppercase tracking-[0.2em] font-extrabold muted' }, `Study alarm · ${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`),
+      h('div', { class: 'text-lg font-extrabold leading-snug mt-2 break-words' }, text),
+      h('div', { class: 'grid gap-2 mt-5' },
+        h('button', { type: 'button', class: 'btn btn-primary py-3 text-base', onclick: () => { stop(); location.hash = '#/today'; } }, "✅ I'm studying now"),
+        h('button', { type: 'button', class: 'btn btn-ghost py-2.5', onclick: () => { stop(); if (me) write(SNOOZE(me.uid), { text, at: Date.now() + 10 * 60000 }); toast('😴 OK, ringing again in 10 minutes.', '', 3000); } }, '😴 Snooze 10 min'))));
+  const stop = () => { clearInterval(timer); clearTimeout(stopAt); try { ctx?.close(); } catch {} try { navigator.vibrate?.(0); } catch {} el.remove(); ringing = null; };
+  ringing = { stop };
+  document.body.append(el);
+  el.querySelector('.btn-primary')?.focus();
+}
+
+/** Check the daily alarms (and a snoozed one) against the clock. Rings at most one at a time. */
+export function checkAlarms(c = getConfig()) {
+  const me = student();
+  if (!me || ringing) return;
+  const now = Date.now(), today = localDate(), visible = document.visibilityState === 'visible';
+  const canRing = visible || sysOn(me.uid);
+  if (!canRing || document.body.classList.contains('testing')) return;
+  const sn = read(SNOOZE(me.uid), null);
+  if (sn && sn.at <= now) {
+    localStorage.removeItem(SNOOZE(me.uid));
+    if (now - sn.at < 3600000) { fire({ id: `snooze:${sn.at}`, text: sn.text }); return; }
+  }
+  const fired = read(FIRED(me.uid), {});
+  const who = (c.users || []).find(u => u.id === me.uid) || {};
+  const wd = new Date().getDay();
+  for (const a of alarmsFor(me.uid, c)) {
+    if (a.off || fired[a.id] === today) continue;
+    if (Array.isArray(a.days) && a.days.length && !a.days.includes(wd)) continue;
+    const at = Date.parse(`${today}T${a.time}:00`);
+    if (!(now >= at && now - at < 3600000)) continue;
+    fired[a.id] = today;
+    write(FIRED(me.uid), fired);
+    fire({ id: `alarm:${a.id}:${today}`, text: personalize(a.text, { uid: me.uid, name: who.name, nickname: who.nickname }), at });
+    return;
+  }
+  function fire(x) {
+    add(me.uid, [{ id: x.id, at: x.at || now, ic: '⏰', text: x.text, href: '#/today' }]);
+    if (!visible) showSystem({ id: x.id, ic: '⏰', text: x.text, href: '#/today' });
+    ringAlarm(x.text);
+  }
+}
+setInterval(() => { try { checkAlarms(); } catch { /* ignore */ } }, 20000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (pendingRing) { const t = pendingRing; pendingRing = null; ringAlarm(t); }
+  setTimeout(() => { try { checkAlarms(); } catch { /* ignore */ } }, 1500);
+});
