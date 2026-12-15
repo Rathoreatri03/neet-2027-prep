@@ -9,7 +9,7 @@ export async function fetchFresh(path) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 6000);
     try {
-      const r = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`, { cache: 'no-cache', signal: ctl.signal, headers: { Accept: 'application/vnd.github.raw+json' } });
+      const r = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&view=raw`, { cache: 'no-cache', signal: ctl.signal, headers: { Accept: 'application/vnd.github.raw+json' } });
       if (r.ok) return await r.json();
       if (r.status === 403 || r.status === 429) offUntil = Date.now() + 15 * 60000; // over GitHub's free limit: use the site for a while
     } catch { offUntil = Date.now() + 3 * 60000; }

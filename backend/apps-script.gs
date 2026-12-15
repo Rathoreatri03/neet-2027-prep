@@ -272,6 +272,17 @@ function pushTick() {
 
 function pushAction_(body) {
   if (body.action === 'vapid') return { ok: true, key: vapid_().pub };
+  // admin "Ring now": push it to her phone at once (the minute check then skips it)
+  if (body.action === 'ring') {
+    if (sha256_(String(body.key || '')) !== ADMIN_KEY_SHA256) return { ok: false, error: 'unauthorized' };
+    const who = cleanUser_(body.user), text = String(body.text || '').slice(0, 300), id = 'note:' + String(body.id || Date.now()).slice(0, 60);
+    if (!who || !text) return { ok: false, error: 'bad request' };
+    const sent = pget_('sent', {}); sent[who + '|' + id] = Date.now(); pset_('sent', sent);
+    queue_(who, { id: id, ic: '⏰', text: text, href: '#/today', alarm: true, at: Date.now() });
+    const phones = (pget_('subs', {})[who] || []).length;
+    if (phones) pokeUser_(who);
+    return { ok: true, phones: phones };
+  }
   const user = cleanUser_(body.user);
   if (body.action === 'subscribe' || body.action === 'unsubscribe') {
     const err = checkKey_(user, String(body.fp || '').replace(/[^a-f0-9]/g, '').slice(0, 32), String(body.key || ''));

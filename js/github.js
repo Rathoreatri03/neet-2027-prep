@@ -18,6 +18,7 @@ async function api(path, opts = {}) {
   let r;
   try {
     r = await fetch(`https://api.github.com/repos/${repo()}${path ? `/${path}` : ''}`, { // no trailing slash: GitHub's CORS check 404s on it
+      cache: 'no-store', // never reuse a cached copy (the app also reads these files in another format)
       ...opts,
       headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${ghToken()}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
     });
@@ -65,6 +66,11 @@ export async function getFile(path) {
   if (!ghToken()) throw new Error('Add your GitHub token in Settings first.');
   const j = await api(`contents/${path}?ref=${encodeURIComponent(branch())}`);
   if (!j) return null;
+  if (typeof j.content !== 'string' || (j.encoding && j.encoding !== 'base64')) { // large file or unexpected answer: ask for the raw text
+    const r = await fetch(`https://api.github.com/repos/${repo()}/contents/${path}?ref=${encodeURIComponent(branch())}`, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json', Authorization: `Bearer ${ghToken()}` } });
+    if (!r.ok) throw new Error(`GitHub error ${r.status}`);
+    return r.text();
+  }
   const bin = atob(j.content.replace(/\n/g, ''));
   return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
 }

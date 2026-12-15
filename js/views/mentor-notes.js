@@ -1,7 +1,9 @@
 // Admin side of mentor messages (config.notes) and missed-day messages (config.angry, users[].angry).
 import { h, icon, toast, localDate, relTime, toggle } from '../ui.js';
 import { getConfig, notesFor, newNoteId, personalize, ANGRY_PRESETS, angryShared, angryFor, ALARM_PRESETS } from '../config.js';
-import { getDraft, changed, saveBar } from './admin-draft.js';
+import { getDraft, changed, saveBar, publishPatch } from './admin-draft.js';
+import { adminKey } from '../auth.js';
+import { syncUrl, syncEnabled } from '../sync.js';
 
 const nickOf = u => u.nickname || (u.name || u.id || '').replace(/^Dr\.?\s*/i, '').split(' ')[0] || 'her';
 const whoOf = u => ({ uid: u.id, name: u.name, nickname: u.nickname });
@@ -51,8 +53,15 @@ export function messageCard(draft, u, kit) {
     const shown = all ? list : list.slice(0, 4);
     box.replaceChildren(
       h('h3', { class: 'font-extrabold mb-1' }, `💬 Message to ${nickOf(u)}`),
-      kit.hint('She gets it in her 🔔 notifications (and as a phone pop-up if she turned that on) after Save & publish.'),
-      h('div', { class: 'mt-2' }, composer({ kit, who, placeholder: 'e.g. Great work this week, {nick}! Tomorrow: Physics numericals.', button: '📨 Add message', onSend: v => { addNote(draft, u.id, v); toast('Added. Save & publish to send it.', 'ok'); draw(); } })),
+      kit.hint('Sent at once (no Save needed): she gets it in her 🔔 and as a phone notification if she allowed them.'),
+      h('div', { class: 'mt-2' }, composer({ kit, who, placeholder: 'e.g. Great work this week, {nick}! Tomorrow: Physics numericals.', button: '📨 Send message', onSend: async v => {
+        const note = { id: newNoteId(), at: Date.now(), text: v };
+        try {
+          await publishPatch(c => { c.notes = c.notes && typeof c.notes === 'object' && !Array.isArray(c.notes) ? c.notes : {}; if (!Array.isArray(c.notes[u.id])) c.notes[u.id] = []; if (!c.notes[u.id].some(n => n.id === note.id)) c.notes[u.id].push({ ...note }); return c; }, `Message to ${u.id}`);
+          toast(`📨 Sent to ${nickOf(u)}`, 'ok');
+        } catch (err) { toast(err.message, 'bad', 5000); }
+        draw();
+      } })),
       list.length ? h('div', { class: 'mt-3 pt-3 space-y-2', style: { borderTop: '1px solid rgb(var(--line) / .08)' } },
         h('div', { class: 'text-xs font-bold muted' }, `Sent (${list.length})`),
         shown.map(n => noteRow(draft, u.id, n, who, draw)),
@@ -84,11 +93,30 @@ export function alarmCard(draft, u, kit) {
     const ta = h('textarea', { class: 'input', rows: 2, maxlength: 300, style: { fontFamily: 'inherit', fontSize: '.9rem' }, oninput: () => { text = ta.value; } });
     ta.value = text;
     const presetPick = h('div', { class: 'flex gap-1.5 overflow-x-auto pb-1 mt-2 no-scrollbar' }, ALARM_PRESETS.map(p => h('button', { type: 'button', class: `chip ${p === text ? 'chip-on' : 'chip-soft'} px-2.5 py-1 text-[0.7rem] tap whitespace-nowrap flex-none`, title: personalize(p, who), onclick: () => { text = p; draw(); } }, personalize(p, who).slice(0, 34) + (p.length > 34 ? '…' : ''))));
-    const ring = () => {
+    // Ring now: sent at once (no Save button): saved to the live settings + pushed to her phone by the cloud script
+    const ring = async e => {
       const v = ta.value.trim();
       if (!v) { toast('Write the alarm text first', 'bad'); return; }
-      addNote(draft, u.id, v, null, { alarm: true });
-      toast('⏰ Added. Save & publish to ring her phone.', 'ok', 3500);
+      const btn = e.currentTarget; btn.disabled = true; btn.textContent = '🔔 Ringing…';
+      const note = { id: newNoteId(), at: Date.now(), text: v, alarm: true };
+      try {
+        await publishPatch(c => {
+          c.notes = c.notes && typeof c.notes === 'object' && !Array.isArray(c.notes) ? c.notes : {};
+          if (!Array.isArray(c.notes[u.id])) c.notes[u.id] = [];
+          if (!c.notes[u.id].some(n => n.id === note.id)) c.notes[u.id].push({ ...note });
+          return c;
+        }, `Ring ${u.id}`);
+        let phones = null;
+        const key = adminKey();
+        if (syncEnabled() && key) {
+          try {
+            const r = await fetch(syncUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ring', key, user: u.id, id: note.id, text: personalize(v, who) }) });
+            const j = await r.json();
+            if (j.ok) phones = j.phones;
+          } catch { /* the cloud's minute check still sends it */ }
+        }
+        toast(phones ? `🔔 Ringing ${nickOf(u)}'s phone now` : phones === 0 ? `🔔 Sent. ${nickOf(u)} hasn't allowed notifications on her phone yet, so it rings when she opens the app.` : `🔔 Sent. Her phone rings within about a minute.`, 'ok', 4500);
+      } catch (err) { toast(err.message, 'bad', 5000); }
       draw();
     };
     const add = (time, t = text) => { setList([...listOf(), { id: newAlarmId(), time, days: [], text: (t || ALARM_PRESETS[0]).trim() }]); draw(); };
@@ -110,7 +138,7 @@ export function alarmCard(draft, u, kit) {
     const rung = notesFor(u.id, draft).filter(n => n.alarm).sort((a, b) => b.at - a.at).slice(0, 3);
     box.replaceChildren(
       h('h3', { class: 'font-extrabold mb-1' }, `⏰ Study alarms for ${nickOf(u)}`),
-      kit.hint('Her phone rings (sound, vibration and a big pop-up) with your text. Pick a ready-made line or write your own.'),
+      kit.hint('🔔 Ring now goes out at once (no Save needed). Daily alarms need Save & publish. Pick a ready-made line or write your own.'),
       h('div', { class: 'mt-2' }, presetPick, ta, kit.tokenChips(ta),
         h('div', { class: 'grid grid-cols-2 gap-2 mt-2' },
           h('button', { type: 'button', class: 'btn btn-primary py-2', onclick: ring }, '🔔 Ring now'),
@@ -121,7 +149,7 @@ export function alarmCard(draft, u, kit) {
           h('div', { class: 'ml-auto flex gap-1.5 flex-wrap' },
             [['06:00', '🌅', ALARM_PRESETS[5]], ['16:00', '📚', ALARM_PRESETS[1]], ['21:30', '🌙', ALARM_PRESETS[6]]].map(([t, e, p]) => h('button', { type: 'button', class: 'chip chip-soft px-2 py-1 text-[0.7rem] tap', onclick: () => add(t, p) }, `${e} ${time12(t)}`)))),
         list.length ? h('div', { class: 'space-y-2' }, list.map(alarmRow)) : h('p', { class: 'muted text-sm' }, 'No daily alarms. Add one to ring her at the same time every day.'),
-        h('p', { class: 'text-[0.68rem] muted mt-2 leading-snug' }, 'Rings while her app is open or in the background on her phone (with notifications allowed). If the app was closed, it rings when she opens it, up to 1 hour late.')));
+        h('p', { class: 'text-[0.68rem] muted mt-2 leading-snug' }, 'With notifications allowed on her phone, alarms ring even when the app is closed. Otherwise they ring when she opens the app (up to 1 hour late).')));
   };
   draw();
   return box;

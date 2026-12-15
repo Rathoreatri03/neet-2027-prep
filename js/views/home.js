@@ -4,52 +4,58 @@ import { getIndex, isOpen } from '../api.js';
 import { getConfig, examDate, texts, goalsFor, quoteFor, personalize, cheerFor, greetingFor, angryFor } from '../config.js';
 import { session } from '../auth.js';
 import { todayTask } from '../tasks.js';
-import { dayLog } from '../daylog.js';
+import { dayLog, backlogFace } from '../daylog.js';
 import { studyCard } from './study.js';
 import { pushCard } from '../notify.js';
 
 const daysTo = iso => Math.max(0, Math.ceil((new Date(iso + 'T09:00:00') - new Date()) / 86400000));
 
 // ---------- daily accountability: last 14 days (✓ did the day's task · 😠 missed it · grey no task / before start / future)
-const DAY_INFO = { done: ['✓', 'Done'], missed: ['😠', 'Missed: nothing done'], pending: ['', 'Today: not done yet'], none: ['', 'No task that day'], before: ['', 'Before your start'], future: ['', 'Coming up'] };
+const DAY_INFO = { done: ['✓', 'Done'], missed: ['😡', 'Missed: nothing done'], partial: ['😤', 'Part done'], pending: ['', 'Today: not done yet'], none: ['', 'No task that day'], before: ['', 'Before your start'], future: ['', 'Coming up'] };
 function dayStrip(log) {
   const today = localDate();
   const cells = log.days.map((d, i) => {
-    const [mark, what] = DAY_INFO[d.status] || DAY_INFO.none;
+    let [mark, what] = DAY_INFO[d.status] || DAY_INFO.none;
+    if (d.status === 'partial' || d.status === 'missed') { mark = backlogFace(d.left); what = d.status === 'missed' ? 'Missed: nothing done' : `${Math.round(d.left * 100)}% of the task left`; }
     const dt = new Date(d.date + 'T12:00:00');
-    const label = `${dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}: ${what}${d.title && (d.status === 'done' || d.status === 'missed') ? ` (${personalize(d.title, session())})` : ''}`;
-    return h('button', { type: 'button', class: 'day-col pop-in', style: { '--i': Math.min(i, 12) }, title: label, 'aria-label': label, onclick: () => toast(label, d.status === 'missed' ? 'bad' : d.status === 'done' ? 'ok' : '', 2600) },
+    const label = `${dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}: ${what}${d.title && ['done', 'missed', 'partial'].includes(d.status) ? ` (${personalize(d.title, session())})` : ''}`;
+    return h('button', { type: 'button', class: 'day-col pop-in', style: { '--i': Math.min(i, 12) }, title: label, 'aria-label': label, onclick: () => toast(label, d.status === 'missed' || d.status === 'partial' ? 'bad' : d.status === 'done' ? 'ok' : '', 2600) },
       h('span', { class: 'day-wd' }, d.date === today ? 'Today' : dt.toLocaleDateString(undefined, { weekday: 'narrow' })),
       h('span', { class: `day-cell ${d.status}` }, mark || String(dt.getDate())));
   });
   return h('div', null,
     h('div', { class: 'flex items-center justify-between gap-2 mb-2' },
       h('span', { class: 'text-xs font-extrabold uppercase tracking-wider muted' }, 'Last 14 days'),
-      log.missed ? h('span', { class: 'chip bg-rose-500/15 text-rose-300' }, `😠 ${log.missed} missed`) : h('span', { class: 'chip bg-emerald-500/15 text-emerald-300' }, 'No missed days 💪')),
+      log.missed ? h('span', { class: 'chip bg-rose-500/15 text-rose-300' }, `😠 ${log.missed} day(s) with backlog`) : h('span', { class: 'chip bg-emerald-500/15 text-emerald-300' }, 'No backlog 💪')),
     h('div', { class: 'day-grid' }, cells),
     h('div', { class: 'flex items-center gap-3 flex-wrap mt-2 text-[0.68rem] muted font-semibold' },
       h('span', { class: 'inline-flex items-center gap-1' }, h('i', { class: 'day-dot done' }), 'did the task'),
-      h('span', { class: 'inline-flex items-center gap-1' }, h('i', { class: 'day-dot missed' }), 'missed'),
+      h('span', { class: 'inline-flex items-center gap-1' }, h('i', { class: 'day-dot missed' }), 'missed / backlog (😕 a little → 😡 all)'),
       h('span', { class: 'inline-flex items-center gap-1' }, h('i', { class: 'day-dot none' }), 'no task')));
 }
 
-/** Big 😠 when the last day with a task was skipped (until today's task is done). */
+/** Big angry card when the last day with a task was skipped or left unfinished. It stays until she closes it (✕). */
+const ANGRY_SEEN = uid => `neet27:angryClosed:v1:${uid}`;
 function angryCard(log, task, index, me) {
   const last = log.lastTaskDay;
-  if (!last || last.status !== 'missed' || log.today?.status === 'done') return null;
+  if (!last || !(last.status === 'missed' || last.status === 'partial')) return null;
+  if (me?.uid && localStorage.getItem(ANGRY_SEEN(me.uid)) === last.date) return null; // she closed it for this day
   let run = 0;
-  for (const d of [...log.days].reverse()) { if (d.date >= localDate()) continue; if (d.status === 'missed') run++; else if (d.status === 'done') break; }
+  for (const d of [...log.days].reverse()) { if (d.date >= localDate()) continue; if (d.status === 'missed' || d.status === 'partial') run++; else if (d.status === 'done') break; }
   const y = new Date(); y.setDate(y.getDate() - 1);
   const when = last.date === localDate(y) ? 'Yesterday' : new Date(last.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
   const next = task?.items.find(it => !it.done && it.href) || task?.items.find(it => it.href);
   const href = next?.href || (index.dpps[0] ? `#/dpp/${index.dpps[0].id}` : '#/dpps');
-  return h('div', { class: 'angry-card card card-pad mb-4 fade-up', role: 'alert' },
-    h('div', { class: 'flex items-start gap-3' },
-      h('span', { class: 'angry-face', 'aria-hidden': 'true' }, '😠'),
+  const pctLeft = Math.round((last.left || 1) * 100);
+  const card = h('div', { class: 'angry-card card card-pad mb-4 fade-up relative', role: 'alert' },
+    h('button', { type: 'button', class: 'icon-btn absolute top-2 right-2', 'aria-label': 'Close', title: 'Close', onclick: () => { if (me?.uid) localStorage.setItem(ANGRY_SEEN(me.uid), last.date); card.classList.add('fade-out'); setTimeout(() => card.remove(), 220); } }, icon('x', 'w-4 h-4')),
+    h('div', { class: 'flex items-start gap-3 pr-8' },
+      h('span', { class: 'angry-face', 'aria-hidden': 'true' }, backlogFace(last.left || 1)),
       h('div', { class: 'min-w-0 flex-1' },
-        h('div', { class: 'text-[0.7rem] font-extrabold uppercase tracking-wider text-rose-300' }, run > 1 ? `${run} days with no DPP` : `${when} was empty`),
+        h('div', { class: 'text-[0.7rem] font-extrabold uppercase tracking-wider text-rose-300' }, run > 1 ? `${run} days with backlog` : last.status === 'missed' ? `${when} was empty` : `${when}: ${pctLeft}% of the task left`),
         h('p', { class: 'font-extrabold text-base leading-snug mt-0.5 break-words' }, angryFor(localDate(), me)))),
     h('a', { href, class: 'btn btn-primary w-full mt-3 angry-go' }, icon('play', 'w-4 h-4'), "Do today's DPP now"));
+  return card;
 }
 
 /** The checklist used both on the page and in the popup. */

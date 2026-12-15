@@ -21,6 +21,22 @@ export async function getDraft() {
 export const peekDraft = () => draft;
 export function discardDraft() { draft = null; base = ''; changed(); }
 export const isDirty = () => !!draft && comparable(draft) !== base;
+/**
+ * Publish one small change straight to the live config (e.g. "Ring now"), without the Save button and without
+ * publishing the admin's other unsaved edits. The same change is applied to the draft, which stays as it was otherwise.
+ */
+export async function publishPatch(fn, message) {
+  if (!ghToken()) throw new Error('Add your GitHub token in Settings first (once).');
+  await getDraft();
+  const live = JSON.parse((await getFile('config/app.json')) || '{}');
+  fn(live);
+  await putFile('config/app.json', JSON.stringify(live, null, 2) + '\n', message);
+  fn(draft);
+  base = comparable(fn(JSON.parse(base || '{}')) || JSON.parse(base || '{}'));
+  useConfig(live);
+  changed();
+  return live;
+}
 /** Call after editing the draft so save bars update their "unsaved" state. */
 export function changed() { listeners.forEach(f => f()); }
 
