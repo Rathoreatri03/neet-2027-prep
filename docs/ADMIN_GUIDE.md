@@ -78,6 +78,14 @@ Her DPPs and Exams pages use the same layout: a subject filter, a calendar, sort
 
 **New papers go to** sets who automatically gets every new paper. Untick someone to give them only what you assign. A student opening a link to a paper that isn't theirs sees "Not assigned to you".
 
+## 3c. Out of syllabus (per question)
+- **You:** Papers → ⋯ → **🚩 Out of syllabus questions**. Tick single questions, a whole chapter, or **Whole paper**, then **Done** and **Save & publish**.
+  - Those questions still appear in the test, but they count for no one.
+  - Marks are out of the questions that are left. For example, 2 of 15 marked means marks out of 52.
+  - Tests already taken are re-marked automatically the next time her app loads. The Dashboard uses the new marks at once.
+  - Marked questions leave her mistake bank.
+- **Her:** she can flag a question during the test. She can also change it after submitting: Review → open the question → **Out of syllabus**. The score is re-counted straight away. She can't undo your marks.
+
 ## 4. Test rules
 In **Controls → Test rules**, set these separately for DPPs and for exams:
 - screen-leave warnings
