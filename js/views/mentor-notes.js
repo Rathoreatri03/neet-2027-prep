@@ -101,25 +101,26 @@ export function alarmCard(draft, u, kit) {
       const btn = e.currentTarget; btn.disabled = true; btn.textContent = '🔔 Ringing…';
       const note = { id: newNoteId(), at: Date.now(), text: v, alarm: true };
       try {
-        await publishPatch(c => {
+        let key = adminKey();
+        // the instant ring needs your admin password once per browser session (it is how the cloud knows it's you)
+        if (syncEnabled() && !key) { key = await askText('Admin password', 'Enter your admin password once so Ring now reaches her phone instantly.', 'password'); if (key) setAdminKey(key); }
+        // ring her phone first (seconds); saving it to the live settings runs at the same time
+        const ringing = syncEnabled() && key
+          ? fetch(syncUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ring', key, user: u.id, id: note.id, text: personalize(v, who) }) }).then(r => r.json()).catch(() => null)
+          : Promise.resolve(null);
+        const saving = publishPatch(c => {
           c.notes = c.notes && typeof c.notes === 'object' && !Array.isArray(c.notes) ? c.notes : {};
           if (!Array.isArray(c.notes[u.id])) c.notes[u.id] = [];
           if (!c.notes[u.id].some(n => n.id === note.id)) c.notes[u.id].push({ ...note });
           return c;
         }, `Ring ${u.id}`);
-        let phones = null;
-        let key = adminKey();
-        // the instant ring needs your admin password once per browser session (it is how the cloud knows it's you)
-        if (syncEnabled() && !key) { key = await askText('Admin password', 'Enter your admin password once so Ring now reaches her phone instantly.', 'password'); if (key) setAdminKey(key); }
-        if (syncEnabled() && key) {
-          try {
-            const r = await fetch(syncUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ring', key, user: u.id, id: note.id, text: personalize(v, who) }) });
-            const j = await r.json();
-            if (j.ok) { phones = j.phones; if (Array.isArray(j.report) && j.report.some(x => !/^2\d\d$/.test(x))) { toast(`Her phone's push service said: ${j.report.join(' | ')}`, 'bad', 9000); return draw(); } }
-            else if (j.error === 'unauthorized') { sessionStorage.removeItem('neet27:adminKey'); toast('Wrong admin password. It still rings within about a minute.', 'warn', 4500); }
-          } catch { /* the cloud's minute check still sends it */ }
-        }
-        toast(phones ? `🔔 Ringing ${nickOf(u)}'s phone now` : phones === 0 ? `🔔 Sent. ${nickOf(u)} hasn't allowed notifications on her phone yet, so it rings when she opens the app.` : `🔔 Sent. Her phone rings within about a minute.`, 'ok', 4500);
+        const j = await ringing;
+        let phones = null, bad = false;
+        if (j && j.ok) { phones = j.phones; if (Array.isArray(j.report) && j.report.some(x => !/^2\d\d$/.test(x))) { bad = true; toast(`Her phone's push service said: ${j.report.join(' | ')}`, 'bad', 9000); } }
+        else if (j && j.error === 'unauthorized') { sessionStorage.removeItem('neet27:adminKey'); toast('Wrong admin password. It still rings within about a minute.', 'warn', 4500); }
+        if (!bad && !(j && j.error === 'unauthorized')) toast(phones ? `🔔 Ringing ${nickOf(u)}'s phone now` : phones === 0 ? `🔔 Sent. ${nickOf(u)} hasn't allowed notifications on her phone yet, so it rings when she opens the app.` : `🔔 Sent. Her phone rings within about a minute.`, 'ok', 4500);
+        btn.textContent = '🔔 Saving…';
+        await saving;
       } catch (err) { toast(err.message, 'bad', 5000); }
       draw();
     };
