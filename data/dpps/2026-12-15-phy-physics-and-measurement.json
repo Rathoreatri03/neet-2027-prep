@@ -1,0 +1,302 @@
+{
+  "id": "2026-12-15-phy-physics-and-measurement",
+  "kind": "dpp",
+  "title": "DPP · Physics · Physics and Measurement",
+  "date": "2026-12-15",
+  "subject": "Physics",
+  "chapter": "Physics and Measurement",
+  "topic": "Whole chapter",
+  "durationMinutes": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensional analysis and dimensionless quantities",
+      "difficulty": "Easy",
+      "question": "The quantities which have the same dimensions as those of solid angle are:",
+      "options": [
+        "Torque and work",
+        "Strain and refractive index",
+        "Pressure and energy density",
+        "Angular momentum and Planck's constant"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Solid angle is dimensionless because it is the ratio of area to the square of a radius.\\n2. Strain is a ratio of two lengths, and refractive index is a ratio of speeds; both are dimensionless.\\n3. The other pairs have dimensions of energy, pressure, or angular momentum.\\n4. Hence option A is correct.",
+      "type": "concept",
+      "source": "NEET 2024",
+      "year": 2024,
+      "pyq": true
+    },
+    {
+      "id": "q2",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Vernier callipers least count",
+      "difficulty": "Medium",
+      "question": "A vernier callipers has 1 mm marks on its main scale. 20 equal divisions on its vernier scale coincide with 16 main-scale divisions. Its least count is:",
+      "options": [
+        "0.02 mm",
+        "0.05 mm",
+        "0.20 mm",
+        "0.80 mm"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. One main-scale division (MSD) is 1 mm.\\n2. Since 20 VSD = 16 MSD, one VSD = 16/20 mm = 0.8 mm.\\n3. Least count = 1 MSD − 1 VSD = 1.0 − 0.8 = 0.2 mm.\\n4. Therefore option C is correct.",
+      "type": "numerical",
+      "source": "NEET 2024",
+      "year": 2024,
+      "pyq": true
+    },
+    {
+      "id": "q3",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensional homogeneity",
+      "difficulty": "Medium",
+      "question": "Assertion (A): The ratio $\\alpha t/\\beta$ is dimensionless if $F=\\alpha t^2+\\beta t$.\nReason (R): In a dimensionally homogeneous equation, every term added on the right-hand side must have the same dimensions as the left-hand side.\nChoose the correct option.",
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "correctIndex": 0,
+      "explanation": "1. By dimensional homogeneity, each term on the right has the dimensions of force.\\n2. Thus $[\\alpha]=[F][T^{-2}]$ and $[\\beta]=[F][T^{-1}]$.\\n3. Therefore $[\\alpha t/\\beta]=([F]T^{-2}T)/([F]T^{-1})=1$.\\n4. Option A is dimensionless.",
+      "type": "assertion-reason",
+      "source": "NEET 2024",
+      "year": 2024,
+      "pyq": true
+    },
+    {
+      "id": "q4",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Errors in derived quantities",
+      "difficulty": "Medium",
+      "question": "The percentage errors in the measured mass and momentum of an object are 1% and 2%, respectively. The percentage error in its kinetic energy is:",
+      "options": [
+        "1%",
+        "3%",
+        "4%",
+        "5%"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. Kinetic energy can be written as $K=p^2/(2m)$.\\n2. For products and powers, maximum fractional errors add with the absolute powers.\\n3. Hence percentage error in $K$ is $2(2\\%)+1\\%=5\\%$.\\n4. Option D is correct.",
+      "type": "numerical",
+      "source": "NEET 2024",
+      "year": 2024,
+      "pyq": true
+    },
+    {
+      "id": "q5",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Significant figures",
+      "difficulty": "Easy",
+      "question": "Match each measured value in List I with its number of significant figures in List II.\\nList I: (A) 0.001213; (B) $2.1\\times10^{16}$; (C) 3.70; (D) 3000 (written without a decimal point or scientific notation).\\nList II: (I) 2; (II) 3; (III) 4; (IV) 1.",
+      "options": [
+        "A-III, B-I, C-II, D-IV",
+        "A-II, B-I, C-III, D-IV",
+        "A-III, B-II, C-I, D-IV",
+        "A-IV, B-I, C-II, D-III"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Leading zeros are not significant, so 0.001213 has four significant figures (III).\\n2. $2.1\\times10^{16}$ has two significant figures (I).\\n3. 3.70 has three significant figures (II); 3000 without a decimal point is conventionally taken as one significant figure (IV).\\n4. The matching is A-III, B-I, C-II, D-IV; option A is correct.",
+      "type": "match",
+      "source": "NEET 2024",
+      "year": 2024,
+      "pyq": true
+    },
+    {
+      "id": "q6",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensional formulae of constants",
+      "difficulty": "Hard",
+      "question": "Planck's constant $h$, the speed of light $c$ and the universal gravitational constant $G$ are fundamental constants. Which combination has the dimensions of length?",
+      "options": [
+        "$Gh/c^2$",
+        "$\\sqrt{Gc^3/h}$",
+        "$\\sqrt{Gh/c^3}$",
+        "$h/(Gc)$"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. The dimensions are $[h]=[ML^2T^{-1}]$, $[c]=[LT^{-1}]$, and $[G]=[M^{-1}L^3T^{-2}]$.\\n2. Thus $[Gh/c^3]=[L^2]$.\\n3. Taking the square root gives $[L]$.\\n4. Hence option A has the dimensions of length.",
+      "type": "concept",
+      "source": "NEET 2016 Phase 2",
+      "year": 2016,
+      "pyq": true
+    },
+    {
+      "id": "q7",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Zero error in screw gauge",
+      "difficulty": "Medium",
+      "question": "A screw gauge has least count 0.001 cm. Its main-scale reading for a steel ball is 5 mm, and the 25th circular-scale division coincides with the reference line. The zero error is −0.004 cm. The corrected diameter is:",
+      "options": [
+        "0.504 cm",
+        "0.525 cm",
+        "0.521 cm",
+        "0.529 cm"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. Main-scale reading = 5 mm = 0.500 cm.\\n2. Circular-scale contribution = $25\\times0.001=0.025$ cm.\\n3. Observed reading = 0.525 cm.\\n4. Correct reading = observed reading − zero error = $0.525-(-0.004)=0.529$ cm. Option A is correct.",
+      "type": "numerical",
+      "source": "NEET 2018",
+      "year": 2018,
+      "pyq": true
+    },
+    {
+      "id": "q8",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Error propagation",
+      "difficulty": "Hard",
+      "question": "The percentage errors in measurements of $A$, $B$, $C$ and $D$ are 1%, 2%, 3% and 4%, respectively. If $X=A^2B^{1/2}C^{1/3}D^3$, the maximum percentage error in $X$ is:",
+      "options": [
+        "$\\frac{47}{3}\\%$",
+        "18%",
+        "16%",
+        "20%"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. For $X=A^2B^{1/2}C^{1/3}D^3$, maximum percentage errors add after multiplication by the absolute powers.\\n2. Error = $2(1)+\\frac12(2)+\\frac13(3)+3(4)$.\\n3. This equals $2+1+1+12=16\\%$.\\n4. Option A is correct.",
+      "type": "numerical",
+      "source": "NEET 2019",
+      "year": 2019,
+      "pyq": true
+    },
+    {
+      "id": "q9",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensional analysis of fluid flow",
+      "difficulty": "Hard",
+      "question": "The critical velocity $v_c$ of a liquid flowing through a tube depends on the coefficient of viscosity $\\eta$, density $\\rho$ and radius $r$ as $v_c\\propto\\eta^x\\rho^y r^z$. The values of $(x,y,z)$ are:",
+      "options": [
+        "$(1,-1,-1)$",
+        "$(−1,1,1)$",
+        "$(1,1,-1)$",
+        "$(−1,−1,1)$"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Dimensions are $[v_c]=[LT^{-1}]$, $[\\eta]=[ML^{-1}T^{-1}]$, $[\\rho]=[ML^{-3}]$, and $[r]=[L]$.\\n2. Equating powers in $[v_c]=[\\eta]^x[\\rho]^y[r]^z$ gives $x+y=0$, $-x-3y+z=1$, and $-x=-1$.\\n3. Solving gives $x=1$, $y=-1$, and $z=-1$.\\n4. Option A is correct.",
+      "type": "numerical",
+      "source": "AIPMT 2015",
+      "year": 2015,
+      "pyq": true
+    },
+    {
+      "id": "q10",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensional formulae and derived units",
+      "difficulty": "Easy",
+      "question": "Which one of the following pairs has the same dimensions?",
+      "options": [
+        "Power and torque",
+        "Force and energy",
+        "Pressure and surface tension",
+        "Impulse and momentum"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. Impulse = force × time, so its dimensions are $[MLT^{-2}][T]=[MLT^{-1}]$.\\n2. Momentum = mass × velocity, giving $[M][LT^{-1}]=[MLT^{-1}]$.\\n3. The other pairs have different dimensions.\\n4. Hence impulse and momentum form the dimensionally equivalent pair.",
+      "type": "ncert-line",
+      "source": "NEET 2013 (Karnataka)",
+      "year": 2013,
+      "pyq": true
+    },
+    {
+      "id": "q11",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensional analysis and limitations",
+      "difficulty": "Medium",
+      "question": "Which statement about dimensional analysis is NOT correct?",
+      "options": [
+        "It can test dimensional consistency of an equation.",
+        "It can help derive relations among quantities when the relevant variables are known.",
+        "It can help convert a quantity between systems of units.",
+        "It can determine a dimensionless numerical constant in a formula."
+      ],
+      "correctIndex": 3,
+      "explanation": "1. Dimensional analysis checks homogeneity and helps obtain conversion relations.\\n2. It can suggest a dependence on powers of variables.\\n3. It cannot determine pure numerical constants such as 2 or $\\pi$.\\n4. Therefore option B is the exception.",
+      "type": "exception",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q12",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Significant figures and rounding",
+      "difficulty": "Easy",
+      "question": "A length is reported as 2.746 cm. When rounded to three significant figures, it becomes:",
+      "options": [
+        "2.74 cm",
+        "2.75 cm",
+        "2.70 cm",
+        "2.746 cm"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. The first three significant digits are 2, 7 and 4.\\n2. The next digit is 6, which is greater than 5.\\n3. Increase the third significant digit by one.\\n4. The rounded value is 2.75 cm.",
+      "type": "numerical",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q13",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensional formula of physical quantities",
+      "difficulty": "Hard",
+      "question": "A physical quantity $Q$ is defined by $Q=\\frac{Fv}{a}$, where $F$ is force, $v$ is velocity and $a$ is acceleration. The dimensions of $Q$ are:",
+      "options": [
+        "$[MLT^{-1}]$",
+        "$[ML^2T^{-2}]$",
+        "$[ML^2T^{-1}]$",
+        "$[MLT^{-2}]$"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. $[F]=[MLT^{-2}]$, $[v]=[LT^{-1}]$, and $[a]=[LT^{-2}]$.\\n2. Therefore $[Q]=[F][v]/[a]$.\\n3. Substitution gives $[MLT^{-2}][LT^{-1}]/[LT^{-2}]=[ML^2T^{-1}]$.\\n4. Option C is correct.",
+      "type": "concept",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q14",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Accuracy, precision and measurement errors",
+      "difficulty": "Medium",
+      "question": "A student measures the same length five times and obtains 5.2 cm, 5.3 cm, 5.2 cm, 5.3 cm and 5.2 cm. Which conclusion is best supported by these readings alone?",
+      "options": [
+        "The measurement is certainly accurate.",
+        "The readings show a small spread, indicating good repeatability.",
+        "There is no measurement error.",
+        "The true value must be exactly 5.2 cm."
+      ],
+      "correctIndex": 1,
+      "explanation": "1. The readings lie within a narrow range of 5.2–5.3 cm.\\n2. This indicates good precision or repeatability.\\n3. Accuracy cannot be established without knowing or estimating the true value.\\n4. Thus option B is the only justified conclusion.",
+      "type": "case-based",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q15",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Significant figures in calculations",
+      "difficulty": "Easy",
+      "question": "The result of multiplying 2.5 by 3.42, expressed with the correct number of significant figures, is:",
+      "options": [
+        "8.55",
+        "8.6",
+        "8.550",
+        "9.0"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. The unrounded product is $2.5\\times3.42=8.55$.\\n2. In multiplication, the result must have as many significant figures as the factor with the fewest significant figures.\\n3. The value 2.5 has two significant figures.\\n4. Rounding 8.55 to two significant figures gives 8.6.",
+      "type": "numerical",
+      "source": "Practice (NEET-style)"
+    }
+  ]
+}
