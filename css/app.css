@@ -177,7 +177,7 @@ body.testing #app, body.bare #app { padding-left: 0 !important; }
 
 /* ---------- overlays ---------- */
 .backdrop { position: fixed; inset: 0; z-index: 70; background: rgb(2 6 23 / .6); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: fade .2s ease-out; }
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: rgb(var(--s2)); color: rgb(var(--fg)); border-top: 1px solid rgb(var(--line) / .08); border-radius: 1.6rem 1.6rem 0 0; padding: .9rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom)); animation: slideUp .34s cubic-bezier(.2,.9,.25,1.05); box-shadow: 0 -20px 60px rgb(0 0 0 / .35); }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; background: rgb(var(--s2)); color: rgb(var(--fg)); border-top: 1px solid rgb(var(--line) / .08); border-radius: 1.6rem 1.6rem 0 0; padding: .9rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom)); animation: slideUp .34s cubic-bezier(.2,.9,.25,1.05); box-shadow: 0 -20px 60px rgb(0 0 0 / .35); }
 [data-mode="light"] .sheet, [data-mode="light"] .modal { background: #fff; }
 .sheet .grab { width: 2.6rem; height: .3rem; border-radius: 99px; background: rgb(var(--line) / .2); margin: 0 auto .9rem; }
 .sheet.wide { max-height: 94vh; }
@@ -186,7 +186,7 @@ body.testing #app, body.bare #app { padding-left: 0 !important; }
   .sheet.wide { width: 52rem; }
   .sheet .grab { display: none; }
 }
-.modal { position: fixed; z-index: 71; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 92vw; max-width: 26rem; max-height: 88vh; overflow-y: auto; background: rgb(var(--s2)); color: rgb(var(--fg)); border: 1px solid rgb(var(--line) / .08); border-radius: 1.6rem; padding: 1.4rem; animation: popM .3s cubic-bezier(.2,.9,.25,1.15); box-shadow: 0 30px 80px rgb(0 0 0 / .4); }
+.modal { position: fixed; z-index: 71; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 92vw; max-width: 26rem; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; background: rgb(var(--s2)); color: rgb(var(--fg)); border: 1px solid rgb(var(--line) / .08); border-radius: 1.6rem; padding: 1.4rem; animation: popM .3s cubic-bezier(.2,.9,.25,1.15); box-shadow: 0 30px 80px rgb(0 0 0 / .4); }
 .toast { pointer-events: auto; max-width: 28rem; padding: .7rem 1rem; border-radius: 1rem; font-weight: 600; font-size: .9rem; background: rgb(var(--s2)); color: rgb(var(--fg)); border: 1px solid rgb(var(--line) / .12); box-shadow: 0 10px 30px rgb(0 0 0 / .3); animation: drop .3s cubic-bezier(.2,.9,.25,1.2); }
 [data-mode="light"] .toast { background: #fff; }
 .toast.ok { border-color: rgb(16 185 129 / .6); } .toast.bad { border-color: rgb(244 63 94 / .7); } .toast.warn { border-color: rgb(245 158 11 / .7); }
@@ -258,3 +258,10 @@ details > summary::-webkit-details-marker { display: none; }
 /* grid/flex children must be allowed to shrink on small phones */
 .grid > * { min-width: 0; }
 #view { overflow-x: clip; }
+
+/* pop-ups: the close button stays put while the content scrolls */
+.ov-close { position: absolute; top: .75rem; right: .75rem; z-index: 10; }
+.ov-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: -3px; padding: 3px; }
+.sheet .grab { flex: none; }
+/* once a page has settled, redraws (filters, ticks, tabs) don't replay the fade-in */
+.settled .fade-up { animation: none; }

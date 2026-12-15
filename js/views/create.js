@@ -67,10 +67,11 @@ export default async function create(view) {
         return h('div', { class: 'rounded-xl fade-up', style: { background: on ? 'rgb(var(--b500) / .1)' : 'rgb(var(--line) / .04)' } },
           h('div', { class: 'flex items-center gap-3 px-3 py-2.5' },
             h('button', { class: `check ${on ? 'on' : ''}`, 'aria-label': `Tick ${c.name}`, onclick: () => { if (on && !partial) sel.delete(k); else sel.set(k, new Set()); draw(); } }, on ? (partial ? '–' : icon('check', 'w-4 h-4')) : null),
-            h('button', { class: 'flex-1 min-w-0 text-left', onclick: () => { expanded = isOpen ? null : k; drawPicker(); } },
-              h('div', { class: 'font-bold text-sm truncate' }, `${ci + 1}. ${c.name}`),
-              h('div', { class: 'text-[0.7rem] muted' }, partial ? `${topics.size} of ${allTopics.length} topics` : on ? 'Whole chapter' : `${allTopics.length} topics${c.status === 'extra' ? ' · extra (not in official list)' : ''}`)),
-            icon(isOpen ? 'x' : 'right', 'w-4 h-4 muted')),
+            h('button', { class: 'flex-1 min-w-0 self-stretch flex items-center gap-2 text-left', 'aria-expanded': String(isOpen), 'aria-label': `${isOpen ? 'Hide' : 'Show'} topics of ${c.name}`, onclick: () => { expanded = isOpen ? null : k; drawPicker(); } },
+              h('div', { class: 'min-w-0 flex-1' },
+                h('div', { class: 'font-bold text-sm truncate' }, `${ci + 1}. ${c.name}`),
+                h('div', { class: 'text-[0.7rem] muted' }, partial ? `${topics.size} of ${allTopics.length} topics` : on ? 'Whole chapter' : `${allTopics.length} topics${c.status === 'extra' ? ' · extra (not in official list)' : ''}`)),
+              h('span', { class: 'w-8 h-8 -mr-1 flex-none grid place-items-center rounded-full', style: { background: isOpen ? 'rgb(var(--line) / .08)' : 'transparent' } }, icon(isOpen ? 'x' : 'right', 'w-4 h-4 muted')))),
           isOpen ? h('div', { class: 'px-3 pb-3 grid sm:grid-cols-2 gap-1' }, allTopics.map((t, ti) => {
             const tOn = on && (topics.size === 0 || topics.has(t));
             return h('button', { class: 'flex items-start gap-2 text-left text-sm rounded-lg px-2 py-1.5 tap', onclick: () => {

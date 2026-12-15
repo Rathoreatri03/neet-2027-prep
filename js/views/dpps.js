@@ -29,7 +29,7 @@ export default async function dpps(view) {
   // ---- controls (built once so the search box keeps focus)
   const search = h('input', { class: 'input pl-10', type: 'search', placeholder: 'Search topic, chapter or title…', value: query, autocomplete: 'off' });
   search.addEventListener('input', () => { query = search.value; renderList(); });
-  const datePick = h('input', { class: 'input py-2 w-auto', type: 'date', value: day === 'all' ? '' : day, min: dates.at(-1), max: dates[0], 'aria-label': 'Pick a date' });
+  const datePick = h('input', { class: 'input py-2 basis-full sm:basis-auto sm:w-44 flex-none', type: 'date', value: day === 'all' ? '' : day, min: dates.at(-1), max: dates[0], 'aria-label': 'Pick a date' });
   datePick.addEventListener('change', () => { day = datePick.value || 'all'; renderChips(); renderList(); });
 
   const dateChips = h('div', { class: 'seg flex-1 min-w-0' });
@@ -39,7 +39,7 @@ export default async function dpps(view) {
   view.append(
     h('div', { class: 'card px-3 py-3 mb-4 space-y-3 fade-up' },
       h('div', { class: 'relative' }, h('span', { class: 'absolute left-3 top-1/2 -translate-y-1/2 muted' }, icon('filter', 'w-4 h-4')), search),
-      h('div', { class: 'flex items-center gap-2' }, icon('calendar', 'w-4 h-4 muted flex-none'), dateChips, datePick),
+      h('div', { class: 'flex flex-wrap sm:flex-nowrap items-center gap-2' }, icon('calendar', 'w-4 h-4 muted flex-none'), dateChips, datePick),
       filters),
     listBox);
 

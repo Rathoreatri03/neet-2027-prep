@@ -1,4 +1,4 @@
-import { h, clear, icon, emptyState, toast } from './ui.js';
+import { h, clear, icon, emptyState, toast, closeOverlays } from './ui.js';
 import * as store from './store.js';
 import { loadConfig, getConfig } from './config.js';
 import { clearDataCache } from './api.js';
@@ -104,6 +104,7 @@ async function route() {
   const [name, m, fn, access] = match;
   if (access === 'admin' && me?.role !== 'admin') { location.replace('#/today'); return; }
 
+  closeOverlays();
   try { cleanup?.(); } catch {}
   cleanup = null;
   current = name;
@@ -129,6 +130,7 @@ async function route() {
     const pageEl = h('div', { class: 'contents' });
     view.append(pageEl);
     const c = await fn(pageEl, ...m.slice(1));
+    setTimeout(() => pageEl.classList.add('settled'), 1100); // later redraws (filters, ticks) don't replay the fade-in
     if (my === seq) cleanup = typeof c === 'function' ? c : null;
     else if (typeof c === 'function') c();
   } catch (e) {

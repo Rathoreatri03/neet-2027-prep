@@ -148,15 +148,20 @@ export function toast(msg, kind = '', ms = 2600) {
 }
 
 // ---------- modal / sheet ----------
+const openOverlays = new Set();
+/** Close every open pop-up (called when the page changes, e.g. the phone's back button). */
+export function closeOverlays() { [...openOverlays].forEach(c => c()); }
+
 export function openOverlay({ kind = 'modal', wide = false, content, dismissible = true, onClose }) {
   const root = document.getElementById('overlay-root');
   const backdrop = h('div', { class: 'backdrop' });
   const box = h('div', { class: `${kind}${wide ? ' wide' : ''}`, role: 'dialog', 'aria-modal': 'true' }, kind === 'sheet' ? h('div', { class: 'grab' }) : null,
-    dismissible ? h('button', { class: 'icon-btn absolute top-3 right-3 z-10', 'aria-label': 'Close', onclick: () => close() }, icon('x', 'w-4 h-4')) : null, content);
+    dismissible ? h('button', { class: 'icon-btn ov-close', 'aria-label': 'Close', onclick: () => close() }, icon('x', 'w-4 h-4')) : null, h('div', { class: 'ov-scroll' }, content));
   box.style.position = 'fixed';
   let closed = false;
   const close = () => {
     if (closed) return; closed = true;
+    openOverlays.delete(close);
     backdrop.remove(); box.remove();
     document.removeEventListener('keydown', onKey);
     onClose?.();
@@ -165,6 +170,7 @@ export function openOverlay({ kind = 'modal', wide = false, content, dismissible
   if (dismissible) backdrop.addEventListener('click', close);
   document.addEventListener('keydown', onKey);
   root.append(backdrop, box);
+  openOverlays.add(close);
   mathify(box);
   return { close, box };
 }
