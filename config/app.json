@@ -133,5 +133,12 @@
     "repo": "Rathoreatri03/neet-2027-prep",
     "branch": "main",
     "path": "config/app.json"
+  },
+  "papers": {
+    "2026-12-15-phy-ch1-t1": {
+      "only": [
+        "sonali"
+      ]
+    }
   }
 }
