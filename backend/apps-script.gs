@@ -197,7 +197,7 @@ function ensureTrigger_() {
   if (ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'pushTick'; })) return;
   ScriptApp.newTrigger('pushTick').timeBased().everyMinutes(1).create();
 }
-function setupPush() { vapid_(); ensureTrigger_(); return 'Push ready: alarms are checked every minute.'; }
+function setupPush() { UrlFetchApp.fetch('https://fcm.googleapis.com/', { muteHttpExceptions: true }); vapid_(); ensureTrigger_(); return 'Push ready: alarms are checked every minute.'; }
 
 /** Poke every phone she subscribed; drop the ones the push service says are gone. Returns what each push service answered. */
 function pokeUser_(user) {
