@@ -31,6 +31,7 @@ jobs:
           cp -r index.html icon.svg manifest.webmanifest .nojekyll css js data config _site/
           mkdir -p _site/docs && cp docs/AI_PROMPT.md _site/docs/
           mkdir -p _site/backend && cp backend/apps-script.gs _site/backend/
+          node scripts/stamp-version.mjs _site
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3

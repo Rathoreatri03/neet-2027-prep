@@ -29,7 +29,7 @@ async function onPush() {
   } else if (fresh.length) {
     for (const m of fresh) {
       await self.registration.showNotification(`${m.ic || '🔔'} NEET'27 DPP`, {
-        body: m.text, tag: m.id, renotify: true, icon: '../icon.svg', badge: '../icon.svg', data: { href: m.href || '#/today', msg: m },
+        body: m.text, tag: m.alarm ? 'neet27-alarm' : 'neet27-msg', renotify: true, // one alarm and one message in the phone's bar (newest replaces older), full list in the app's 🔔 icon: '../icon.svg', badge: '../icon.svg', data: { href: m.href || '#/today', msg: m },
         vibrate: m.alarm ? [500, 200, 500, 200, 500, 600, 500] : [200, 100, 200], requireInteraction: !!m.alarm,
       });
     }
