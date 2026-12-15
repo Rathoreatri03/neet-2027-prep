@@ -115,7 +115,7 @@ export function alarmCard(draft, u, kit) {
           try {
             const r = await fetch(syncUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ring', key, user: u.id, id: note.id, text: personalize(v, who) }) });
             const j = await r.json();
-            if (j.ok) phones = j.phones;
+            if (j.ok) { phones = j.phones; if (Array.isArray(j.report) && j.report.some(x => !/^2\d\d$/.test(x))) { toast(`Her phone's push service said: ${j.report.join(' | ')}`, 'bad', 9000); return draw(); } }
             else if (j.error === 'unauthorized') { sessionStorage.removeItem('neet27:adminKey'); toast('Wrong admin password. It still rings within about a minute.', 'warn', 4500); }
           } catch { /* the cloud's minute check still sends it */ }
         }

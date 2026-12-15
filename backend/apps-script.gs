@@ -199,20 +199,23 @@ function ensureTrigger_() {
 }
 function setupPush() { vapid_(); ensureTrigger_(); return 'Push ready: alarms are checked every minute.'; }
 
-/** Poke every phone she subscribed; drop the ones the push service says are gone. */
+/** Poke every phone she subscribed; drop the ones the push service says are gone. Returns what each push service answered. */
 function pokeUser_(user) {
   const subs = pget_('subs', {});
   const list = subs[user] || [];
   const site = pget_('site', '');
-  const keep = [];
+  const keep = [], report = [];
   list.forEach(function (s) {
     try {
-      const r = UrlFetchApp.fetch(s.ep, { method: 'post', headers: { Authorization: vapidHeader_(s.ep, site), TTL: '3600', Urgency: 'high' }, payload: '', muteHttpExceptions: true });
+      const r = UrlFetchApp.fetch(s.ep, { method: 'post', headers: { Authorization: vapidHeader_(s.ep, site), TTL: '3600', Urgency: 'high' }, muteHttpExceptions: true });
       const c = r.getResponseCode();
       if (c !== 404 && c !== 410) keep.push(s);
-    } catch (e) { keep.push(s); }
+      let why = ''; try { why = String(r.getContentText() || '').slice(0, 120); } catch (e) { /* no body */ }
+      report.push(c >= 200 && c < 300 ? String(c) : c + ' ' + why);
+    } catch (e) { report.push('error ' + String(e && e.message || e).slice(0, 160)); keep.push(s); }
   });
   if (keep.length !== list.length) { subs[user] = keep; pset_('subs', subs); }
+  return report;
 }
 function queue_(user, msg) {
   const inbox = pget_('inbox', {});
@@ -280,8 +283,8 @@ function pushAction_(body) {
     const sent = pget_('sent', {}); sent[who + '|' + id] = Date.now(); pset_('sent', sent);
     queue_(who, { id: id, ic: '⏰', text: text, href: '#/today', alarm: true, at: Date.now() });
     const phones = (pget_('subs', {})[who] || []).length;
-    if (phones) pokeUser_(who);
-    return { ok: true, phones: phones };
+    const report = phones ? pokeUser_(who) : [];
+    return { ok: true, phones: phones, report: report };
   }
   const user = cleanUser_(body.user);
   if (body.action === 'subscribe' || body.action === 'unsubscribe') {
