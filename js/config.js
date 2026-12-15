@@ -41,6 +41,19 @@ export function taskFor(date) {
   return t[date] || t.default || null;
 }
 
+/**
+ * Who can see a DPP/exam. config.papers[id] = { hidden?: true, only?: [uid…] }.
+ * No entry → every student whose users[].allPapers is not false ("gets every new DPP automatically").
+ */
+export function canSee(id, uid, c = getConfig()) {
+  const p = c.papers?.[id] || {};
+  if (p.hidden) return false;
+  if (Array.isArray(p.only)) return p.only.includes(uid);
+  const u = (c.users || []).find(x => x.id === uid);
+  return !!u && u.allPapers !== false;
+}
+export const students = (c = getConfig()) => (c.users || []).filter(u => u.role !== 'admin');
+
 export const examDate = () => getConfig().examDate || '2027-05-02';
 
 const DEFAULT_TEXTS = {
@@ -48,6 +61,7 @@ const DEFAULT_TEXTS = {
   allDone: '🎉 All done for today, {nick}. Proud of you!',
   noTask: 'No task today. Revise your Mistake Bank or try a chapter practice.',
   goalTitle: "Today's goals",
+  popupHello: 'Hey {nick}! Here is your plan for today',
 };
 /** Replace {nick} / {name} in admin-written text with the signed-in student's names. */
 export function personalize(text, me) {

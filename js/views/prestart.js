@@ -1,8 +1,8 @@
 import { h, icon, subjChip, toggle, toast, niceDate, emptyState, openOverlay, fmtDur } from '../ui.js';
 import * as store from '../store.js';
 import { getPaper, isOpen } from '../api.js';
-import { rulesFor } from '../config.js';
-import { isAdmin } from '../auth.js';
+import { rulesFor, canSee } from '../config.js';
+import { isAdmin, session } from '../auth.js';
 import { createSession } from '../engine.js';
 import { enterFullscreen, fullscreenSupported } from '../proctor.js';
 import * as attention from '../attention.js';
@@ -13,6 +13,11 @@ export const practiceDuration = n => Math.max(2, Math.ceil(n * 1.2));
 const CAM_PREF = 'neet27:camOn';
 
 export async function prestartPaper(view, kind, id) {
+  const me = session();
+  if (me && !me.open && !isAdmin() && !canSee(id, me.uid)) {
+    view.append(emptyState('book', 'Not assigned to you', 'Your mentor has not given you this paper. Check your DPPs and Exams for the ones you have.', h('a', { href: '#/dpps', class: 'btn btn-ghost' }, 'My DPPs')));
+    return;
+  }
   const doc = await getPaper(kind, id);
   if (kind === 'exam' && !isOpen({ availableFrom: doc.availableFrom || doc.date }) && !isAdmin()) {
     view.append(emptyState('calendar', 'This exam is not open yet', `It opens ${new Date(doc.availableFrom).toLocaleString()}. Prepare its syllabus meanwhile!`, h('a', { href: '#/exams', class: 'btn btn-ghost' }, 'Back to exams')));
@@ -163,6 +168,7 @@ function render(view, cfg) {
         durationSec: Math.round(cfg.durationMinutes * 60), settings: rules, attention: withCam,
       });
       store.setActive(session);
+      store.logActivity('start', { title: cfg.title, testKind: cfg.kind, n: questions.length, minutes: cfg.durationMinutes });
       starting = true;
       location.hash = '#/test';
     }, 1000);

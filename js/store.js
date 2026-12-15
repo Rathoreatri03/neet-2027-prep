@@ -103,6 +103,10 @@ export const attemptsFor = id => state.attempts.filter(a => a.dppId === id);
 export const attemptById = id => state.attempts.find(a => a.id === id);
 export const activeMistakeCount = () => Object.values(state.mistakes).filter(m => !m.mastered && (m.wrong || m.skipped)).length;
 
+// ---------- live activity (cloud only: what she is doing right now, for the admin dashboard) ----------
+export function logActivity(kind, data = {}) { enqueue('activity', '', { kind, at: Date.now(), ...data }); }
+export function setNow(data) { enqueue('now', 'now', { ...data, at: Date.now() }); }
+
 // ---------- usage, logins, tasks, out-of-syllabus ----------
 export function addUsage(seconds) {
   const d = localDate();

@@ -35,6 +35,14 @@ export async function putFile(path, text, message) {
   });
 }
 
+/** Delete one file (Admin → Papers → Delete). The site redeploys and the index is rebuilt automatically. */
+export async function deleteFile(path, message) {
+  if (!ghToken()) throw new Error('Add your GitHub token in Settings first.');
+  const existing = await api(`contents/${path}?ref=${encodeURIComponent(branch())}`);
+  if (!existing?.sha) return null;
+  return api(`contents/${path}`, { method: 'DELETE', body: JSON.stringify({ message, sha: existing.sha, branch: branch() }) });
+}
+
 export async function checkToken() {
   const j = await api('');
   if (!j) throw new Error('Repository not found for this token.');

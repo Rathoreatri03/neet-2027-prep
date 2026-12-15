@@ -21,6 +21,28 @@ export async function makeUser(id, name, role, password) {
   return { id: id.trim().toLowerCase(), name: name.trim() || id, role, salt, hash };
 }
 
+// ---------- GitHub token vault ----------
+// The admin's GitHub token, encrypted with their admin password (PBKDF2-SHA256 600k → AES-256-GCM) and kept
+// in config/app.json as users[].vault, so signing in as admin on any device unlocks publishing without pasting.
+// Only someone who knows (or guesses) the admin password can open it, so use a strong admin password.
+const VAULT_ITER = 600000;
+async function vaultKey(password, salt, iterations) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+export async function sealToken(token, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await vaultKey(password, salt, VAULT_ITER), new TextEncoder().encode(token.trim()));
+  return { v: 1, it: VAULT_ITER, salt: hex(salt), iv: hex(iv), ct: hex(ct) };
+}
+export async function openToken(vault, password) {
+  if (!vault?.ct) return '';
+  try {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unhex(vault.iv) }, await vaultKey(password, unhex(vault.salt), vault.it || VAULT_ITER), unhex(vault.ct));
+    return new TextDecoder().decode(pt);
+  } catch { return ''; }
+}
+
 export async function sha256(text) {
   return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
 }

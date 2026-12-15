@@ -12,7 +12,8 @@ export default function test(view) {
   s.oos ||= Array(n).fill(false);
   let done = false;
   let warnOv = null;
-  const save = () => { if (!done) store.setActive(s); };
+  const live = () => store.setNow({ doing: 'test', title: s.title, testKind: s.kind, q: s.current + 1, of: s.questions.length, answered: s.answers.filter(x => x != null).length, strikes: s.strikes, endsAt: s.endsAt });
+  const save = () => { if (!done) { store.setActive(s); live(); } };
 
   // ---------- resume after reload / reopening the app ----------
   const resumed = !!s.opened;
@@ -172,6 +173,7 @@ export default function test(view) {
     const attempt = finalize(s, reason);
     store.addAttempt(attempt);
     store.clearActive();
+    store.logActivity('submit', { title: s.title, testKind: s.kind, score: attempt.result.score, max: attempt.result.max, correct: attempt.result.correct, wrong: attempt.result.wrong, reason, strikes: s.strikes, minutes: Math.round((attempt.elapsedSec || 0) / 60) });
     if (reason === 'time') toast("⏰ Time's up! Your DPP was submitted.", 'warn', 4000);
     if (reason === 'strikes') toast(`🛡️ Auto-submitted: you left the test screen ${s.strikes} times.`, 'bad', 5000);
     location.hash = `#/result/${attempt.id}`;
@@ -225,6 +227,7 @@ export default function test(view) {
       lastReason = reason;
       s.events.push({ t: Date.now(), reason });
       save();
+      store.logActivity('leave', { title: s.title, reason, strikes: s.strikes, max: s.maxStrikes });
       refresh();
       if (s.strict && s.strikes >= s.maxStrikes) submit('strikes');
     },

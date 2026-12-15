@@ -187,7 +187,7 @@ body.testing #app, body.bare #app { padding-left: 0 !important; }
   .sheet .grab { display: none; }
 }
 .modal { position: fixed; z-index: 71; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 92vw; max-width: 26rem; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; background: rgb(var(--s2)); color: rgb(var(--fg)); border: 1px solid rgb(var(--line) / .08); border-radius: 1.6rem; padding: 1.4rem; animation: popM .3s cubic-bezier(.2,.9,.25,1.15); box-shadow: 0 30px 80px rgb(0 0 0 / .4); }
-.toast { pointer-events: auto; max-width: 28rem; padding: .7rem 1rem; border-radius: 1rem; font-weight: 600; font-size: .9rem; background: rgb(var(--s2)); color: rgb(var(--fg)); border: 1px solid rgb(var(--line) / .12); box-shadow: 0 10px 30px rgb(0 0 0 / .3); animation: drop .3s cubic-bezier(.2,.9,.25,1.2); }
+.toast { pointer-events: none; max-width: 28rem; padding: .7rem 1rem; border-radius: 1rem; font-weight: 600; font-size: .9rem; background: rgb(var(--s2)); color: rgb(var(--fg)); border: 1px solid rgb(var(--line) / .12); box-shadow: 0 10px 30px rgb(0 0 0 / .3); animation: drop .3s cubic-bezier(.2,.9,.25,1.2); }
 [data-mode="light"] .toast { background: #fff; }
 .toast.ok { border-color: rgb(16 185 129 / .6); } .toast.bad { border-color: rgb(244 63 94 / .7); } .toast.warn { border-color: rgb(245 158 11 / .7); }
 @keyframes fade { from { opacity: 0; } }
@@ -265,3 +265,4 @@ details > summary::-webkit-details-marker { display: none; }
 .sheet .grab { flex: none; }
 /* once a page has settled, redraws (filters, ticks, tabs) don't replay the fade-in */
 .settled .fade-up { animation: none; }
+.settled .pop-in, .settled .grow-up { animation: none; }

@@ -1,11 +1,12 @@
 import { h, icon, toggle, toast, confirmDialog, stagger } from '../ui.js';
 import * as store from '../store.js';
 import { THEMES, SIZES, getPrefs, setPrefs } from '../prefs.js';
-import { session } from '../auth.js';
+import { session, sealToken, pbkdf2, adminKey, setAdminKey } from '../auth.js';
 import { doSignOut } from '../main.js';
-import { ghToken, setGhToken, checkToken, repoUrl } from '../github.js';
+import { ghToken, setGhToken, checkToken, repoUrl, getFile, putFile } from '../github.js';
 import { syncEnabled, pending, lastSynced } from '../sync.js';
-import { getConfig } from '../config.js';
+import { getConfig, useConfig } from '../config.js';
+import { askText } from './admin.js';
 
 const section = (title, ...kids) => h('div', { class: 'card card-pad fade-up' }, h('h2', { class: 'font-extrabold mb-3' }, title), ...kids);
 const row = (label, sub, control) => h('div', { class: 'flex items-center justify-between gap-3 py-2' },
@@ -55,21 +56,53 @@ export default function settings(view) {
   if (!admin) return;
 
   // ---- admin: GitHub publishing ----
+  const myVault = () => (getConfig().users || []).find(u => u.id === me?.uid)?.vault;
   const tokenIn = h('input', { class: 'input', type: 'password', placeholder: 'github_pat_…', value: ghToken(), autocomplete: 'off' });
-  const status = h('p', { class: 'text-xs muted mt-2' }, ghToken() ? 'A token is saved on this device.' : 'No token yet. Uploading and Controls need one.');
+  const status = h('p', { class: 'text-xs muted mt-2' }, ghToken() ? (myVault() ? '✓ Saved and remembered for your admin login on every device.' : 'A token is saved on this device.') : 'No token yet. Uploading and Controls need one.');
+  // read-modify-write just this admin's vault in the live config (never clobbers other edits)
+  async function writeVault(vault) {
+    const cfg = JSON.parse((await getFile('config/app.json')) || '{}');
+    const u = (cfg.users || []).find(x => x.id === me.uid); if (!u) throw new Error('Your user is not in the live config.');
+    if (vault) u.vault = vault; else delete u.vault;
+    await putFile('config/app.json', JSON.stringify(cfg, null, 2) + '\n', vault ? 'Remember admin GitHub token (encrypted)' : 'Forget admin GitHub token');
+    useConfig(cfg);
+  }
+  async function adminPassword() {
+    const u = (getConfig().users || []).find(x => x.id === me.uid);
+    let pw = adminKey();
+    for (let i = 0; i < 2; i++) {
+      if (pw && u && await pbkdf2(pw, u.salt, getConfig().auth?.iterations || 150000) === u.hash) { setAdminKey(pw); return pw; }
+      pw = await askText('Your admin password', 'The token is locked with your admin password, so only your admin sign-in can unlock it.', 'password');
+      if (!pw) return null;
+    }
+    toast('Wrong admin password', 'bad'); return null;
+  }
   grid.append(section('🔑 GitHub publishing (admin)',
     h('div', { class: 'text-xs muted leading-relaxed mb-3 space-y-1.5' },
-      h('p', null, h('b', null, 'Why: '), 'the app is a free static website on GitHub Pages, with no server of its own. When you press Save & publish or Upload, this page writes the file (tasks, DPPs, users, greetings) straight into your GitHub repo, and the site updates in about a minute. GitHub needs your permission for that write. This token is that permission.'),
-      h('p', null, h('b', null, 'Where it is kept: '), 'only in this browser on this device. It is never put in the repo or the website, and it is sent only to api.github.com. Radha never needs it. Remove it any time (clear the box and Save), or revoke it on GitHub.'),
-      h('p', null, h('b', null, 'Make one (once): '), 'tap Create token. Choose "Only select repositories" → ', h('b', null, getConfig().github?.repo || 'your repo'), ', then under Repository permissions set ', h('b', null, 'Contents: Read and write'), '. Generate it, copy it and paste it here.')),
+      h('p', null, h('b', null, 'Why: '), 'the app is a free static website on GitHub Pages, with no server of its own. When you press Save & publish or Upload, this page writes the file (tasks, DPPs, users, greetings) straight into your GitHub repo. GitHub needs your permission for that write, and this token is that permission.'),
+      h('p', null, h('b', null, 'Paste it once: '), 'it is saved on this device and also remembered for your admin login, locked (AES-256) with your admin password. When you sign in as admin on any phone or laptop, publishing unlocks by itself. The plain token is never put in the repo, and students never need it.'),
+      h('p', null, h('b', null, 'Make one (once): '), 'tap Create token. Choose "Only select repositories" → ', h('b', null, getConfig().github?.repo || 'your repo'), ', then under Repository permissions set ', h('b', null, 'Contents: Read and write'), '. Set Expiration to 1 year (or "No expiration"), then generate it, copy it and paste it here.')),
     tokenIn,
     h('div', { class: 'grid grid-cols-2 gap-2 mt-2' },
-      h('button', { class: 'btn btn-primary', onclick: async () => {
-        setGhToken(tokenIn.value);
-        if (!tokenIn.value.trim()) { status.textContent = 'Token removed.'; return; }
-        status.textContent = 'Checking…';
-        try { status.textContent = `✓ Can publish to ${await checkToken()}`; toast('Token works', 'ok'); }
-        catch (e) { status.textContent = `✗ ${e.message}`; }
+      h('button', { class: 'btn btn-primary', onclick: async e => {
+        const btn = e.currentTarget; btn.disabled = true;
+        try {
+          const t = tokenIn.value.trim();
+          if (!t) {
+            if (myVault() && ghToken()) { status.textContent = 'Forgetting it everywhere…'; await writeVault(null).catch(() => {}); }
+            setGhToken(''); status.textContent = 'Token removed from this device and from your admin login.'; return;
+          }
+          setGhToken(t);
+          status.textContent = 'Checking…';
+          const repo = await checkToken();
+          status.textContent = `✓ Can publish to ${repo}. Saving it for your admin login…`;
+          const pw = await adminPassword();
+          if (!pw) { status.textContent = `✓ Can publish to ${repo} (saved on this device only).`; return; }
+          await writeVault(await sealToken(t, pw));
+          status.textContent = `✓ Can publish to ${repo}. Remembered: signing in as admin on any device unlocks it, no pasting.`;
+          toast('Token saved permanently for your admin login', 'ok', 4000);
+        } catch (err) { status.textContent = `✗ ${err.message}`; }
+        finally { btn.disabled = false; }
       } }, 'Save & test'),
       h('a', { class: 'btn btn-ghost', href: 'https://github.com/settings/personal-access-tokens/new?name=NEET27%20admin&description=Lets%20the%20NEET27%20admin%20pages%20publish%20tasks%20and%20DPPs&expires_in=365&contents=write', target: '_blank', rel: 'noopener' }, 'Create token ↗')),
     status,

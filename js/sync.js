@@ -7,7 +7,7 @@ const OUTBOX = uid => `neet27:outbox:v1:${uid}`;
 const LAST_OK = uid => `neet27:lastSync:v1:${uid}`;
 const BACKFILL = uid => `neet27:backfill:v1:${uid}`;
 const MAX_CHARS = 700000; // per request (the script accepts 900 kB)
-let timer = null;
+let timer = null, timerDue = 0;
 let uidRef = null;
 
 export const syncUrl = () => (getConfig().sync?.url || '').trim();
@@ -38,8 +38,9 @@ export function enqueue(type, id, data) {
   // never drop attempts when trimming; trim the oldest other events first
   while (box.length > 400) { const i = box.findIndex(x => x.type !== 'attempt'); if (i < 0) break; box.splice(i, 1); }
   try { localStorage.setItem(key, JSON.stringify(box)); } catch {}
-  clearTimeout(timer);
-  timer = setTimeout(flush, type === 'usage' ? 5000 : 250); // results, ticks, logins: about a second end to end
+  // results, ticks, activity: sent within ~a second; study time / live position at most every few seconds
+  const due = Date.now() + (type === 'usage' || type === 'now' ? 3000 : 250);
+  if (!timer || due < timerDue) { clearTimeout(timer); timerDue = due; timer = setTimeout(() => { timer = null; flush(); }, due - Date.now()); }
 }
 
 /** First time sync is on for this user (or the sync URL changed): send everything already on this device. */

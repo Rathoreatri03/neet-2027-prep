@@ -1,5 +1,6 @@
 import { h, icon } from '../ui.js';
-import { signIn, setAdminKey } from '../auth.js';
+import { signIn, setAdminKey, openToken } from '../auth.js';
+import { setGhToken } from '../github.js';
 import { onSignedIn } from '../main.js';
 import { getConfig } from '../config.js';
 
@@ -25,7 +26,11 @@ export default function login(view) {
       btn.disabled = true; btn.firstChild.textContent = 'Checking…'; err.textContent = '';
       try {
         const s = await signIn(id.value, pw.value);
-        if (s.role === 'admin') setAdminKey(pw.value); // lets the dashboard read cloud data this session without asking again
+        if (s.role === 'admin') {
+          setAdminKey(pw.value); // lets the dashboard read cloud data this session without asking again
+          const vault = (getConfig().users || []).find(u => u.id === s.uid)?.vault;
+          if (vault) { btn.firstChild.textContent = 'Unlocking publishing…'; const t = await openToken(vault, pw.value); if (t) setGhToken(t); }
+        }
         pw.value = '';
         onSignedIn(s);
       } catch (ex) {

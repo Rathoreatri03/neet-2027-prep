@@ -1,6 +1,14 @@
 // DOM helpers. All user/data text goes in via text nodes (never innerHTML),
 // then KaTeX renders $…$ math with trust disabled, so data cannot inject HTML.
 
+// Conditional UI pieces are written as `cond ? node : null`; never let a null/false show up as the text "null".
+for (const proto of [Element.prototype, DocumentFragment.prototype]) {
+  for (const m of ['append', 'prepend', 'replaceChildren']) {
+    const orig = proto[m];
+    proto[m] = function (...nodes) { return orig.apply(this, nodes.filter(n => n != null && n !== false)); };
+  }
+}
+
 export function h(tag, props, ...children) {
   const el = document.createElement(tag);
   if (props) {

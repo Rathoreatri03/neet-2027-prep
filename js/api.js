@@ -1,4 +1,6 @@
 // Loads the static data served from /data.
+import { getConfig, canSee } from './config.js';
+import { session } from './auth.js';
 const cache = new Map();   // url -> { p, at }
 
 /** ttl in ms: the index is re-checked so newly published DPPs/exams appear without a reload. */
@@ -15,9 +17,14 @@ async function getJSON(url, ttl = Infinity) {
 }
 export function clearDataCache() { cache.clear(); }
 
+/** All papers for the admin; for a student only the ones assigned to them (Admin → Papers). */
 export async function getIndex() {
   const i = await getJSON('data/index.json', 30000);
-  return { dpps: i.dpps || [], exams: i.exams || [] };
+  const out = { dpps: i.dpps || [], exams: i.exams || [] };
+  const me = session();
+  if (!me || me.role === 'admin' || me.open) return out;
+  const c = getConfig();
+  return { dpps: out.dpps.filter(p => canSee(p.id, me.uid, c)), exams: out.exams.filter(p => canSee(p.id, me.uid, c)) };
 }
 export const getSyllabus = () => getJSON('data/syllabus.json');
 

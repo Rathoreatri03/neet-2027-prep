@@ -42,7 +42,7 @@ function showTaskPopup(task, me) {
     content: h('div', null,
       h('div', { class: 'text-center mb-4' },
         h('div', { class: 'text-5xl mb-2 pop-in' }, '🎯'),
-        h('p', { class: 'text-sm font-bold text-brand-300' }, personalize('Hey {nick}! Here is your plan for today', me)),
+        h('p', { class: 'text-sm font-bold text-brand-300' }, texts(me).popupHello),
         h('h2', { class: 'text-xl font-extrabold' }, personalize(task.title, me)),
         task.message ? h('p', { class: 'muted text-sm mt-1 max-w-sm mx-auto' }, personalize(task.message, me)) : null),
       taskList(task, () => { ov.close(); location.reload(); }),

@@ -21,7 +21,7 @@ She can only change the theme, text size and animations, plus mark chapters or q
 
 **Why it's needed:** the site is a free static website on GitHub Pages and has no server of its own. When you press Save & publish or Upload, the admin page writes the file (tasks, DPPs, users, greetings) straight into the repo, and GitHub needs your permission for that write. The token is that permission.
 
-**Where it's stored:** only in that browser on that device (localStorage). It is never put in the repo or the website, and it is sent only to api.github.com. Radha never needs one. Do this once on each device you manage from. To remove it, clear the box and press Save, or revoke it on GitHub.
+**Paste it once:** in **Settings → Save & test**. It is saved on that device and also kept in `config/app.json` as `users[admin].vault`, encrypted (AES-256-GCM, key from PBKDF2-SHA256 with 600k iterations) with your admin password. Every time you sign in as admin, on any phone or laptop, publishing unlocks by itself. The plain token is never in the repo, and students never need it. Because the vault is only as strong as the admin password, use a long admin password. To forget the token everywhere, clear the box and press Save. Changing the admin password in **Controls → Students** re-locks the vault with the new password.
 
 ## 2. Daily routine
 1. **Create**: tick the chapters or topics (one topic, several chapters, or the whole syllabus). Pick DPP or Test and the number of questions.
@@ -43,22 +43,34 @@ You can make as many DPPs per topic as you like; just keep the id unique (for ex
 
 You don't need to ask her to reload. An open app picks up new tasks, DPPs and exams within about a minute, and immediately whenever she switches back to it.
 
-## 3. Personal touches
-In **Controls → Home screen**:
-- **Announcement**, **quotes** and **cheering messages**. `{nick}` becomes her nickname (Radha) and `{name}` her full name (Dr. Sonali Gupta).
-- **Daily goals**: study minutes and questions. These can be overridden per day in the task editor.
-- **All wording** on her home screen (task badge, all-done message, no-task message).
+## 3. Controls (tabs)
+- **👥 Students:** tap a person to see everything about them:
+  - name, nickname (`{nick}`), role and default theme,
+  - the home-screen greeting (tick ready-made ones or add your own; several rotate daily, with a live preview),
+  - whether they get every new paper automatically,
+  - password, **Fresh start**, remove, and **View progress & live activity**.
+  **+ Add user** creates a student or admin in one form.
+- **💬 Messages:**
+  - exam date, announcement and daily goals,
+  - **Quotes** and **Cheering messages** as lists, 5 per page. Tap **+ {nick}** to insert the nickname; the 👀 line shows exactly how it reads for her,
+  - all the other wording.
+- **✅ Daily tasks:** add a day, then give it a title, a message, goals, papers and to-dos. A warning shows if a paper in the task isn't given to someone.
+- **🛡️ Test rules** and **☁️ Cloud sync**.
 
-In **Controls → 💜 Personal touch** (one per student), you can set:
-- The **display name**, **nickname** and **default theme** (hers is `mint`; she can still pick another in Settings).
-- The **greeting** at the top of her home screen. Tick one or more ready-made greetings, or write your own. If you tick several, a different one shows each day. `{time}` becomes Good morning / afternoon / evening.
-- A **Today she sees** box previews the result. Press **Save & publish** to apply it: on your device right away, and on her phone within about 1–2 minutes.
+Nothing goes live until you press **Save & publish**. The bar shows **● Unsaved changes** or **✓ All saved**. If the live settings changed meanwhile (an upload added a task, say), it asks before overwriting.
 
-In **Controls → Users**, **Personalise** jumps to that card. **Reset password** changes a password and signs that person out everywhere. Her ID and password are managed only by you; she cannot change them.
+## 3b. Papers (who gets which DPP or exam)
+**Admin → Papers** lists every DPP and exam, with search and filters. On each paper:
+- **👥 Who gets it:** tick All students or specific people.
+- **🙈 Hide / 👁 Show** it.
+- **⋯ More:**
+  - **Edit details** (title, date, minutes, opening time, instructions),
+  - **Edit questions (JSON)** (opens it in Upload),
+  - **Add to a day's task**,
+  - **Delete**.
+- **👁 Preview** opens it as she would see it.
 
-**Fresh start** (students only) erases that person's attempts, Mistake Bank, streak, task ticks and study time on every device. After you **Save & publish**, it applies the next time the app opens, or within about a minute if it is already open. The Dashboard also ignores anything from before the reset. It cannot be undone.
-
-**Test account:** the ID `test` (Test Student, nickname "Tester") is a separate student for trying things out. It sees the same daily tasks, DPPs and exams as she does, but its progress is stored apart from hers and never mixes with her data. Press **Fresh start** on it whenever you want to start your testing again. You can remove it with the bin icon when you no longer need it.
+**New papers go to** sets who automatically gets every new paper. Untick someone to give them only what you assign. A student opening a link to a paper that isn't theirs sees "Not assigned to you".
 
 ## 4. Test rules
 In **Controls → Test rules**, set these separately for DPPs and for exams:

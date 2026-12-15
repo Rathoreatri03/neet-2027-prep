@@ -42,6 +42,7 @@ const STUDENT_NAV = [
 ];
 const ADMIN_NAV = [
   ['admin', '#/admin', 'grid', 'Dashboard'],
+  ['admin-papers', '#/admin/papers', 'book', 'Papers'],
   ['admin-create', '#/admin/create', 'sparkles', 'Create'],
   ['admin-upload', '#/admin/upload', 'upload', 'Upload'],
   ['admin-controls', '#/admin/controls', 'settings', 'Controls'],
@@ -105,6 +106,7 @@ async function route() {
   if (access === 'admin' && me?.role !== 'admin') { location.replace('#/today'); return; }
 
   closeOverlays();
+  if (me && me.role !== 'admin' && name !== 'test') store.setNow({ doing: 'browsing', page: PAGE_NAMES[name] || name });
   try { cleanup?.(); } catch {}
   cleanup = null;
   current = name;
@@ -114,7 +116,7 @@ async function route() {
   document.body.classList.toggle('bare', name === 'login');
   document.getElementById('topbar').classList.toggle('hidden', name === 'test');
   document.getElementById('bottomnav').classList.toggle('hidden', name === 'test');
-  const tab = name === 'admin' ? (m[1] && ['upload', 'controls', 'create'].includes(m[1]) ? `admin-${m[1]}` : 'admin') : TAB_OF[name];
+  const tab = name === 'admin' ? (m[1] && ['upload', 'controls', 'create', 'papers'].includes(m[1]) ? `admin-${m[1]}` : 'admin') : TAB_OF[name];
   document.querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
 
   const view = document.getElementById('view');
@@ -139,6 +141,15 @@ async function route() {
   }
 }
 
+const PAGE_NAMES = { today: 'Home', dpps: 'DPPs', exams: 'Exams', vault: 'Syllabus', mistakes: 'Mistake Bank', settings: 'Settings', chapter: 'a Syllabus chapter', result: 'a result', paper: 'a test start screen', practice: 'custom practice' };
+// live presence for the admin: app hidden/closed vs back again
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (!me || me.role === 'admin') return;
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); store.setNow({ doing: 'closed', page: current === 'test' ? 'left the test screen' : PAGE_NAMES[current] || current }); }
+  else { if (hiddenAt && Date.now() - hiddenAt > 5 * 60000) store.logActivity('open', { how: 'came back' }); if (current !== 'test') store.setNow({ doing: 'browsing', page: PAGE_NAMES[current] || current }); }
+});
+
 const resetAtOf = uid => +((getConfig().users || []).find(u => u.id === uid)?.resetAt) || 0;
 
 /** Called by the login view after a successful sign-in. */
@@ -148,8 +159,7 @@ export function onSignedIn(s) {
   store.init(s.uid, resetAtOf(s.uid));
   store.recordLogin();
   buildNav();
-  startSync(s.uid);
-  if (me.role !== 'admin') backfill(s.uid, store.get());
+  if (me.role !== 'admin') { startSync(s.uid); backfill(s.uid, store.get()); store.logActivity('open', { how: 'signed in' }); }
   location.hash = s.role === 'admin' ? '#/admin' : '#/today';
 }
 
@@ -194,7 +204,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && current !== 't
   applyPrefs();
   await loadConfig();
   me = session();
-  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid, resetAtOf(me.uid)); buildNav(); startSync(me.uid); if (me.role !== 'admin') backfill(me.uid, store.get()); }
+  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid, resetAtOf(me.uid)); buildNav(); if (me.role !== 'admin') { startSync(me.uid); backfill(me.uid, store.get()); store.logActivity('open', { how: 'opened the app' }); } }
   if (!authEnabled() && me) { /* open mode */ }
   window.addEventListener('hashchange', route);
   window.addEventListener('storage', e => { if (e.key?.startsWith('neet27:')) refreshChrome(); });
