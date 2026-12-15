@@ -160,6 +160,11 @@
         "at": 1797361262553,
         "text": "⏰ Study time, {nick}! Open today's DPP and start now.",
         "alarm": true
+      },
+      {
+        "id": "n_mxp2j0eg_8du0",
+        "at": 1797361327816,
+        "text": "{nick} wake up for study"
       }
     ]
   }
