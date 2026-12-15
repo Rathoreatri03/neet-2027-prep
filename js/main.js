@@ -228,7 +228,25 @@ document.addEventListener('pointerup', e => {
 let lastFresh = Date.now();
 // everything in config that changes what her pages show (tasks, texts, greetings, nickname…)
 const shownConfig = () => { const c = getConfig(); return JSON.stringify([paperOosOf(c), c.tasks, c.announcement, c.texts, c.cheers, c.quotes, c.goals, c.examDate, (c.users || []).map(u => [u.id, u.name, u.nickname, u.greetings, u.theme])]); };
+// New version of the app published? Fetch its files fresh, then reload by itself (never during a test or with a pop-up open).
+let buildTag = null, updating = false;
+async function checkUpdate() {
+  if (updating) return;
+  try {
+    const r = await fetch('js/main.js', { method: 'HEAD', cache: 'no-store' });
+    const tag = r.headers.get('etag') || r.headers.get('last-modified');
+    if (!tag) return;
+    if (!buildTag) { buildTag = tag; return; }
+    if (tag === buildTag || current === 'test' || document.querySelector('.alarm-ring, .modal, .sheet') || document.activeElement?.matches?.('input, textarea')) return;
+    updating = true;
+    const files = [...new Set(performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(u)))];
+    await Promise.all(files.map(u => fetch(u, { cache: 'reload' }).catch(() => {})));
+    location.reload();
+  } catch { /* offline */ }
+}
+
 async function refreshData(force = false) {
+  checkUpdate();
   if (!force && Date.now() - lastFresh < 25000) return;
   lastFresh = Date.now();
   const before = shownConfig();

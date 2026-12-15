@@ -1,7 +1,7 @@
 // Student notification centre: 🔔 in the top bar / side rail, a sheet with the history, optional phone notifications.
 // Events are found by comparing the live config + papers index with a per-user snapshot kept in localStorage
 // (the first run only takes the snapshot, so nothing floods in; recent mentor messages are the exception).
-import { h, icon, openOverlay, relTime, toast, toggle, localDate, niceDate } from './ui.js';
+import { h, icon, openOverlay, relTime, toast, toggle, localDate, niceDate, pager, pageSlice } from './ui.js';
 import { getConfig, canSee, paperOosIds, personalize, notesFor, alarmsFor } from './config.js';
 import { session } from './auth.js';
 import * as store from './store.js';
@@ -23,6 +23,8 @@ export const unreadCount = uid => listFor(uid).filter(x => !x.read).length;
 const save = (uid, arr) => { write(LIST(uid), arr.slice(0, CAP)); paintBadges(); };
 
 export function markAllRead(uid) { save(uid, listFor(uid).map(x => ({ ...x, read: true }))); }
+export function removeNotif(uid, id) { save(uid, listFor(uid).filter(x => x.id !== id)); }
+export function clearAll(uid) { save(uid, []); }
 export function markRead(uid, id) { save(uid, listFor(uid).map(x => (x.id === id ? { ...x, read: true } : x))); }
 
 /** Add new items (skips ids already in the history). Returns the ones actually added. */
@@ -207,7 +209,7 @@ async function showSystem(n) {
     x.onclick = () => { window.focus(); if (n.href) location.hash = n.href; x.close(); };
   } catch { /* this browser only allows notifications from an installed app */ }
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { const href = e.data?.neetNotif; if (typeof href === 'string' && href.startsWith('#/')) location.hash = href; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { const href = e.data?.neetNotif; if (typeof href === 'string' && href.startsWith('#/')) { if (location.hash === href) dispatchEvent(new HashChangeEvent('hashchange')); } if (typeof href === 'string' && href.startsWith('#/') && location.hash !== href) location.hash = href; });
 
 function announce(uid, fresh) {
   if (sysOn(uid)) {
@@ -264,7 +266,8 @@ export function openSheet() {
   const me = student(); if (!me) return;
   const uid = me.uid;
   const box = h('div');
-  let shown = 30;
+  let pg = 0;
+  const PER = 8;
   const draw = () => {
     const all = listFor(uid);
     const unread = all.filter(x => !x.read).length;
@@ -276,8 +279,16 @@ export function openSheet() {
           h('div', { class: 'text-[0.7rem] muted mt-1 flex items-center gap-1.5' }, relTime(n.at), n.href ? h('span', { class: 'text-brand-300 font-bold' }, '· Open ›') : null)),
         n.read ? null : h('span', { class: 'notif-dot', 'aria-label': 'unread' })];
       const cls = `notif-row tap fade-up ${n.read ? '' : 'unread'}`;
-      const onclick = () => { markRead(uid, n.id); if (n.href) { ov.close(); location.hash = n.href; } else draw(); };
-      return h('button', { type: 'button', class: cls, style: { '--i': Math.min(i, 8) }, onclick }, ...body);
+      const onclick = () => {
+        markRead(uid, n.id);
+        if (!n.href) { draw(); return; }
+        ov.close();
+        if (location.hash === n.href) dispatchEvent(new HashChangeEvent('hashchange')); // already there: open it fresh
+        else location.hash = n.href;
+      };
+      return h('div', { class: 'relative' },
+        h('button', { type: 'button', class: cls, style: { '--i': Math.min(i, 8), paddingRight: '2.6rem' }, onclick }, ...body),
+        h('button', { type: 'button', class: 'icon-btn notif-del', 'aria-label': 'Delete notification', title: 'Delete', onclick: e => { e.stopPropagation(); removeNotif(uid, n.id); draw(); } }, icon('x', 'w-3.5 h-3.5')));
     };
     const sys = sysSupported();
     const on = sysOn(uid);
@@ -285,11 +296,13 @@ export function openSheet() {
       h('div', { class: 'flex items-center justify-between gap-2 mb-3 pr-10' },
         h('div', { class: 'min-w-0' }, h('h2', { class: 'text-xl font-extrabold flex items-center gap-2' }, '🔔 Notifications'),
           h('p', { class: 'text-xs muted' }, unread ? `${unread} unread` : 'All caught up ✨')),
-        unread ? h('button', { type: 'button', class: 'btn btn-ghost text-xs py-1.5 px-3 flex-none', onclick: () => { markAllRead(uid); draw(); } }, icon('check', 'w-3.5 h-3.5'), 'Mark all read') : null),
-      all.length ? h('div', { class: 'space-y-1.5' }, all.slice(0, shown).map(row))
+        h('div', { class: 'flex gap-1.5 flex-none' },
+          unread ? h('button', { type: 'button', class: 'btn btn-ghost text-xs py-1.5 px-3', onclick: () => { markAllRead(uid); draw(); } }, icon('check', 'w-3.5 h-3.5'), 'Read all') : null,
+          all.length ? h('button', { type: 'button', class: 'btn btn-ghost text-xs py-1.5 px-3', onclick: () => { clearAll(uid); draw(); } }, icon('trash', 'w-3.5 h-3.5'), 'Clear all') : null)),
+      (pg = Math.max(0, Math.min(pg, Math.ceil(all.length / PER) - 1)), all.length) ? h('div', { class: 'space-y-1.5' }, pageSlice(all, pg, PER).map(row))
         : h('div', { class: 'text-center py-8' }, h('div', { class: 'text-4xl mb-2' }, '📭'), h('p', { class: 'font-bold' }, 'Nothing yet'),
           h('p', { class: 'text-sm muted max-w-xs mx-auto mt-1' }, 'Messages from your mentor, new DPPs and exams, and changes to your plan will show up here.')),
-      all.length > shown ? h('button', { type: 'button', class: 'btn btn-ghost w-full text-sm py-2 mt-2', onclick: () => { shown += 30; draw(); } }, `Show older (${all.length - shown})`) : null,
+      all.length > PER ? pager(all.length, pg, PER, p => { pg = p; draw(); }) : null,
       h('div', { class: 'notif-phone mt-4' },
         h('div', { class: 'flex items-center justify-between gap-3' },
           h('div', { class: 'min-w-0' }, h('div', { class: 'text-sm font-bold' }, '📲 Show on this phone too'),
@@ -334,13 +347,22 @@ const FIRED = uid => `neet27:alarmFired:v1:${uid}`;
 const SNOOZE = uid => `neet27:alarmSnooze:v1:${uid}`;
 let ringing = null, pendingRing = null;
 
+// One audio engine, unlocked by her first tap (phones only allow sound after a tap), so alarms can ring later.
+let actx = null;
+function audio() {
+  try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch { actx = null; }
+  return actx;
+}
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (student()) audio(); }, { capture: true, passive: true }));
+// classic alarm clock: four quick loud beeps, a short gap, again
 function beep(ctx, t0) {
-  [0, 0.28, 0.56].forEach(dt => {
+  for (let k = 0; k < 4; k++) {
+    const at = t0 + k * 0.12;
     const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine'; o.frequency.value = dt === 0.56 ? 1175 : 880;
-    g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.35, t0 + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.22);
-    o.connect(g).connect(ctx.destination); o.start(t0 + dt); o.stop(t0 + dt + 0.25);
-  });
+    o.type = 'square'; o.frequency.value = k % 2 ? 1568 : 1319;
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.5, at + 0.01); g.gain.setValueAtTime(0.5, at + 0.07); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.09);
+    o.connect(g).connect(ctx.destination); o.start(at); o.stop(at + 0.1);
+  }
 }
 
 /** Big ringing pop-up with sound + vibration until she taps a button (sound stops after 40 s). */
@@ -348,15 +370,12 @@ export function ringAlarm(text) {
   if (document.body.classList.contains('testing')) return; // never disturb a running test (it stays in the 🔔)
   if (document.visibilityState !== 'visible') { pendingRing = text; return; }
   ringing?.stop();
-  let ctx = null, timer = null;
-  try {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    ctx.resume?.();
-    const loop = () => { if (ctx.state !== 'closed') beep(ctx, ctx.currentTime + 0.05); };
-    loop(); timer = setInterval(loop, 1600);
-  } catch { /* no sound on this browser */ }
-  try { navigator.vibrate?.([400, 200, 400, 200, 400, 800, 400, 200, 400]); } catch { /* ignore */ }
-  const stopAt = setTimeout(() => { clearInterval(timer); try { ctx?.close(); } catch {} }, 40000);
+  let timer = null, buzz = null;
+  const ctx = audio();
+  if (ctx) { const loop = () => { if (ctx.state === 'running') beep(ctx, ctx.currentTime + 0.02); else ctx.resume?.(); }; loop(); timer = setInterval(loop, 750); }
+  const vib = () => { try { navigator.vibrate?.([300, 100, 300, 100, 300]); } catch { /* ignore */ } };
+  vib(); buzz = setInterval(vib, 1600);
+  const stopAt = setTimeout(() => { clearInterval(timer); clearInterval(buzz); }, 60000);
   const me = student();
   const el = h('div', { class: 'alarm-ring', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'Study alarm' },
     h('div', { class: 'alarm-card' },
@@ -366,7 +385,7 @@ export function ringAlarm(text) {
       h('div', { class: 'grid gap-2 mt-5' },
         h('button', { type: 'button', class: 'btn btn-primary py-3 text-base', onclick: () => { stop(); location.hash = '#/today'; } }, "✅ I'm studying now"),
         h('button', { type: 'button', class: 'btn btn-ghost py-2.5', onclick: () => { stop(); if (me) write(SNOOZE(me.uid), { text, at: Date.now() + 10 * 60000 }); toast('😴 OK, ringing again in 10 minutes.', '', 3000); } }, '😴 Snooze 10 min'))));
-  const stop = () => { clearInterval(timer); clearTimeout(stopAt); try { ctx?.close(); } catch {} try { navigator.vibrate?.(0); } catch {} el.remove(); ringing = null; };
+  const stop = () => { clearInterval(timer); clearInterval(buzz); clearTimeout(stopAt); try { navigator.vibrate?.(0); } catch {} el.remove(); ringing = null; };
   ringing = { stop };
   document.body.append(el);
   el.querySelector('.btn-primary')?.focus();

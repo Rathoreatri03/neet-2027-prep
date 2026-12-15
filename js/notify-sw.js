@@ -44,10 +44,12 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const href = typeof e.notification.data?.href === 'string' && e.notification.data.href.startsWith('#/') ? e.notification.data.href : '#/today';
   e.waitUntil((async () => {
-    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const app = new URL('../', self.location.href).href;
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const w = wins.find(c => c.url.startsWith(app));
-    if (w) { await w.focus(); w.postMessage({ neetNotif: href }); return; }
+    if (w) {
+      try { await w.focus(); w.postMessage({ neetNotif: href }); return; } catch { /* could not bring it forward: open a fresh one */ }
+    }
     await self.clients.openWindow(app + href);
   })());
 });

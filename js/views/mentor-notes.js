@@ -2,7 +2,8 @@
 import { h, icon, toast, localDate, relTime, toggle } from '../ui.js';
 import { getConfig, notesFor, newNoteId, personalize, ANGRY_PRESETS, angryShared, angryFor, ALARM_PRESETS } from '../config.js';
 import { getDraft, changed, saveBar, publishPatch } from './admin-draft.js';
-import { adminKey } from '../auth.js';
+import { adminKey, setAdminKey } from '../auth.js';
+import { askText } from './admin.js';
 import { syncUrl, syncEnabled } from '../sync.js';
 
 const nickOf = u => u.nickname || (u.name || u.id || '').replace(/^Dr\.?\s*/i, '').split(' ')[0] || 'her';
@@ -107,12 +108,15 @@ export function alarmCard(draft, u, kit) {
           return c;
         }, `Ring ${u.id}`);
         let phones = null;
-        const key = adminKey();
+        let key = adminKey();
+        // the instant ring needs your admin password once per browser session (it is how the cloud knows it's you)
+        if (syncEnabled() && !key) { key = await askText('Admin password', 'Enter your admin password once so Ring now reaches her phone instantly.', 'password'); if (key) setAdminKey(key); }
         if (syncEnabled() && key) {
           try {
             const r = await fetch(syncUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ring', key, user: u.id, id: note.id, text: personalize(v, who) }) });
             const j = await r.json();
             if (j.ok) phones = j.phones;
+            else if (j.error === 'unauthorized') { sessionStorage.removeItem('neet27:adminKey'); toast('Wrong admin password. It still rings within about a minute.', 'warn', 4500); }
           } catch { /* the cloud's minute check still sends it */ }
         }
         toast(phones ? `🔔 Ringing ${nickOf(u)}'s phone now` : phones === 0 ? `🔔 Sent. ${nickOf(u)} hasn't allowed notifications on her phone yet, so it rings when she opens the app.` : `🔔 Sent. Her phone rings within about a minute.`, 'ok', 4500);
