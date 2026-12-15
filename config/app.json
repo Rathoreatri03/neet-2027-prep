@@ -42,6 +42,16 @@
       "salt": "86705ef86e97e89a8b8434c2cd9bafe0",
       "hash": "f5492f6bf40f42a3693c3567e64272ecf3f7b6172c427bd119b17a32dda46e00",
       "nickname": "Radha",
+      "theme": "mint",
+      "resetAt": 1797319337535
+    },
+    {
+      "id": "test",
+      "name": "Test Student",
+      "role": "student",
+      "salt": "f57446354c908dee6e122ff4bb064764",
+      "hash": "9cd27159ccc76dbd93349264461ee4d2776234d238d3862507cd116d4ccd8cf9",
+      "nickname": "Tester",
       "theme": "mint"
     },
     {

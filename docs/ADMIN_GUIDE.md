@@ -49,6 +49,10 @@ In **Controls → Home screen**:
 
 In **Controls → Users**, **Edit** changes the display name, nickname and **default theme** (hers is `mint`; she can still pick another in Settings). **Reset password** changes a password and signs that person out everywhere. Her ID and password are managed only by you; she cannot change them.
 
+**Fresh start** (students only) erases that person's attempts, Mistake Bank, streak, task ticks and study time on every device. After you **Save & publish**, it applies the next time the app opens, or within about a minute if it is already open. The Dashboard also ignores anything from before the reset. It cannot be undone.
+
+**Test account:** the ID `test` (Test Student, nickname "Tester") is a separate student for trying things out. It sees the same daily tasks, DPPs and exams as she does, but its progress is stored apart from hers and never mixes with her data. Press **Fresh start** on it whenever you want to start your testing again. You can remove it with the bin icon when you no longer need it.
+
 ## 4. Test rules
 In **Controls → Test rules**, set these separately for DPPs and for exams:
 - screen-leave warnings

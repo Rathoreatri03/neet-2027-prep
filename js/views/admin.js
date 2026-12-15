@@ -18,13 +18,17 @@ let picked = null;
 const blank = () => ({ attempts: [], mistakes: {}, usage: {}, ticks: {}, logins: [], oos: {} });
 const studentIds = () => (getConfig().users || []).filter(u => u.role !== 'admin').map(u => u.id);
 const nameOf = uid => (getConfig().users || []).find(u => u.id === uid)?.name || uid;
+const resetOf = uid => +((getConfig().users || []).find(u => u.id === uid)?.resetAt) || 0;
 
 function fromDevice() {
   const users = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     const m = k && k.match(/^neet27:data:v1:(.+)$/);
-    if (m && !(getConfig().users || []).some(u => u.id === m[1] && u.role === 'admin')) users[m[1]] = store.load(k);
+    if (m && !(getConfig().users || []).some(u => u.id === m[1] && u.role === 'admin')) {
+      const d = store.load(k);
+      users[m[1]] = (d.resetAt || 0) < resetOf(m[1]) ? blank() : d; // wiped by "Fresh start"
+    }
   }
   return users;
 }
@@ -32,6 +36,7 @@ function fromDevice() {
 function fromRows(rows) {
   const users = {};
   for (const r of rows) {
+    if (Date.parse(r.ts) < resetOf(r.user)) continue; // before the last "Fresh start"
     const d = (users[r.user] ||= blank());
     const x = r.data || {};
     if (r.type === 'attempt' && x.id && x.result && !d.attempts.some(a => a.id === x.id)) d.attempts.push(x);
@@ -386,8 +391,8 @@ async function controls(view) {
   // users
   const userBox = h('div', { class: 'space-y-2' });
   const me = session();
-  const drawUsers = () => userBox.replaceChildren(...(draft.users ||= []).map((u, i) => h('div', { class: 'flex items-center gap-2 rounded-xl px-3 py-2', style: { background: 'rgb(var(--line) / .04)' } },
-    h('div', { class: 'min-w-0 flex-1' }, h('div', { class: 'font-bold text-sm truncate' }, u.name), h('div', { class: 'text-[0.7rem] muted' }, `ID ${u.id} · ${u.role}${u.nickname ? ` · “${u.nickname}”` : ''}${u.theme ? ` · ${u.theme} theme` : ''}`)),
+  const drawUsers = () => userBox.replaceChildren(...(draft.users ||= []).map((u, i) => h('div', { class: 'flex flex-wrap items-center gap-2 rounded-xl px-3 py-2', style: { background: 'rgb(var(--line) / .04)' } },
+    h('div', { class: 'min-w-0 flex-1 basis-full sm:basis-auto' }, h('div', { class: 'font-bold text-sm truncate' }, u.name), h('div', { class: 'text-[0.7rem] muted' }, `ID ${u.id} · ${u.role}${u.nickname ? ` · “${u.nickname}”` : ''}${u.theme ? ` · ${u.theme} theme` : ''}${u.resetAt ? ` · fresh start ${new Date(u.resetAt).toLocaleDateString()}` : ''}`)),
     h('button', { class: 'btn btn-ghost py-1.5 text-xs', onclick: async () => {
       const name = await askText('Display name', 'Shown on her home screen, e.g. "Dr. Sonali Gupta".', 'text', u.name); if (name == null) return;
       const nick = await askText('Nickname', 'Used in cheering messages ({nick}), e.g. "Radha". Leave empty for none.', 'text', u.nickname || ''); if (nick == null) return;
@@ -399,8 +404,12 @@ async function controls(view) {
     h('button', { class: 'btn btn-ghost py-1.5 text-xs', onclick: async () => {
       const pw = await askText(`New password for ${u.name}`, 'At least 8 characters. Their current sign-in will end.', 'text');
       if (!pw) return; if (pw.length < 8) { toast('Use at least 8 characters', 'bad'); return; }
-      draft.users[i] = { ...(await makeUser(u.id, u.name, u.role, pw)), ...(u.nickname ? { nickname: u.nickname } : {}) }; toast('Password changed. Save to apply.', 'ok'); drawUsers();
+      draft.users[i] = { ...u, ...(await makeUser(u.id, u.name, u.role, pw)) }; toast('Password changed. Save to apply.', 'ok'); drawUsers();
     } }, 'Reset password'),
+    u.role !== 'admin' ? h('button', { class: 'btn btn-ghost py-1.5 text-xs', title: 'Erase all attempts, mistakes, streak and study time', onclick: async () => {
+      if (!await confirmDialog({ title: `Fresh start for ${u.name}?`, body: 'All their attempts, Mistake Bank, streak, ticks and study time will be erased on every device the next time the app opens (within about a minute if it is already open). This cannot be undone.', ok: 'Erase progress', danger: true })) return;
+      u.resetAt = Date.now(); toast('Fresh start set. Save & publish to apply.', 'ok'); drawUsers();
+    } }, 'Fresh start') : null,
     u.id !== me?.uid ? h('button', { class: 'icon-btn', 'aria-label': 'Remove', onclick: async () => { if (await confirmDialog({ title: `Remove ${u.name}?`, body: 'They will not be able to sign in.', ok: 'Remove', danger: true })) { draft.users.splice(i, 1); drawUsers(); } } }, icon('trash', 'w-4 h-4')) : null)),
     h('button', { class: 'btn btn-ghost w-full py-2 text-sm', onclick: async () => {
       const id = await askText('New user ID', 'Lowercase letters/digits, e.g. "sonali".'); if (!id || !/^[a-z0-9._-]{3,30}$/i.test(id.trim())) { if (id) toast('Invalid ID', 'bad'); return; }

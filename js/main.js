@@ -137,11 +137,13 @@ async function route() {
   }
 }
 
+const resetAtOf = uid => +((getConfig().users || []).find(u => u.id === uid)?.resetAt) || 0;
+
 /** Called by the login view after a successful sign-in. */
 export function onSignedIn(s) {
   me = session() || s;
   setUserTheme(me.theme); applyPrefs();
-  store.init(s.uid);
+  store.init(s.uid, resetAtOf(s.uid));
   store.recordLogin();
   buildNav();
   startSync(s.uid);
@@ -176,6 +178,7 @@ async function refreshData(force = false) {
   clearDataCache();
   const after = JSON.stringify(getConfig().tasks || {}) + (getConfig().announcement || '');
   if (!session()) { location.replace('#/login'); return; }
+  if (me && store.applyReset(resetAtOf(me.uid))) { refreshChrome(); if (current !== 'test') route(); return; }
   if (before !== after && ['today', 'dpps', 'exams'].includes(current)) route();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); });
@@ -185,7 +188,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && current !== 't
   applyPrefs();
   await loadConfig();
   me = session();
-  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid); buildNav(); startSync(me.uid); }
+  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid, resetAtOf(me.uid)); buildNav(); startSync(me.uid); }
   if (!authEnabled() && me) { /* open mode */ }
   window.addEventListener('hashchange', route);
   window.addEventListener('storage', e => { if (e.key?.startsWith('neet27:')) refreshChrome(); });

@@ -15,11 +15,12 @@ const defaults = () => ({
   ticks: {},        // { 'YYYY-MM-DD': { '<task index>': true } }
   logins: [],       // [timestamp]
   oos: {},          // { '<Subject>::<Chapter>': true } chapters she marked out of syllabus
+  resetAt: 0,       // last admin "fresh start" this copy has applied (users[].resetAt in config)
 });
 
 let state = defaults();
 
-export function init(userId) {
+export function init(userId, resetAt = 0) {
   uid = userId || 'local';
   // one-time migration from the single-user v1 keys
   const old = localStorage.getItem('neet27:data:v1');
@@ -31,6 +32,17 @@ export function init(userId) {
     localStorage.removeItem('neet27:active:v1');
   }
   state = load(KEY());
+  applyReset(resetAt);
+}
+
+/** Admin "fresh start": wipe this user's progress on this device once per users[].resetAt. Returns true if wiped. */
+export function applyReset(resetAt) {
+  if (!(resetAt > (state.resetAt || 0))) return false;
+  state = { ...defaults(), resetAt };
+  persist();
+  clearActive();
+  localStorage.removeItem(`neet27:outbox:v1:${uid}`);
+  return true;
 }
 export const currentUid = () => uid;
 
