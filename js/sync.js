@@ -122,6 +122,7 @@ export async function rememberSyncKey(uid, password) {
 }
 export const forgetSyncKey = uid => localStorage.removeItem(SK(uid));
 export const hasSyncKey = uid => !!localStorage.getItem(SK(uid));
+export const syncKeyOf = uid => localStorage.getItem(SK(uid)) || '';
 export let pullStatus = '';
 /** Her rows from the sheet, or null (sync off, no key, older script, offline). */
 export async function pullMine(uid) {

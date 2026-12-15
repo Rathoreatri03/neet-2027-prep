@@ -567,3 +567,17 @@ input[type=date].input, input[type=datetime-local].input { min-height: 2.75rem; 
 @keyframes alarmPop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .alarm-bell, .alarm-card, .alarm-ring { animation: none; } }
+
+/* question layout: match-the-lists tables, statements, numbered points */
+.q-table-wrap { overflow-x: auto; margin: .55rem 0; border-radius: .8rem; border: 1px solid rgb(var(--line) / .12); white-space: normal; }
+.q-table { width: 100%; border-collapse: collapse; font-size: .93em; line-height: 1.45; }
+.q-table th { text-align: left; padding: .5rem .65rem; font-weight: 800; font-size: .82em; letter-spacing: .02em; background: rgb(var(--b500) / .13); }
+.q-table th .q-th-sub { font-weight: 600; opacity: .75; }
+.q-table td { padding: .5rem .65rem; vertical-align: top; width: 50%; border-top: 1px solid rgb(var(--line) / .08); }
+.q-table td + td, .q-table th + th { border-left: 1px solid rgb(var(--line) / .08); }
+.q-key { font-weight: 800; color: rgb(var(--b500)); white-space: nowrap; }
+.q-stmt { display: block; white-space: normal; margin: .45rem 0; padding: .5rem .75rem; border-left: 3px solid rgb(var(--b500)); background: rgb(var(--line) / .045); border-radius: .3rem .7rem .7rem .3rem; }
+.q-stmt > b { display: block; font-size: .74em; text-transform: uppercase; letter-spacing: .06em; color: rgb(var(--b500)); margin-bottom: .1rem; }
+.q-item { display: flex; gap: .5rem; white-space: normal; margin: .3rem 0; padding-left: .1rem; }
+.q-item > .q-key { min-width: 1.6rem; }
+.clamp-2 .q-table-wrap, .clamp-2 .q-stmt, .clamp-2 .q-item { display: none; }

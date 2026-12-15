@@ -169,3 +169,14 @@ This is a free static website. The login keeps the app private in normal use, bu
 - **Study log**: she ticks topics on Today (📖 Today's study → + Add topic, or her own custom topic) or ✓ in the Syllabus, then taps Submit. It shows under Study log; tap 📝 Make DPP to make a paper on it. In Controls → Daily tasks you can also add a "📖 Study topic" item.
 - **Out of syllabus per topic**: in the Syllabus chapter page she can 🚩 one topic, not only the whole chapter.
 - **Study alarms** (Controls → Students → pick her → ⏰ Study alarms): pick a ready-made line or write your own, then **🔔 Ring now** or **+ Daily alarm** (time + days). Save & publish. Her phone rings (sound, vibration, big pop-up with "I'm studying now" / "Snooze 10 min") while the app is open or in the background; if the app was closed, it rings when she opens it (up to 1 hour late). Ring now reaches her within about 2–3 minutes of publishing. Never during a test.
+
+## Alarms when her app is closed (phone push)
+
+The Google script now also sends push notifications. After updating it (Controls → Cloud sync → copy script → paste over the old one → Deploy → Manage deployments → ✏️ → Version: **New version** → Deploy, and **Allow** the new permissions), her phone gets study alarms, "Ring now" and your messages even when the app is closed.
+- On her phone: open the site in **Chrome** (Vivo/other browsers may not support push), ⋮ → **Add to Home screen**, sign in, and tap **🔔 Allow notifications** on the Today page. She gets a "✅ Alarms are on" notification.
+- The script checks every minute (it sets up its own timer). Daily alarms ring at the time you set (her time zone); Ring now and messages arrive about 1–2 minutes after you publish.
+
+## Publishing is live in seconds
+
+Her app reads papers and settings straight from the GitHub repo, so a new or edited paper, a task or a message shows within seconds of publishing (no more waiting for the site to rebuild). If GitHub is unreachable it falls back to the site copy.
+When you upload a JSON, tap **✏️ Edit details** to change title, DPP/Exam, date, minutes, opening time, focus camera (Test rules / Required / Off) and ID before publishing.

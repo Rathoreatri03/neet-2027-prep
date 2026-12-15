@@ -6,6 +6,7 @@ import { ghToken, getFile, putFile, deleteFile } from '../github.js';
 import { validatePaper } from '../validate.js';
 import { getDraft, changed, saveBar } from './admin-draft.js';
 import { tokenNotice } from './admin.js';
+import { syncIndex } from './publish.js';
 import { UPLOAD_DRAFT } from './create.js';
 import { toggle } from '../ui.js';
 import { strictRule, describeStrict, STRICT_DEFAULT, SPEEDS, PENALTIES, GRACES } from '../attention.js';
@@ -172,7 +173,7 @@ async function editSheet(paper, kind, onDone) {
     const v = validatePaper(doc);
     if (v.errors.length) { toast(v.errors[0], 'bad', 6000); return; }
     save.disabled = true; save.textContent = 'Saving…';
-    try { await putFile(path, JSON.stringify(doc, null, 2) + '\n', `Edit ${paper.id} details`); clearDataCache(); toast('Saved. Live in about 1–2 minutes.', 'ok', 4000); ov.close(); onDone(); }
+    try { await putFile(path, JSON.stringify(doc, null, 2) + '\n', `Edit ${paper.id} details`); await syncIndex([doc]); clearDataCache(); toast('Saved. Live for her now.', 'ok', 4000); ov.close(); onDone(); }
     catch (e) { toast(e.message, 'bad', 6000); save.disabled = false; save.textContent = 'Save to site'; }
   });
 }
@@ -359,6 +360,7 @@ export default async function papers(view) {
           if (!await confirmDialog({ title: `Delete "${p.title}"?`, body: 'The paper is removed from the site for everyone, and from any daily tasks. Results already taken stay in history. This cannot be undone.', ok: 'Delete', danger: true })) return;
           try {
             await deleteFile(`data/${p.kind === 'exam' ? 'exams' : 'dpps'}/${p.id}.json`, `Delete ${p.kind} ${p.id}`);
+            await syncIndex();
             removed.add(p.id);
             if (draft.papers?.[p.id]) { delete draft.papers[p.id]; if (!Object.keys(draft.papers).length) delete draft.papers; }
             for (const t of Object.values(draft.tasks || {})) if (t.items) t.items = t.items.filter(x => x.id !== p.id);

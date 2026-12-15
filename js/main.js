@@ -17,7 +17,7 @@ import test from './views/test.js';
 import result from './views/result.js';
 import admin from './views/admin.js';
 import { announceReviews } from './views/flags.js';
-import { mountBells, refreshNotifications, initNotify } from './notify.js';
+import { mountBells, refreshNotifications, initNotify, setupPush } from './notify.js';
 
 const routes = [
   ['login', /^#\/login$/, login, 'public'],
@@ -171,7 +171,7 @@ export function onSignedIn(s) {
   store.init(s.uid, resetAtOf(s.uid));
   store.recordLogin();
   buildNav();
-  if (me.role !== 'admin') { startSync(s.uid); applyMentorOos(); backfill(s.uid, store.get()); store.logActivity('open', { how: 'signed in' }); refreshNotifications(); pullOthers(true); }
+  if (me.role !== 'admin') { startSync(s.uid); applyMentorOos(); backfill(s.uid, store.get()); store.logActivity('open', { how: 'signed in' }); refreshNotifications(); pullOthers(true); setTimeout(() => setupPush(s.uid).catch(() => {}), 3000); }
   location.hash = s.role === 'admin' ? '#/admin' : '#/today';
 }
 
@@ -212,6 +212,17 @@ setInterval(() => {
   if (me && me.role !== 'admin' && document.visibilityState === 'visible' && dt > 0 && dt < 90) store.addUsage(dt);
 }, 30000);
 document.addEventListener('visibilitychange', () => { lastBeat = Date.now(); });
+
+// Sync on every tap: a moment after she presses a button, send what changed and fetch what her other phone did.
+let tapTimer = null, lastTapPull = 0;
+document.addEventListener('pointerup', e => {
+  if (!me || me.role === 'admin' || !e.target?.closest?.('button, a, [role=button], [role=switch], label, .tap')) return;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => {
+    flush();
+    if (current !== 'test' && Date.now() - lastTapPull > 15000) { lastTapPull = Date.now(); pullOthers(true); }
+  }, 1200);
+}, true);
 
 // Pick up new tasks / DPPs / exams the admin publishes while the app stays open.
 let lastFresh = Date.now();

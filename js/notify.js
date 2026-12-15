@@ -5,6 +5,8 @@ import { h, icon, openOverlay, relTime, toast, toggle, localDate, niceDate } fro
 import { getConfig, canSee, paperOosIds, personalize, notesFor, alarmsFor } from './config.js';
 import { session } from './auth.js';
 import * as store from './store.js';
+import { syncUrl, syncEnabled, syncKeyOf } from './sync.js';
+import { fetchFresh } from './fresh.js';
 
 const LIST = uid => `neet27:notifs:v1:${uid}`;
 const SNAP = uid => `neet27:notifSnap:v1:${uid}`;
@@ -163,11 +165,7 @@ export function detect(uid, c, idx, prev) {
   return { items, snap };
 }
 
-async function fetchJSON(url) {
-  const r = await fetch(url, { cache: 'no-cache' });
-  if (!r.ok) throw new Error(String(r.status));
-  return r.json();
-}
+async function fetchJSON(url) { return fetchFresh(url); }
 
 let running = null;
 /** Check for new events now (boot, sign-in, every config refresh). cfg: use this config instead of the loaded one. */
@@ -218,7 +216,8 @@ function announce(uid, fresh) {
     if (fresh.length > 3) showSystem({ id: `more:${Date.now()}`, ic: '🔔', text: `${fresh.length - 3} more update(s) in the app.`, href: '#/today' });
   }
   // the mentor's "Ring now" study alarms (only fresh ones: a new phone must not ring for last week's)
-  fresh.filter(x => x.alarm && Date.now() - x.at < 2 * 3600000).slice(0, 1).forEach(x => ringAlarm(x.text));
+  const rings = fresh.filter(x => x.alarm && Date.now() - x.at < 2 * 3600000).slice(0, 1);
+  if (rings.length) pushShown().then(seen => rings.forEach(x => { if (!seen.has(x.id)) { markShown([x.id]); ringAlarm(x.text); } }));
   // flag reviews already get their own toast (views/flags.js); the bell still keeps them
   const t = fresh.filter(x => !x.id.startsWith('flag:') && !x.alarm);
   if (t.length && document.visibilityState === 'visible') toast(`🔔 ${t.length > 1 ? `${t.length} new notifications` : `${t[0].ic} ${t[0].text.slice(0, 90)}${t[0].text.length > 90 ? '…' : ''}`}`, '', 3500);
@@ -299,11 +298,11 @@ export function openSheet() {
             if (!v) { localStorage.removeItem(SYS(uid)); draw(); return; }
             let p = Notification.permission;
             if (p === 'default') { try { p = await Notification.requestPermission(); } catch { p = 'denied'; } }
-            if (p === 'granted') { localStorage.setItem(SYS(uid), '1'); await swReady(); toast('Phone notifications on ✓', 'ok'); showSystem({ id: 'hello', ic: '🔔', text: `Notifications are on, ${personalize('{nick}', me)}! 💜`, href: '#/today' }); }
+            if (p === 'granted') { localStorage.setItem(SYS(uid), '1'); await swReady(); const st = await setupPush(uid, { test: true }); toast(st === 'ok' ? 'Notifications on ✓ Alarms reach you even when the app is closed.' : 'Phone notifications on ✓', 'ok', 3500); if (st !== 'ok') showSystem({ id: 'hello', ic: '🔔', text: `Notifications are on, ${personalize('{nick}', me)}! 💜`, href: '#/today' }); }
             else { localStorage.removeItem(SYS(uid)); toast('Notifications were not allowed.', 'warn'); }
             draw();
           }, 'Show notifications on this phone') : null),
-        h('p', { class: 'text-[0.7rem] muted leading-snug mt-2' }, "They arrive while the app is open or in a background tab. When the app is fully closed it can't notify you, so open it once a day. On iPhone, add the app to your Home Screen first.")));
+        h('p', { class: 'text-[0.7rem] muted leading-snug mt-2' }, pushReady(uid) ? '✅ Study alarms and messages reach this phone even when the app is closed.' : !pushSupported() ? "This browser can't get alarms while the app is closed. Open the app in Chrome and add it to your Home screen from there." : 'Turn this on to get study alarms and messages even when the app is closed.')));
   };
   draw();
   const ov = openOverlay({ kind: 'sheet', content: box, onClose: () => { redrawSheet = null; } });
@@ -313,7 +312,7 @@ export function openSheet() {
 /** On boot: re-register the notification worker if she turned phone notifications on earlier. */
 export function initNotify() {
   const me = student();
-  if (me && sysOn(me.uid)) swReady();
+  if (me && sysOn(me.uid)) { swReady(); setTimeout(() => setupPush(me.uid).catch(() => {}), 4000); }
   paintBadges();
 }
 
@@ -400,8 +399,12 @@ export function checkAlarms(c = getConfig()) {
   }
   function fire(x) {
     add(me.uid, [{ id: x.id, at: x.at || now, ic: '⏰', text: x.text, href: '#/today' }]);
-    if (!visible) showSystem({ id: x.id, ic: '⏰', text: x.text, href: '#/today' });
-    ringAlarm(x.text);
+    pushShown().then(seen => {
+      if (seen.has(x.id)) return; // the phone notification already rang for it
+      markShown([x.id]);
+      if (!visible) showSystem({ id: x.id, ic: '⏰', text: x.text, href: '#/today' });
+      ringAlarm(x.text);
+    });
   }
 }
 setInterval(() => { try { checkAlarms(); } catch { /* ignore */ } }, 20000);
@@ -410,3 +413,104 @@ document.addEventListener('visibilitychange', () => {
   if (pendingRing) { const t = pendingRing; pendingRing = null; ringAlarm(t); }
   setTimeout(() => { try { checkAlarms(); } catch { /* ignore */ } }, 1500);
 });
+
+// ---------------------------------------------------------------- Web Push (alarms + messages while the app is closed)
+const PUSH = uid => `neet27:push:v1:${uid}`;
+const STORE = 'neet27-push';
+export const pushSupported = () => sysSupported() && 'serviceWorker' in navigator && 'PushManager' in window;
+export const pushReady = uid => { const p = read(PUSH(uid), null); return !!(p && p.ep && pushSupported() && Notification.permission === 'granted'); };
+async function cacheJSON(name, v) {
+  const c = await caches.open(STORE);
+  const key = `${location.origin}/__neet27/${name}`; // the service worker reads the same absolute key
+  if (v === undefined) { const r = await c.match(key); return r ? r.json() : null; }
+  await c.put(key, new Response(JSON.stringify(v), { headers: { 'Content-Type': 'application/json' } }));
+}
+/** Ids the phone notification (service worker) or this page already rang. */
+export async function pushShown() { try { return new Set((await cacheJSON('shown')) || []); } catch { return new Set(); } }
+async function markShown(ids) { try { const cur = (await cacheJSON('shown')) || []; await cacheJSON('shown', [...cur, ...ids].slice(-150)); } catch { /* no Cache API */ } }
+const b64ToBytes = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function scriptCall(payload) {
+  const r = await fetch(syncUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  return r.json();
+}
+let pushBusy = null;
+/**
+ * Register this phone with the Google script for push. Returns 'ok' or why not:
+ * unsupported | nosync | perm | denied | nokey | oldscript | error.
+ * ask: show the browser's "Allow notifications?" prompt; test: the script sends a "you're set" notification.
+ */
+export function setupPush(uid, { ask = false, test = false } = {}) {
+  if (pushBusy) return pushBusy;
+  pushBusy = (async () => {
+    if (!pushSupported()) return 'unsupported';
+    if (!syncEnabled()) return 'nosync';
+    let perm = Notification.permission;
+    if (perm === 'default' && ask) { try { perm = await Notification.requestPermission(); } catch { perm = 'denied'; } }
+    if (perm === 'denied') return 'denied';
+    if (perm !== 'granted') return 'perm';
+    localStorage.setItem(SYS(uid), '1');
+    const key = syncKeyOf(uid);
+    const fp = String((getConfig().users || []).find(u => u.id === uid)?.hash || '').slice(0, 16);
+    if (!key || !fp) return 'nokey';
+    const prev = read(PUSH(uid), null);
+    if (!test && prev?.ep && prev.url === syncUrl() && Date.now() - prev.at < 86400000) return 'ok'; // checked today
+    try {
+      const reg = await swReady();
+      if (!reg) return 'unsupported';
+      if (!reg.active) await new Promise(res => { const w = reg.installing || reg.waiting; if (!w) return res(); w.addEventListener('statechange', () => { if (w.state === 'activated') res(); }); setTimeout(res, 4000); });
+      const v = await scriptCall({ action: 'vapid' });
+      if (!v.ok) return v.error === 'unknown action' ? 'oldscript' : 'error';
+      const want = b64ToBytes(v.key);
+      let sub = await reg.pushManager.getSubscription();
+      const same = sub?.options?.applicationServerKey && new Uint8Array(sub.options.applicationServerKey).every((b, i) => b === want[i]);
+      if (sub && !same) { await sub.unsubscribe().catch(() => {}); sub = null; }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
+      const site = location.origin + location.pathname.replace(/[^/]*$/, '');
+      const j = await scriptCall({ action: 'subscribe', user: uid, fp, key, sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '', site, test });
+      if (!j.ok) return j.error === 'unknown action' ? 'oldscript' : 'error';
+      await cacheJSON('meta', { url: syncUrl(), user: uid, ep: sub.endpoint });
+      write(PUSH(uid), { ep: sub.endpoint, url: syncUrl(), at: Date.now() });
+      return 'ok';
+    } catch { return 'error'; }
+  })().finally(() => { pushBusy = null; });
+  return pushBusy;
+}
+// a push arrived while the app is on screen: the service worker hands it over, the page rings / shows it
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const msgs = e.data?.neetPush;
+  const me = student();
+  if (!Array.isArray(msgs) || !me) return;
+  add(me.uid, msgs.map(m => ({ id: m.id, at: m.at || Date.now(), ic: m.ic || '🔔', text: m.text, href: m.href || '#/today' })));
+  const ring = msgs.find(m => m.alarm);
+  if (ring) ringAlarm(ring.text);
+  else if (msgs[0]) toast(`${msgs[0].ic || '🔔'} ${String(msgs[0].text).slice(0, 90)}`, '', 3500);
+});
+
+/** Home: one card that turns alarms on with one tap (only when it would help). */
+export function pushCard(uid) {
+  if (!syncEnabled() || pushReady(uid) || Date.now() < +localStorage.getItem(`neet27:pushLater:v1:${uid}`)) return null;
+  const sup = pushSupported();
+  const perm = sup ? Notification.permission : 'unsupported';
+  const box = h('div', { class: 'card card-pad mb-4 fade-up push-card' });
+  const later = () => { localStorage.setItem(`neet27:pushLater:v1:${uid}`, String(Date.now() + 3 * 86400000)); box.remove(); };
+  const draw = (note = '') => box.replaceChildren(
+    h('div', { class: 'flex items-start gap-3' },
+      h('div', { class: 'text-3xl leading-none flex-none' }, '⏰'),
+      h('div', { class: 'min-w-0 flex-1' },
+        h('div', { class: 'font-extrabold' }, 'Turn on study alarms'),
+        h('p', { class: 'text-xs muted leading-snug mt-0.5' }, !sup
+          ? "This browser can't ring alarms when the app is closed. Open this page in Chrome, then ⋮ → Add to Home screen, and sign in there."
+          : perm === 'denied' ? 'Notifications are blocked. Tap the 🔒 next to the address (or Site settings) → Notifications → Allow, then tap the button again.'
+            : 'Your mentor can ring a study alarm or send a message. Allow notifications so they reach you even when the app is closed.'),
+        note ? h('p', { class: 'text-xs font-bold mt-1.5 text-amber-300' }, note) : null,
+        h('div', { class: 'flex gap-2 mt-3 flex-wrap' },
+          sup ? h('button', { type: 'button', class: 'btn btn-primary text-sm py-2 px-4', onclick: async e => {
+            e.currentTarget.disabled = true;
+            const st = await setupPush(uid, { ask: true, test: true });
+            if (st === 'ok') { toast('⏰ Alarms are on ✓', 'ok', 3000); box.remove(); paintBadges(); return; }
+            draw({ denied: 'Notifications were not allowed.', perm: 'Tap Allow when the browser asks.', nokey: 'Sign out and sign in once, then try again.', oldscript: 'Ask your mentor to update the cloud script.', unsupported: "This browser can't do it. Use Chrome.", nosync: 'Cloud sync is off.' }[st] || 'Could not reach the server. Check the internet and try again.');
+          } }, '🔔 Allow notifications') : h('button', { type: 'button', class: 'btn btn-primary text-sm py-2 px-4', onclick: async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); toast('Link copied. Paste it in Chrome.', 'ok'); } catch { toast(location.origin + location.pathname, '', 6000); } } }, '📋 Copy link for Chrome'),
+          h('button', { type: 'button', class: 'btn btn-ghost text-sm py-2 px-3', onclick: later }, 'Later')))));
+  draw();
+  return box;
+}

@@ -1,13 +1,15 @@
 // Loads the static data served from /data.
 import { getConfig, canSee } from './config.js';
 import { session } from './auth.js';
+import { fetchFresh } from './fresh.js';
 const cache = new Map();   // url -> { p, at }
 
 /** ttl in ms: the index is re-checked so newly published DPPs/exams appear without a reload. */
 async function getJSON(url, ttl = Infinity) {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.at < ttl) return hit.p;
-  const p = fetch(url, { cache: 'no-cache' }).then(r => {
+  // papers and the index come straight from the repo (live seconds after publishing); the big syllabus from the site
+  const p = /^data\/(index\.json|dpps\/|exams\/)/.test(url) ? fetchFresh(url) : fetch(url, { cache: 'no-cache' }).then(r => {
     if (!r.ok) throw new Error(`Could not load ${url} (${r.status})`);
     return r.json();
   });

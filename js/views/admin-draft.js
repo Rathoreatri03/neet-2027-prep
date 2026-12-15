@@ -61,7 +61,7 @@ export function saveBar() {
   refresh();
   save.addEventListener('click', async () => {
     save.disabled = true;
-    try { if (await publishDraft()) toast('Saved! On this device now; on her phone in about 1–2 minutes.', 'ok', 5000); }
+    try { if (await publishDraft()) toast('Saved! Live for her now: her app picks it up within a few seconds.', 'ok', 5000); }
     catch (e) { toast(e.message, 'bad', 6000); } finally { save.disabled = false; }
   });
   bar = h('div', { class: 'sticky bottom-20 lg:bottom-4 mt-4 z-20' }, h('div', { class: 'card px-3 py-2.5 glass' },

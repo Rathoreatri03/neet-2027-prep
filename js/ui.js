@@ -41,9 +41,59 @@ export function fill(el, ...children) { clear(el); return append(el, children); 
 
 /** Text that may contain $…$ / $$…$$ LaTeX (incl. \ce{} via mhchem). */
 export function rich(tag, cls, text) {
-  const el = h(tag, { class: cls }, text ?? '');
+  const el = h(tag, { class: cls }, ...formatQ(String(text ?? '')));
   mathify(el);
   return el;
+}
+
+// ---------- question layout: Match List-I/II → table, Statement / Assertion / Reason → blocks, markdown tables ----------
+const LIST_LINE = /^\s*(List[\s-]*(?:I{1,2}|[12]))\b\s*(\([^)]*\))?\s*[:：]\s*(.+)$/i;
+const ITEM_KEY = /\((?:[a-hA-HP-Sp-s]|i{1,3}|iv|vi{0,3}|I{1,3}|IV|VI{0,3}|[1-8])\)/g;
+const STMT_LINE = /^\s*((?:Statement|Assertion|Reason)\s*(?:\([A-Za-z]+\)|[IVX\d]+)?|[A-Z]\))\s*[:：]\s*(.+)$/;
+const NUM_LINE = /^\s*((?:I{1,3}|IV|VI{0,3}|[1-9])[.)]|\((?:[a-h]|i{1,3}|iv|v)\))\s+(.+)$/;
+function listItems(s) {
+  const keys = [...s.matchAll(ITEM_KEY)];
+  if (keys.length < 2) return null;
+  return keys.map((m, i) => ({ k: m[0], t: s.slice(m.index + m[0].length, i + 1 < keys.length ? keys[i + 1].index : undefined).trim().replace(/[;,]\s*$/, '') }));
+}
+const cellRow = it => it ? [h('span', { class: 'q-key' }, it.k), ' ', it.t] : [''];
+function formatQ(text) {
+  if (!/List|Statement|Assertion|Reason|\n\s*\||\n\s*(?:I{1,3}|IV|[1-9])[.)]\s|\n\s*\([a-d]\)\s/i.test(text)) return [text];
+  const lines = text.split('\n');
+  const out = [];
+  let buf = [];
+  const flush = () => { if (buf.length) { out.push(buf.join('\n')); buf = []; } };
+  for (let i = 0; i < lines.length; i++) {
+    const L = lines[i];
+    const a = L.match(LIST_LINE), b = lines[i + 1]?.match(LIST_LINE);
+    const A = a && listItems(a[3]), B = b && listItems(b[3]);
+    if (A && B) {
+      flush();
+      const n = Math.max(A.length, B.length);
+      const head = m => [m[1].replace(/\s+/, '-').replace(/-+/, '-'), m[2] ? h('span', { class: 'q-th-sub' }, ` ${m[2]}`) : null];
+      out.push(h('div', { class: 'q-table-wrap' }, h('table', { class: 'q-table' },
+        h('thead', null, h('tr', null, h('th', null, ...head(a)), h('th', null, ...head(b)))),
+        h('tbody', null, [...Array(n)].map((_, r) => h('tr', null, h('td', null, ...cellRow(A[r])), h('td', null, ...cellRow(B[r]))))))));
+      i++; continue;
+    }
+    if (/^\s*\|.*\|\s*$/.test(L) && /^\s*\|.*\|\s*$/.test(lines[i + 1] || '')) {
+      flush();
+      const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { if (!/^\s*\|[\s:|-]+\|\s*$/.test(lines[i])) rows.push(lines[i].trim().slice(1, -1).split('|').map(c => c.trim())); i++; }
+      i--;
+      const [hd, ...body] = rows;
+      out.push(h('div', { class: 'q-table-wrap' }, h('table', { class: 'q-table' },
+        h('thead', null, h('tr', null, hd.map(c => h('th', null, c)))), h('tbody', null, body.map(r => h('tr', null, r.map(c => h('td', null, c))))))));
+      continue;
+    }
+    const st = L.match(STMT_LINE);
+    if (st) { flush(); out.push(h('div', { class: 'q-stmt' }, h('b', null, st[1]), st[2])); continue; }
+    const nm = L.match(NUM_LINE);
+    if (nm && i > 0) { flush(); out.push(h('div', { class: 'q-item' }, h('span', { class: 'q-key' }, nm[1]), h('span', { class: 'min-w-0' }, nm[2]))); continue; }
+    buf.push(L);
+  }
+  flush();
+  return out;
 }
 
 export function mathify(el) {

@@ -6,6 +6,7 @@ import { session } from '../auth.js';
 import { todayTask } from '../tasks.js';
 import { dayLog } from '../daylog.js';
 import { studyCard } from './study.js';
+import { pushCard } from '../notify.js';
 
 const daysTo = iso => Math.max(0, Math.ceil((new Date(iso + 'T09:00:00') - new Date()) / 86400000));
 
@@ -107,6 +108,9 @@ export default async function home(view) {
     h('div', { class: 'text-right flex-none' },
       h('div', { class: 'text-3xl font-extrabold tabular text-brand-300 leading-none' }, String(daysTo(examDate()))),
       h('div', { class: 'text-[0.65rem] uppercase tracking-wider font-bold muted mt-1' }, 'days to NEET'))));
+
+  // ---------- 1a. one tap to get alarms on the phone
+  if (me && !me.open && me.role !== 'admin') { const pc = pushCard(me.uid); if (pc) view.append(pc); }
 
   // ---------- 1b. missed the last task day → angry card
   const angry = angryCard(log, task, index, me);

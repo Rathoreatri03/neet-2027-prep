@@ -24,7 +24,7 @@ export async function prestartPaper(view, kind, id) {
     return;
   }
   return render(view, {
-    dppId: doc.id, kind, title: doc.title, date: doc.date, topic: doc.topic, instructions: doc.instructions,
+    dppId: doc.id, kind, title: doc.title, date: doc.date, topic: doc.topic, instructions: doc.instructions, camera: doc.camera,
     questions: doc.questions, durationMinutes: doc.durationMinutes || Math.ceil(doc.questions.length * (kind === 'exam' ? 1.2 : 1.5)),
     back: kind === 'exam' ? '#/exams' : '#/dpps', syllabus: doc.syllabus,
     ...(kind === 'exam' ? { availableFrom: doc.availableFrom || doc.date } : {}),
@@ -66,7 +66,9 @@ const dayClock = t => new Date(t).toLocaleString(undefined, { day: 'numeric', mo
 function render(view, cfg) {
   // strict focus rules set by the mentor for this paper force the tracker on
   const strict = ['dpp', 'exam'].includes(cfg.kind) && cfg.dppId ? attention.strictOf(cfg.dppId, getConfig()) : null;
-  const rules = strict ? { ...rulesFor(cfg.kind), camera: 'required' } : rulesFor(cfg.kind);
+  // the paper itself can force the focus camera on (or off) whatever the general test rules say
+  const own = ['required', 'off'].includes(cfg.camera) ? { camera: cfg.camera } : {};
+  const rules = strict ? { ...rulesFor(cfg.kind), camera: 'required' } : { ...rulesFor(cfg.kind), ...own };
   // exams: time-bound while the window is live, practice once it has closed
   const winOf = () => (cfg.kind === 'exam' && cfg.availableFrom ? examWindow({ availableFrom: cfg.availableFrom, durationMinutes: cfg.durationMinutes }) : null);
   const win = winOf();

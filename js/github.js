@@ -68,3 +68,10 @@ export async function getFile(path) {
   const bin = atob(j.content.replace(/\n/g, ''));
   return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
 }
+
+/** File names in a repo folder (admin). */
+export async function listDir(path) {
+  if (!ghToken()) throw new Error('Add your GitHub token in Settings first.');
+  const j = await api(`contents/${path}?ref=${encodeURIComponent(branch())}`);
+  return Array.isArray(j) ? j.map(f => f.name) : [];
+}

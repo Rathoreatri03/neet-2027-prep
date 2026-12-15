@@ -1,10 +1,10 @@
 // Shared by Admin → Create and Admin → Upload: read what the AI returned, fill in the paper details,
 // check it, and publish it (one paper or several days at once), adding each to its day's task.
 import { h, icon, rich, toast, subjChip, diffChip, LETTERS, localDate, niceDate, confirmDialog, srcChip, typeChip } from '../ui.js';
-import { validatePaper } from '../validate.js';
+import { validatePaper, indexEntry } from '../validate.js';
 import { getIndex, clearDataCache } from '../api.js';
 import { useConfig } from '../config.js';
-import { ghToken, putFile, getFile } from '../github.js';
+import { ghToken, putFile, getFile, listDir } from '../github.js';
 import { patchDraft } from './admin-draft.js';
 
 export const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
@@ -98,7 +98,32 @@ export async function publishPapers(docs, { assign = true, onStep = () => {} } =
     useConfig(cfg);
     patchDraft(d => docs.forEach(doc => addToTask(d, doc)));
   }
+  onStep('Making it live…');
+  await syncIndex(docs);
   clearDataCache();
+}
+
+/**
+ * Keep data/index.json in the repo up to date right away, so her app (which reads the repo directly) sees new,
+ * edited or deleted papers in seconds. The site's build regenerates the same file a minute later.
+ */
+export async function syncIndex(changed = []) {
+  try {
+    const names = [...await listDir('data/dpps'), ...await listDir('data/exams')].filter(n => n.endsWith('.json'));
+    const ids = new Set(names.map(n => n.slice(0, -5)));
+    const site = await fetch(`data/index.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => ({}));
+    const repoIdx = JSON.parse((await getFile('data/index.json')) || '{}');
+    const byId = new Map();
+    for (const e of [...(repoIdx.dpps || []), ...(repoIdx.exams || [])]) byId.set(e.id, e);
+    for (const e of [...(site.dpps || []), ...(site.exams || [])]) byId.set(e.id, e); // the site's build is the reference…
+    for (const d of changed) byId.set(d.id, indexEntry(d));                         // …except what was just changed
+    const all = [...byId.values()].filter(e => e && ids.has(e.id));
+    const byDate = (a, b) => String(b.date).localeCompare(String(a.date)) || a.id.localeCompare(b.id);
+    const dpps = all.filter(e => e.kind !== 'exam').sort(byDate), exams = all.filter(e => e.kind === 'exam').sort(byDate);
+    const next = { generatedAt: localDate(), total: dpps.length + exams.length, dpps, exams };
+    const strip = o => JSON.stringify({ ...o, generatedAt: undefined });
+    if (strip(next) !== strip(repoIdx)) await putFile('data/index.json', JSON.stringify(next, null, 2) + '\n', 'Update paper index');
+  } catch { /* the site's build still updates it in ~1 min */ }
 }
 
 /** What the source labels say about a paper: how many PYQs, which years. */
@@ -135,7 +160,7 @@ export function reviewPanel(docs, { syllabus, auto = false, onDone } = {}) {
     try {
       await publishPapers(docs, { assign: assignOn.checked, onStep: t => { pub.textContent = t; } });
       pub.textContent = '✓ Published';
-      status.textContent = 'Live for her in about 1–2 minutes.';
+      status.textContent = 'Live for her now (her app picks it up within a few seconds of opening or refreshing).';
       toast(`Published ${docs.length > 1 ? `${docs.length} papers` : `"${docs[0].title}"`}${assignOn.checked ? ` and added to ${docs.length > 1 ? 'their days' : niceDate(docs[0].date)}` : ''}! Live in about 1–2 minutes.`, 'ok', 6000);
       onDone?.(docs);
     } catch (e) { toast(e.message, 'bad', 6000); pub.disabled = false; pub.textContent = 'Try again'; }
@@ -160,6 +185,7 @@ export function reviewPanel(docs, { syllabus, auto = false, onDone } = {}) {
             src.pyq ? h('span', { class: 'chip chip-soft' }, `📜 ${src.pyq} PYQ${src.years.length ? ` (${src.years[0]}${src.years.length > 1 ? `–${src.years.at(-1)}` : ''})` : ''}`) : null,
             src.types.length ? h('span', { class: 'chip chip-soft' }, `${src.types.length} question types`) : null),
           h('div', { class: 'text-[0.7rem] muted mt-1' }, `ID ${c.doc.id}${c.doc.availableFrom ? ` · opens ${new Date(c.doc.availableFrom).toLocaleString()}` : ''}`),
+          detailsEditor(c.doc, () => box.replaceWith(reviewPanel(docs, { syllabus, auto: false, onDone }))),
           c.errors.length ? h('ul', { class: 'text-xs text-rose-300 space-y-0.5 list-disc pl-5 mt-2' }, c.errors.slice(0, 12).map(x => h('li', null, x)), c.errors.length > 12 ? h('li', null, `…and ${c.errors.length - 12} more`) : null) : null,
           c.warnings.length ? h('ul', { class: 'text-xs text-amber-300 space-y-0.5 list-disc pl-5 mt-2' }, c.warnings.slice(0, 6).map(x => h('li', null, x))) : null);
       })),
@@ -177,6 +203,50 @@ export function reviewPanel(docs, { syllabus, auto = false, onDone } = {}) {
   }
   box.stop = stopAuto;
   return box;
+}
+
+/** "✏️ Edit details" under each uploaded paper: title, DPP/exam, date, minutes, opening time, focus camera, ID. */
+function detailsEditor(doc, onSave) {
+  const wrap = h('div', { class: 'mt-2' });
+  const toLocal = iso => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const open = () => {
+    let kind = doc.kind === 'exam' ? 'exam' : 'dpp', cam = ['required', 'off'].includes(doc.camera) ? doc.camera : '';
+    const title = h('input', { class: 'input py-2', value: doc.title || '' });
+    const date = h('input', { class: 'input py-2', type: 'date', value: doc.date || localDate() });
+    const mins = h('input', { class: 'input py-2', type: 'number', min: 1, max: 600, value: doc.durationMinutes || '' , placeholder: 'auto' });
+    const opens = h('input', { class: 'input py-2', type: 'datetime-local', value: toLocal(doc.availableFrom) });
+    const id = h('input', { class: 'input py-2 font-mono text-xs', value: doc.id || '' });
+    const field = (label, el) => h('label', { class: 'block mt-2' }, h('span', { class: 'text-[0.7rem] font-bold muted' }, label), el);
+    const seg = (opts, get, set) => { const el = h('div', { class: 'seg mt-1' }); const draw = () => el.replaceChildren(...opts.map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(get() === v), onclick: () => { set(v); draw(); } }, l))); draw(); return el; };
+    const opensRow = field('Opens at (her time, exams only)', opens);
+    const showOpens = () => opensRow.classList.toggle('hidden', kind !== 'exam');
+    showOpens();
+    // the ID follows the date and type if it was made from them
+    const autoId = () => { if (/^\d{4}-\d{2}-\d{2}-/.test(id.value) && date.value) id.value = date.value + id.value.slice(10); };
+    date.addEventListener('change', autoId);
+    wrap.replaceChildren(h('div', { class: 'rounded-xl p-3 mt-1', style: { background: 'rgb(var(--b500) / .06)', border: '1px solid rgb(var(--b500) / .2)' } },
+      field('Title', title),
+      h('div', { class: 'mt-2' }, h('span', { class: 'text-[0.7rem] font-bold muted' }, 'Type'), seg([['dpp', '📝 DPP'], ['exam', '🏆 Exam']], () => kind, v => { kind = v; showOpens(); })),
+      h('div', { class: 'grid grid-cols-2 gap-2' }, field('Date', date), field('Minutes', mins)),
+      opensRow,
+      h('div', { class: 'mt-2' }, h('span', { class: 'text-[0.7rem] font-bold muted' }, '👀 Focus camera for this paper'), seg([['', 'Test rules'], ['required', 'Required'], ['off', 'Off']], () => cam, v => { cam = v; })),
+      field('ID (file name)', id),
+      h('div', { class: 'grid grid-cols-2 gap-2 mt-3' },
+        h('button', { type: 'button', class: 'btn btn-ghost py-2', onclick: () => wrap.replaceChildren(btn) }, 'Cancel'),
+        h('button', { type: 'button', class: 'btn btn-primary py-2', onclick: () => {
+          const newId = id.value.trim().toLowerCase();
+          if (!/^[a-z0-9-]+$/.test(newId)) { toast('ID: only small letters, numbers and dashes', 'bad'); return; }
+          doc.title = title.value.trim() || doc.title; doc.kind = kind; doc.date = date.value || doc.date; doc.id = newId;
+          const m = parseInt(mins.value, 10); if (m > 0) doc.durationMinutes = m; else delete doc.durationMinutes;
+          if (kind === 'exam' && opens.value) doc.availableFrom = new Date(opens.value).toISOString().replace(/\.\d+Z$/, 'Z'); else if (kind !== 'exam') delete doc.availableFrom;
+          if (cam) doc.camera = cam; else delete doc.camera;
+          toast('Details updated ✓', 'ok'); onSave();
+        } }, 'Apply'))));
+  };
+  const btn = h('button', { type: 'button', class: 'btn btn-ghost text-xs py-1.5 px-3', onclick: open }, '✏️ Edit details');
+  wrap.append(btn);
+  if (doc.camera) wrap.append(h('span', { class: 'chip chip-soft ml-2 text-[0.68rem]' }, doc.camera === 'required' ? '👀 camera required' : '👀 camera off'));
+  return wrap;
 }
 
 function previewCard(docs) {

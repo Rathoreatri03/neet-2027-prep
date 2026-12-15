@@ -1,4 +1,5 @@
 // Loads config/app.json — the single file the admin edits (users, rules, daily tasks, sync).
+import { fetchFresh, setRepo } from './fresh.js';
 let cfg = null;
 
 const DEFAULT_RULES = { strict: true, maxExits: 3, fullscreen: true, camera: 'optional' };
@@ -6,9 +7,8 @@ const DEFAULT_RULES = { strict: true, maxExits: 3, fullscreen: true, camera: 'op
 export async function loadConfig(force = false) {
   if (cfg && !force) return cfg;
   try {
-    const r = await fetch('config/app.json', { cache: 'no-cache' });
-    if (!r.ok) throw new Error(String(r.status));
-    const fresh = await r.json();
+    const fresh = await fetchFresh('config/app.json');
+    setRepo(fresh.github?.repo, fresh.github?.branch);
     cfg = pinned && Date.now() - pinned.at < 180000 && JSON.stringify(fresh) !== JSON.stringify(pinned.cfg) ? pinned.cfg : fresh;
   } catch {
     cfg = {};
