@@ -42,7 +42,7 @@ export function taskFor(date) {
 }
 
 /**
- * Who can see a DPP/exam. config.papers[id] = { hidden?: true, only?: [uid…] }.
+ * Who can see a DPP/exam. config.papers[id] = { hidden?: true, only?: [uid…], oos?: [question id…] }.
  * No entry → every student whose users[].allPapers is not false ("gets every new DPP automatically").
  */
 export function canSee(id, uid, c = getConfig()) {
@@ -52,7 +52,10 @@ export function canSee(id, uid, c = getConfig()) {
   const u = (c.users || []).find(x => x.id === uid);
   return !!u && u.allPapers !== false;
 }
-export const students = (c = getConfig()) => (c.users || []).filter(u => u.role !== 'admin');
+/** Questions the mentor marked out of syllabus: config.papers[id].oos = ['q3', 'q7', …]. They count for no one. */
+export const paperOosIds = (id, c = getConfig()) => (Array.isArray(c.papers?.[id]?.oos) ? c.papers[id].oos : []);
+export const isPaperOos = (q, c = getConfig()) => !!q?.dppId && paperOosIds(q.dppId, c).includes(q.id);
+export const students = (c = getConfig()) =>(c.users || []).filter(u => u.role !== 'admin');
 
 export const examDate = () => getConfig().examDate || '2027-05-02';
 

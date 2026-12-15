@@ -74,6 +74,7 @@ export default function test(view) {
     });
     const clearBtn = h('button', { class: 'text-xs font-bold text-brand-300 underline-offset-4 hover:underline', onclick: () => { if (s.answers[s.current] != null) pick(s.answers[s.current]); } }, 'Clear response');
     oosBtn = h('button', { class: 'chip chip-soft py-2 px-3 ml-auto', onclick: () => {
+      if (s.oosPaper?.[s.current]) { toast('Your mentor marked this one out of syllabus. It never counts.', '', 2600); return; }
       s.oos[s.current] = !s.oos[s.current];
       refresh(); save();
       toast(s.oos[s.current] ? '🚩 Flagged out of syllabus: excluded from your score' : 'Flag removed: this question counts again', s.oos[s.current] ? 'warn' : '', 2200);
@@ -103,9 +104,9 @@ export default function test(view) {
     const last = i === n - 1;
     fill(nextBtn, last ? icon('flag', 'w-4 h-4') : null, last ? 'Submit' : (s.answers[i] == null ? 'Skip' : 'Save & Next'), last ? null : icon('right', 'w-4 h-4'));
     if (oosBtn) {
-      const on = !!s.oos[i];
+      const mentor = !!s.oosPaper?.[i], on = mentor || !!s.oos[i];
       oosBtn.className = `chip py-2 px-3 ml-auto ${on ? 'bg-amber-500/20 text-amber-300' : 'chip-soft'}`;
-      oosBtn.lastChild.textContent = on ? 'Flagged: out of syllabus' : 'Out of syllabus?';
+      oosBtn.lastChild.textContent = mentor ? 'Out of syllabus (mentor): not marked' : on ? 'Flagged: out of syllabus' : 'Out of syllabus?';
     }
     renderSide(c);
     const left = s.maxStrikes - s.strikes;

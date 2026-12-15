@@ -1,5 +1,5 @@
 // Admin → Papers: every DPP and exam in one place. Who sees it, hide/show, edit details, add to a day, preview, delete.
-import { h, icon, toast, emptyState, localDate, niceDate, openOverlay, confirmDialog, subjChip, calendar, pager, pageSlice, sideLayout, foldable } from '../ui.js';
+import { h, icon, rich, toast, emptyState, localDate, niceDate, openOverlay, confirmDialog, subjChip, calendar, pager, pageSlice, sideLayout, foldable } from '../ui.js';
 import { getIndex, getPaper, clearDataCache } from '../api.js';
 import { canSee, students } from '../config.js';
 import { ghToken, getFile, putFile, deleteFile } from '../github.js';
@@ -96,6 +96,68 @@ async function editSheet(paper, kind, onDone) {
   });
 }
 
+// ---------- out of syllabus, per question (config.papers[id].oos = [question ids]) ----------
+function setOos(draft, id, ids) {
+  draft.papers ||= {};
+  const p = (draft.papers[id] ||= {});
+  if (ids.length) p.oos = ids; else delete p.oos;
+  if (!Object.keys(p).length) delete draft.papers[id];
+  if (!Object.keys(draft.papers).length) delete draft.papers;
+}
+
+async function oosSheet(draft, paper, onDone) {
+  let doc;
+  try { doc = await getPaper(paper.kind, paper.id); } catch (e) { toast(e.message, 'bad', 5000); return; }
+  const qs = doc.questions;
+  const out = new Set((draft.papers?.[paper.id]?.oos || []).filter(id => qs.some(q => q.id === id)));
+  // questions grouped by subject › chapter, so a whole chapter can be ticked at once
+  const groups = [];
+  qs.forEach((q, i) => {
+    const name = `${q.subject} › ${q.chapter}`;
+    let g = groups.find(x => x.name === name);
+    if (!g) groups.push(g = { name, subject: q.subject, items: [] });
+    g.items.push({ q, i });
+  });
+  const summary = h('div', { class: 'text-sm mt-1' });
+  const list = h('div', { class: 'space-y-3 mt-3' });
+  const tick = on => h('span', { class: `check flex-none ${on === true ? 'on' : ''}` }, on === true ? icon('check', 'w-4 h-4') : on === 'some' ? '–' : null);
+  const flip = ids => { const all = ids.every(id => out.has(id)); ids.forEach(id => all ? out.delete(id) : out.add(id)); draw(); };
+  function draw() {
+    const left = qs.length - out.size;
+    summary.replaceChildren(out.size
+      ? h('span', null, h('b', { class: 'text-amber-300' }, `🚩 ${out.size} of ${qs.length} out of syllabus`), h('span', { class: 'muted' }, ` · marks out of ${left * 4} (${left} questions)`))
+      : h('span', { class: 'muted' }, `All ${qs.length} questions count · marks out of ${qs.length * 4}`));
+    list.replaceChildren(...groups.map(g => {
+      const ids = g.items.map(x => x.q.id), n = ids.filter(id => out.has(id)).length;
+      return h('div', { class: 'rounded-2xl overflow-hidden', style: { background: 'rgb(var(--line) / .04)' } },
+        h('button', { class: 'w-full flex items-center gap-3 px-3 py-2.5 text-left tap', 'aria-label': `Whole chapter ${g.name}`, onclick: () => flip(ids) },
+          tick(n === ids.length ? true : n ? 'some' : false),
+          h('div', { class: 'min-w-0 flex-1' }, h('div', { class: 'font-bold text-sm truncate' }, g.name), h('div', { class: 'text-[0.7rem] muted' }, `${ids.length} question${ids.length > 1 ? 's' : ''}${n ? ` · ${n} out` : ''} · tap to tick the whole chapter`))),
+        ...g.items.map(({ q, i }) => h('button', { class: 'w-full flex items-start gap-3 px-3 py-2 text-left tap', style: { borderTop: '1px solid rgb(var(--line) / .06)' }, 'aria-pressed': String(out.has(q.id)), 'aria-label': `Q${i + 1} out of syllabus`, onclick: () => flip([q.id]) },
+          tick(out.has(q.id)),
+          h('div', { class: 'min-w-0 flex-1' },
+            h('div', { class: 'text-[0.7rem] font-bold muted' }, `Q${i + 1} · ${q.topic || ''}`),
+            rich('div', `text-sm clamp-2 leading-snug ${out.has(q.id) ? 'line-through opacity-60' : ''}`, String(q.question || '').split('\n')[0]))))); 
+    }));
+  }
+  draw();
+  const ov = openOverlay({ kind: 'sheet', wide: true, content: h('div', null,
+    h('h3', { class: 'text-lg font-extrabold pr-10' }, '🚩 Out of syllabus questions'),
+    h('p', { class: 'text-xs muted mt-1' }, `${paper.title}. Ticked questions still show in the test, but count for no one, and marks are out of the rest. Tests already taken are re-marked too.`),
+    summary,
+    h('div', { class: 'grid grid-cols-2 gap-2 mt-3' },
+      h('button', { class: 'btn btn-ghost text-sm py-2', onclick: () => { qs.forEach(q => out.add(q.id)); draw(); } }, 'Whole paper'),
+      h('button', { class: 'btn btn-ghost text-sm py-2', onclick: () => { out.clear(); draw(); } }, 'None (all count)')),
+    list,
+    h('div', { class: 'grid grid-cols-2 gap-2 mt-4 sticky bottom-0 py-2', style: { background: 'rgb(var(--s2))' } },
+      h('button', { class: 'btn btn-ghost', onclick: () => ov.close() }, 'Cancel'),
+      h('button', { class: 'btn btn-primary', onclick: () => {
+        setOos(draft, paper.id, qs.filter(q => out.has(q.id)).map(q => q.id));
+        changed(); ov.close(); onDone();
+        toast(out.size ? `${out.size} marked out of syllabus. Save & publish to apply.` : 'All questions count again. Save & publish to apply.', 'ok', 4000);
+      } }, 'Done'))) });
+}
+
 function addToDaySheet(draft, paper, kind, onDone) {
   const day = h('input', { class: 'input py-2', type: 'date', value: localDate() });
   const ov = openOverlay({ kind: 'sheet', content: h('div', null,
@@ -161,6 +223,7 @@ export default async function papers(view) {
           try { const doc = await getPaper(p.kind, p.id); const clean = JSON.parse(JSON.stringify(doc)); clean.questions.forEach(x => { delete x.dppId; delete x.uid; }); sessionStorage.setItem(UPLOAD_DRAFT, JSON.stringify(clean, null, 2)); ov.close(); location.hash = '#/admin/upload'; }
           catch (e) { toast(e.message, 'bad'); }
         } }, '🧩 Edit questions (JSON)'),
+        h('button', { class: 'btn btn-ghost justify-start', onclick: () => { ov.close(); oosSheet(draft, p, drawList); } }, `🚩 Out of syllabus questions${draft.papers?.[p.id]?.oos?.length ? ` (${draft.papers[p.id].oos.length})` : ''}`),
         h('button', { class: 'btn btn-ghost justify-start', onclick: () => { ov.close(); addToDaySheet(draft, p, p.kind, drawList); } }, "📅 Add to a day's task"),
         h('button', { class: 'btn btn-ghost justify-start text-rose-400', onclick: async () => {
           ov.close();
@@ -202,7 +265,7 @@ export default async function papers(view) {
           h('div', { class: 'min-w-0 flex-1' },
             h('div', { class: 'font-bold text-sm truncate', title: p.title }, p.title),
             h('div', { class: 'text-[0.7rem] muted truncate' },
-              h('span', { class: `font-semibold ${w.cls}` }, w.label), ` · ${p.date ? niceDate(p.date) : ''} · ${p.questionCount} Qs${inTask ? ' · 📅 in a task' : ''}`)),
+              h('span', { class: `font-semibold ${w.cls}` }, w.label), ` · ${p.date ? niceDate(p.date) : ''} · ${p.questionCount} Qs${draft.papers?.[p.id]?.oos?.length ? ` · 🚩 ${draft.papers[p.id].oos.length} out` : ''}${inTask ? ' · 📅 in a task' : ''}`)),
           h('div', { class: 'flex items-center gap-1 flex-none' },
             h('button', { class: 'icon-btn', title: 'Who gets it', 'aria-label': `Who gets ${p.title}`, onclick: () => accessSheet(draft, p, drawList) }, '👥'),
             h('button', { class: 'icon-btn', title: hidden ? 'Show' : 'Hide', 'aria-label': `${hidden ? 'Show' : 'Hide'} ${p.title}`, onclick: () => { setHidden(draft, p.id, !hidden); changed(); drawList(); toast(hidden ? 'Shown again. Save & publish to apply.' : 'Hidden. Save & publish to apply.', 'ok'); } }, hidden ? '👁' : '🙈'),

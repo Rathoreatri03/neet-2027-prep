@@ -1,7 +1,7 @@
 import { h, icon, subjChip, toggle, toast, niceDate, emptyState, openOverlay, fmtDur } from '../ui.js';
 import * as store from '../store.js';
 import { getPaper, isOpen } from '../api.js';
-import { rulesFor, canSee } from '../config.js';
+import { rulesFor, canSee, isPaperOos } from '../config.js';
 import { isAdmin, session } from '../auth.js';
 import { createSession } from '../engine.js';
 import { enterFullscreen, fullscreenSupported } from '../proctor.js';
@@ -64,6 +64,8 @@ function render(view, cfg) {
   const diff = { Easy: 0, Medium: 0, Hard: 0 };
   questions.forEach(q => diff[q.difficulty]++);
   const past = ['dpp', 'exam'].includes(cfg.kind) ? store.attemptsFor(cfg.dppId) : [];
+  const mentorOut = questions.map(q => isPaperOos(q)); // marked out of syllabus by the mentor: shown, but not marked
+  const outN = mentorOut.filter(Boolean).length;
   let starting = false, cameraOn = false;
 
   view.append(h('a', { href: cfg.back, class: 'inline-flex items-center gap-1 text-sm font-bold muted mb-3' }, icon('left', 'w-4 h-4'), 'Back'));
@@ -82,7 +84,10 @@ function render(view, cfg) {
       [['Questions', n], ['Minutes', cfg.durationMinutes], ['Correct', '+4'], ['Wrong', '−1']].map(([k, v], i) =>
         h('div', { class: 'hero-stat pop-in', style: { '--i': i } }, h('div', { class: 'text-lg font-extrabold leading-tight' }, String(v)), h('div', { class: 'text-[0.66rem] text-white/80 font-semibold leading-tight truncate' }, k)))),
     h('div', { class: 'flex gap-3 mt-4 text-xs font-bold text-white/90 flex-wrap' },
-      h('span', null, `🟢 Easy ${diff.Easy}`), h('span', null, `🟡 Medium ${diff.Medium}`), h('span', null, `🔴 Hard ${diff.Hard}`), h('span', { class: 'ml-auto' }, `Max ${n * 4}`))));
+      h('span', null, `🟢 Easy ${diff.Easy}`), h('span', null, `🟡 Medium ${diff.Medium}`), h('span', null, `🔴 Hard ${diff.Hard}`), h('span', { class: 'ml-auto' }, `Max ${(n - outN) * 4}`))));
+  if (outN) left.append(h('div', { class: 'card px-4 py-3 text-sm flex gap-2.5 items-start fade-up', style: { borderColor: 'rgb(245 158 11 / .45)' } },
+    h('span', { class: 'text-lg leading-none' }, '🚩'),
+    h('div', null, h('b', null, `${outN} of ${n} question${outN > 1 ? 's are' : ' is'} out of syllabus`), h('span', { class: 'muted' }, ` (marked by your mentor). You'll still see ${outN > 1 ? 'them' : 'it'}, but ${outN > 1 ? 'they' : 'it'} won't count. Your marks are out of ${(n - outN) * 4}.`))));
 
   // compact rule chips + "how it works" popup
   left.append(h('div', { class: 'grid grid-cols-3 gap-2' },
@@ -165,7 +170,7 @@ function render(view, cfg) {
       ov.close();
       const session = createSession({
         dppId: cfg.dppId, kind: cfg.kind, title: cfg.title, questions,
-        durationSec: Math.round(cfg.durationMinutes * 60), settings: rules, attention: withCam,
+        durationSec: Math.round(cfg.durationMinutes * 60), settings: rules, attention: withCam, paperOos: mentorOut,
       });
       store.setActive(session);
       store.logActivity('start', { title: cfg.title, testKind: cfg.kind, n: questions.length, minutes: cfg.durationMinutes });

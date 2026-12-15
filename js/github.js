@@ -15,10 +15,17 @@ function b64(str) {
 }
 
 async function api(path, opts = {}) {
-  const r = await fetch(`https://api.github.com/repos/${repo()}/${path}`, {
-    ...opts,
-    headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${ghToken()}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
-  });
+  let r;
+  try {
+    r = await fetch(`https://api.github.com/repos/${repo()}${path ? `/${path}` : ''}`, { // no trailing slash: GitHub's CORS check 404s on it
+      ...opts,
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${ghToken()}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
+    });
+  } catch (e) {
+    // the browser never reached GitHub: usually an ad/privacy blocker, a work network, or no internet
+    if (/invalid|header|ISO-8859/i.test(e.message)) throw new Error('The token has a stray character in it. Copy it again from GitHub and paste only the token.');
+    throw new Error("Couldn't reach GitHub from this browser. Turn off ad-block or privacy extensions for this site (or try a private window or another browser), check the internet, then try again.");
+  }
   if (r.status === 404) return null;
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.message || `GitHub error ${r.status}`);

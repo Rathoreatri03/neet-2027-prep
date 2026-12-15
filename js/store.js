@@ -1,6 +1,7 @@
 // Per-user persistence in localStorage (this device), mirrored to the cloud via sync.js when configured.
 import { localDate, toast } from './ui.js';
 import { enqueue } from './sync.js';
+import { isOut, rescore, applyPaperOos } from './engine.js';
 
 let uid = 'local';
 const KEY = () => `neet27:data:v1:${uid}`;
@@ -74,29 +75,66 @@ export function setPending(p) { sessionStorage.setItem(PENDING, JSON.stringify(p
 export function getPending() { try { return JSON.parse(sessionStorage.getItem(PENDING) || 'null'); } catch { return null; } }
 
 // ---------- attempts & mistake bank ----------
+// One question of one attempt → the mistake bank (wrong, skipped or bookmarked goes in; right marks it mastered).
+function noteQuestion(s, attempt, i) {
+  if (isOut(attempt, i)) { delete s.mistakes[attempt.questions[i].uid]; return; } // out of syllabus: not a mistake
+  const q = attempt.questions[i];
+  const key = q.uid;
+  const ans = attempt.answers[i];
+  const correct = ans === q.correctIndex;
+  const bookmarked = !!attempt.bookmarks?.[i];
+  let m = s.mistakes[key];
+  if (!correct || bookmarked) {
+    if (!m) m = s.mistakes[key] = { key, q, wrong: 0, skipped: 0, bookmarked: false, mastered: false, firstSeen: attempt.submittedAt };
+    m.q = q;
+    if (!correct) { ans == null ? m.skipped++ : m.wrong++; m.mastered = false; m.lastPick = ans; }
+    if (bookmarked) m.bookmarked = true;
+    m.lastSeen = attempt.submittedAt;
+  } else if (m) {
+    m.mastered = true;
+    m.lastSeen = attempt.submittedAt;
+  }
+}
+
 export function addAttempt(attempt) {
   update(s => {
     s.attempts.push(attempt);
-    attempt.questions.forEach((q, i) => {
-      if (attempt.oos?.[i]) return; // flagged out of syllabus: not a mistake
-      const key = q.uid;
-      const ans = attempt.answers[i];
-      const correct = ans === q.correctIndex;
-      const bookmarked = !!attempt.bookmarks[i];
-      let m = s.mistakes[key];
-      if (!correct || bookmarked) {
-        if (!m) m = s.mistakes[key] = { key, q, wrong: 0, skipped: 0, bookmarked: false, mastered: false, firstSeen: attempt.submittedAt };
-        m.q = q;
-        if (!correct) { ans == null ? m.skipped++ : m.wrong++; m.mastered = false; m.lastPick = ans; }
-        if (bookmarked) m.bookmarked = true;
-        m.lastSeen = attempt.submittedAt;
-      } else if (m) {
-        m.mastered = true;
-        m.lastSeen = attempt.submittedAt;
-      }
-    });
+    attempt.questions.forEach((q, i) => { if (!isOut(attempt, i)) noteQuestion(s, attempt, i); });
   });
   enqueue('attempt', attempt.id, attempt);
+}
+
+/** She changed her mind after submitting: flag or unflag one question as out of syllabus, then re-mark the test. */
+export function setAttemptOos(id, i, on) {
+  const a = state.attempts.find(x => x.id === id);
+  if (!a || !!a.oos?.[i] === !!on) return a;
+  update(s => {
+    a.oos ||= Array(a.questions.length).fill(false);
+    a.oos[i] = !!on;
+    rescore(a);
+    noteQuestion(s, a, i);
+  });
+  enqueue('attempt', a.id, a);
+  return a;
+}
+
+/**
+ * The mentor marked (or unmarked) questions out of syllabus in a paper: re-mark every test that had them,
+ * drop them from the mistake bank, and send the new marks to the cloud. isMarked(q) → true if marked.
+ */
+export function applyPaperOosAll(isMarked) {
+  const touched = [];
+  for (const a of state.attempts) {
+    const diff = applyPaperOos(a, isMarked);
+    if (!diff.length) continue;
+    touched.push(a);
+    diff.forEach(i => noteQuestion(state, a, i));
+  }
+  let dropped = false;
+  for (const [k, m] of Object.entries(state.mistakes)) if (isMarked(m.q)) { delete state.mistakes[k]; dropped = true; }
+  if (touched.length || dropped) persist();
+  touched.forEach(a => enqueue('attempt', a.id, a));
+  return touched.length;
 }
 
 export const attemptsFor = id => state.attempts.filter(a => a.dppId === id);

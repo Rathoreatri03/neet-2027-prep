@@ -1,7 +1,8 @@
 // Admin area: monitor the student (dashboard), upload DPPs/exams, and control everything in config/app.json.
 import { h, icon, rich, toast, emptyState, statTile, fmtDur, pct, localDate, niceDate, tabs, stagger, openOverlay, confirmDialog, relTime, pager, pageSlice, toggle, subjChip, diffChip, LETTERS } from '../ui.js';
 import * as store from '../store.js';
-import { getConfig, loadConfig, useConfig, GREETING_PRESETS, personalize } from '../config.js';
+import { getConfig, loadConfig, useConfig, GREETING_PRESETS, personalize, isPaperOos } from '../config.js';
+import { isOut, applyPaperOos } from '../engine.js';
 import { adminKey, setAdminKey, makeUser, sha256, session } from '../auth.js';
 import { syncEnabled, readAll, testSync, isSyncUrl } from '../sync.js';
 import { ghToken, putFile, getFile, editUrl, repoUrl } from '../github.js';
@@ -49,8 +50,11 @@ function fromRows(rows) {
     if (r.type === 'activity') { d.activity.push({ ...x, at: +x.at || ts }); continue; }
     if (r.type === 'now') { if (!d.now || (+x.at || ts) >= d.now.at) d.now = { ...x, at: +x.at || ts }; continue; }
     if (r.type === 'tasks' && x.date) d.activity.push({ kind: 'tick', date: x.date, done: (x.done || []).length, total: x.total, at: ts });
-    if (r.type === 'attempt' && x.id && x.result && !d.attempts.some(a => a.id === x.id)) d.attempts.push(x);
-    else if (r.type === 'usage' && x.date) d.usage[x.date] = Math.max(d.usage[x.date] || 0, +x.seconds || 0);
+    if (r.type === 'attempt' && x.id && x.result) {
+      // the same test comes again when it is re-marked (out-of-syllabus changes): the newest copy wins
+      const k = d.attempts.findIndex(a => a.id === x.id);
+      if (k < 0) d.attempts.push(x); else d.attempts[k] = x;
+    } else if (r.type === 'usage' && x.date) d.usage[x.date] = Math.max(d.usage[x.date] || 0, +x.seconds || 0);
     else if (r.type === 'login') d.logins.push(+x.at || Date.parse(r.ts));
     else if (r.type === 'tasks' && x.date) d.ticks[x.date] = Object.fromEntries((x.done || []).map(i => [i, true]));
     else if (r.type === 'oos') d.oos = Object.fromEntries((x.chapters || []).map(c => [c, true]));
@@ -60,6 +64,8 @@ function fromRows(rows) {
 }
 
 function setSource(kind, label, users) {
+  // your out-of-syllabus marks count at once, even before her app has re-marked and re-sent her tests
+  for (const d of Object.values(users)) for (const a of d.attempts || []) applyPaperOos(a, q => isPaperOos(q));
   source = { kind, label, users, at: Date.now() };
   const ids = [...new Set([...studentIds(), ...Object.keys(users)])];
   if (!picked || !ids.includes(picked)) picked = ids[0] || null;
@@ -276,7 +282,7 @@ async function renderStudent(body, uid, d) {
   const bySubj = {};
   const byCh = {};
   d.attempts.forEach(a => a.questions.forEach((q, i) => {
-    if (a.oos?.[i]) return;
+    if (isOut(a, i)) return;
     const ok = a.answers[i] === q.correctIndex;
     const S = (bySubj[q.subject] ||= { c: 0, t: 0 }); S.t++; if (ok) S.c++;
     const C = (byCh[`${q.subject}::${q.chapter}`] ||= { c: 0, t: 0, subject: q.subject, chapter: q.chapter }); C.t++; if (ok) C.c++;

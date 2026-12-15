@@ -1,6 +1,6 @@
 import { h, clear, icon, emptyState, toast, closeOverlays } from './ui.js';
 import * as store from './store.js';
-import { loadConfig, getConfig } from './config.js';
+import { loadConfig, getConfig, isPaperOos } from './config.js';
 import { clearDataCache } from './api.js';
 import { session, signOut, authEnabled } from './auth.js';
 import { applyPrefs, setUserTheme } from './prefs.js';
@@ -151,6 +151,9 @@ document.addEventListener('visibilitychange', () => {
 });
 
 const resetAtOf = uid => +((getConfig().users || []).find(u => u.id === uid)?.resetAt) || 0;
+// questions the mentor marked out of syllabus: re-mark her past tests so scores count only the rest
+const applyMentorOos = () => store.applyPaperOosAll(q => isPaperOos(q));
+const paperOosOf = c => JSON.stringify(Object.entries(c.papers || {}).filter(([, p]) => p.oos?.length).map(([k, p]) => [k, p.oos]));
 
 /** Called by the login view after a successful sign-in. */
 export function onSignedIn(s) {
@@ -159,7 +162,7 @@ export function onSignedIn(s) {
   store.init(s.uid, resetAtOf(s.uid));
   store.recordLogin();
   buildNav();
-  if (me.role !== 'admin') { startSync(s.uid); backfill(s.uid, store.get()); store.logActivity('open', { how: 'signed in' }); }
+  if (me.role !== 'admin') { startSync(s.uid); applyMentorOos(); backfill(s.uid, store.get()); store.logActivity('open', { how: 'signed in' }); }
   location.hash = s.role === 'admin' ? '#/admin' : '#/today';
 }
 
@@ -184,7 +187,7 @@ document.addEventListener('visibilitychange', () => { lastBeat = Date.now(); });
 // Pick up new tasks / DPPs / exams the admin publishes while the app stays open.
 let lastFresh = Date.now();
 // everything in config that changes what her pages show (tasks, texts, greetings, nickname…)
-const shownConfig = () => { const c = getConfig(); return JSON.stringify([c.tasks, c.announcement, c.texts, c.cheers, c.quotes, c.goals, c.examDate, (c.users || []).map(u => [u.id, u.name, u.nickname, u.greetings, u.theme])]); };
+const shownConfig = () => { const c = getConfig(); return JSON.stringify([paperOosOf(c), c.tasks, c.announcement, c.texts, c.cheers, c.quotes, c.goals, c.examDate, (c.users || []).map(u => [u.id, u.name, u.nickname, u.greetings, u.theme])]); };
 async function refreshData(force = false) {
   if (!force && Date.now() - lastFresh < 60000) return;
   lastFresh = Date.now();
@@ -194,8 +197,9 @@ async function refreshData(force = false) {
   const after = shownConfig();
   if (!session()) { location.replace('#/login'); return; }
   if (me && store.applyReset(resetAtOf(me.uid))) { refreshChrome(); if (current !== 'test') route(); return; }
+  const remarked = me && me.role !== 'admin' ? applyMentorOos() : 0;
   if (me && me.role !== 'admin') { backfill(me.uid, store.get()); flush(); } // sync just switched on, or retry
-  if (before !== after && ['today', 'dpps', 'exams'].includes(current)) route();
+  if ((before !== after && ['today', 'dpps', 'exams'].includes(current)) || (remarked && ['today', 'dpps', 'exams', 'result', 'mistakes'].includes(current))) route();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); });
 setInterval(() => { if (document.visibilityState === 'visible' && current !== 'test') refreshData(); }, 5 * 60000);
@@ -204,7 +208,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && current !== 't
   applyPrefs();
   await loadConfig();
   me = session();
-  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid, resetAtOf(me.uid)); buildNav(); if (me.role !== 'admin') { startSync(me.uid); backfill(me.uid, store.get()); store.logActivity('open', { how: 'opened the app' }); } }
+  if (me) { setUserTheme(me.theme); applyPrefs(); store.init(me.uid, resetAtOf(me.uid)); buildNav(); if (me.role !== 'admin') { startSync(me.uid); applyMentorOos(); backfill(me.uid, store.get()); store.logActivity('open', { how: 'opened the app' }); } }
   if (!authEnabled() && me) { /* open mode */ }
   window.addEventListener('hashchange', route);
   window.addEventListener('storage', e => { if (e.key?.startsWith('neet27:')) refreshChrome(); });

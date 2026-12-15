@@ -10,7 +10,7 @@ const snapshot = q => ({
   difficulty: q.difficulty, question: q.question, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation,
 });
 
-export function createSession({ dppId, kind = 'dpp', title, questions, durationSec, settings, attention }) {
+export function createSession({ dppId, kind = 'dpp', title, questions, durationSec, settings, attention, paperOos = [] }) {
   const n = questions.length;
   const now = Date.now();
   return {
@@ -26,7 +26,8 @@ export function createSession({ dppId, kind = 'dpp', title, questions, durationS
     visited: Array(n).fill(false).map((_, i) => i === 0),
     bookmarks: Array(n).fill(false),
     changes: Array(n).fill(0),
-    oos: Array(n).fill(false), // flagged "out of syllabus" → excluded from marking
+    oos: Array(n).fill(false), // she flagged it "out of syllabus" → excluded from marking
+    oosPaper: questions.map((_, i) => !!paperOos[i]), // the mentor marked it out of syllabus for everyone
     qEnteredAt: now,
     lastTick: now,
     strict: !!settings.strict,
@@ -115,11 +116,30 @@ export function scoreAttempt(questions, answers, times, oos = []) {
   };
 }
 
+/** Out of syllabus, by her own flag or by the mentor's (either one excludes it from marks). */
+export const isOut = (a, i) => !!(a.oos?.[i] || a.oosPaper?.[i]);
+export const outFlags = a => a.questions.map((_, i) => isOut(a, i));
+/** Recompute the marks of a stored attempt from its current flags. */
+export function rescore(a) { a.result = scoreAttempt(a.questions, a.answers, a.times, outFlags(a)); return a; }
+/**
+ * Bring an attempt in line with the mentor's per-question marks (config.papers[id].oos = [question ids]).
+ * Works for practice sets too, since every question remembers its paper.
+ * Returns the indexes of questions whose mark changed (empty: nothing to do).
+ */
+export function applyPaperOos(a, isMarked) {
+  const next = a.questions.map(q => !!isMarked(q));
+  const diff = next.map((v, i) => (v !== !!a.oosPaper?.[i] ? i : -1)).filter(i => i >= 0);
+  if (!diff.length) return diff;
+  if (next.some(Boolean)) a.oosPaper = next; else delete a.oosPaper;
+  rescore(a);
+  return diff;
+}
+
 /** Freeze a session into a stored attempt. */
 export function finalize(s, reason = 'submitted') {
   pauseClock(s);
   s.oos ||= Array(s.questions.length).fill(false);
-  const result = scoreAttempt(s.questions, s.answers, s.times, s.oos);
+  const result = scoreAttempt(s.questions, s.answers, s.times, outFlags(s));
   const att = s.attention.enabled
     ? {
       enabled: true,
@@ -141,6 +161,7 @@ export function finalize(s, reason = 'submitted') {
     bookmarks: s.bookmarks,
     changes: s.changes,
     oos: s.oos,
+    ...(s.oosPaper?.some(Boolean) ? { oosPaper: s.oosPaper } : {}),
     reason,
     integrity: { strikes: s.strikes, maxStrikes: s.maxStrikes, strict: s.strict, events: s.events.slice(-30) },
     attention: att,
