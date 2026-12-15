@@ -228,19 +228,20 @@ document.addEventListener('pointerup', e => {
 let lastFresh = Date.now();
 // everything in config that changes what her pages show (tasks, texts, greetings, nickname…)
 const shownConfig = () => { const c = getConfig(); return JSON.stringify([paperOosOf(c), c.tasks, c.announcement, c.texts, c.cheers, c.quotes, c.goals, c.examDate, (c.users || []).map(u => [u.id, u.name, u.nickname, u.greetings, u.theme])]); };
-// New version of the app published? Fetch its files fresh, then reload by itself (never during a test or with a pop-up open).
-let buildTag = null, updating = false;
+// New version of the app published? (the deploy stamps file addresses with ?v=<commit>.) Compare the version this page
+// runs with the one the site serves now; if different, reload once (never during a test, with a pop-up open, or twice in 5 min).
+const RUNNING = (import.meta.url.match(/[?&]v=([\w-]+)/) || [])[1] || '';
+let updating = false;
 async function checkUpdate() {
-  if (updating) return;
+  if (updating || !RUNNING) return; // unversioned copy (local testing): nothing to compare
   try {
-    const r = await fetch('js/main.js', { method: 'HEAD', cache: 'no-store' });
-    const tag = r.headers.get('etag') || r.headers.get('last-modified');
-    if (!tag) return;
-    if (!buildTag) { buildTag = tag; return; }
-    if (tag === buildTag || current === 'test' || document.querySelector('.alarm-ring, .modal, .sheet') || document.activeElement?.matches?.('input, textarea')) return;
+    const html = await (await fetch(`./?check=${Date.now()}`, { cache: 'no-store' })).text();
+    const live = (html.match(/js\/main\.js\?v=([\w-]+)/) || [])[1];
+    if (!live || live === RUNNING) return;
+    if (current === 'test' || document.querySelector('.alarm-ring, .modal, .sheet') || document.activeElement?.matches?.('input, textarea')) return;
+    if (Date.now() - (+sessionStorage.getItem('neet27:reloadedAt') || 0) < 5 * 60000) return;
     updating = true;
-    const files = [...new Set(performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(u)))];
-    await Promise.all(files.map(u => fetch(u, { cache: 'reload' }).catch(() => {})));
+    sessionStorage.setItem('neet27:reloadedAt', String(Date.now()));
     location.reload();
   } catch { /* offline */ }
 }
