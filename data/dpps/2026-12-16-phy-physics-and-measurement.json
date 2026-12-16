@@ -1,0 +1,399 @@
+{
+  "id": "2026-12-16-phy-physics-and-measurement",
+  "kind": "dpp",
+  "title": "DPP · Physics · Physics and Measurement",
+  "date": "2026-12-16",
+  "subject": "Physics",
+  "chapter": "Physics and Measurement",
+  "topic": "Whole chapter",
+  "durationMinutes": 26,
+  "questions": [
+    {
+      "id": "q1",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Significant figures",
+      "difficulty": "Easy",
+      "question": "Taking into account of the significant figures, what is the value of $9.99\\,\\text{m} - 0.0099\\,\\text{m}$?",
+      "options": [
+        "$9.98\\,\\text{m}$",
+        "$9.980\\,\\text{m}$",
+        "$9.9\\,\\text{m}$",
+        "$9.9801\\,\\text{m}$"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Perform exact subtraction: $9.99 - 0.0099 = 9.9801\\,\\text{m}$.\n2. According to NCERT Class 11 Ch 2 rules for subtraction, the final result must retain as many decimal places as there are in the number with the least decimal places.\n3. Here, $9.99\\,\\text{m}$ has $2$ decimal places and $0.0099\\,\\text{m}$ has $4$ decimal places, so the answer is rounded to $2$ decimal places: $9.98\\,\\text{m}$.",
+      "type": "numerical",
+      "source": "NEET 2020",
+      "year": 2020,
+      "pyq": true
+    },
+    {
+      "id": "q2",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensions of physical quantities",
+      "difficulty": "Medium",
+      "question": "Match List-I with List-II:\nList-I:\n(a) Gravitational constant ($G$)\n(b) Gravitational potential energy\n(c) Gravitational potential\n(d) Gravitational intensity\n\nList-II:\n(i) $[L^2T^{-2}]$\n(ii) $[M^{-1}L^3T^{-2}]$\n(iii) $[LT^{-2}]$\n(iv) $[ML^2T^{-2}]$\n\nChoose the correct answer from the options given below:",
+      "options": [
+        "(a)-(ii), (b)-(i), (c)-(iv), (d)-(iii)",
+        "(a)-(ii), (b)-(iv), (c)-(i), (d)-(iii)",
+        "(a)-(ii), (b)-(iv), (c)-(iii), (d)-(i)",
+        "(a)-(iv), (b)-(ii), (c)-(i), (d)-(iii)"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. $G = \\frac{Fr^2}{m_1 m_2} \\Rightarrow \\frac{[MLT^{-2}][L^2]}{[M^2]} = [M^{-1}L^3T^{-2}]$ $\\rightarrow$ (ii).\n2. Gravitational potential energy is work/energy: $[ML^2T^{-2}]$ $\\rightarrow$ (iv).\n3. Gravitational potential = Energy per unit mass: $\\frac{[ML^2T^{-2}]}{[M]} = [L^2T^{-2}]$ $\\rightarrow$ (i).\n4. Gravitational intensity = Force per unit mass (acceleration): $[LT^{-2}]$ $\\rightarrow$ (iii).",
+      "type": "match",
+      "source": "NEET 2022",
+      "year": 2022,
+      "pyq": true
+    },
+    {
+      "id": "q3",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Errors in measurement",
+      "difficulty": "Medium",
+      "question": "A physical quantity $P$ is related to four observables $a, b, c$ and $d$ as $P = \\frac{a^3 b^2}{\\sqrt{c}\\,d}$. The percentage errors of measurement in $a, b, c$ and $d$ are $1\\%, 3\\%, 4\\%$ and $2\\%$, respectively. What is the percentage error in the quantity $P$?",
+      "options": [
+        "$13\\%$",
+        "$12\\%$",
+        "$7\\%$",
+        "$14\\%$"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Using the NCERT error propagation formula for $P = a^3 b^2 c^{-1/2} d^{-1}$:\n$\\frac{\\Delta P}{P} \\times 100 = 3\\left(\\frac{\\Delta a}{a}\\times 100\\right) + 2\\left(\\frac{\\Delta b}{b}\\times 100\\right) + \\frac{1}{2}\\left(\\frac{\\Delta c}{c}\\times 100\\right) + 1\\left(\\frac{\\Delta d}{d}\\times 100\\right)$.\n2. Substitute values: $3(1\\%) + 2(3\\%) + \\frac{1}{2}(4\\%) + 1(2\\%) = 3\\% + 6\\% + 2\\% + 2\\% = 13\\%$.\n3. Trap: Subtracting the error terms for $c$ and $d$ because they are in the denominator; maximum relative errors always add.",
+      "type": "numerical",
+      "source": "NCERT Class 11 Ch 2",
+      "pyq": false
+    },
+    {
+      "id": "q4",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensional analysis and its applications",
+      "difficulty": "Hard",
+      "question": "If energy ($E$), velocity ($V$) and time ($T$) are chosen as the fundamental quantities, the dimensional formula of surface tension will be:",
+      "options": [
+        "$[EV^{-2}T^{-1}]$",
+        "$[EV^{-1}T^{-2}]$",
+        "$[EV^{-2}T^{-2}]$",
+        "$[E^{-2}V^{-1}T^{-3}]$"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Surface tension $S = \\frac{\\text{Force}}{\\text{Length}} = \\frac{\\text{Force} \\times \\text{Length}}{\\text{Length}^2} = \\frac{\\text{Energy}}{\\text{Area}}$.\n2. Since $\\text{Length} = \\text{Velocity} \\times \\text{Time} = [VT]$, $\\text{Area} = [V^2T^2]$.\n3. Therefore, $[S] = \\frac{[E]}{[V^2T^2]} = [EV^{-2}T^{-2}]$.",
+      "type": "concept",
+      "source": "AIPMT 2015",
+      "year": 2015,
+      "pyq": true
+    },
+    {
+      "id": "q5",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Vernier calipers and screw gauge",
+      "difficulty": "Medium",
+      "question": "A screw gauge gives the following readings when used to measure the diameter of a wire:\nMain scale reading : $0\\,\\text{mm}$\nCircular scale reading : $52$ divisions\nGiven that $1\\,\\text{mm}$ on main scale corresponds to $100$ divisions on the circular scale. The diameter of the wire from the above data is:",
+      "options": [
+        "$0.52\\,\\text{cm}$",
+        "$0.026\\,\\text{cm}$",
+        "$0.26\\,\\text{cm}$",
+        "$0.052\\,\\text{cm}$"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. Least count ($\\text{LC}$) $= \\frac{\\text{Pitch}}{\\text{Number of circular scale divisions}} = \\frac{1\\,\\text{mm}}{100} = 0.01\\,\\text{mm}$.\n2. Diameter $= \\text{MSR} + (\\text{CSR} \\times \\text{LC}) = 0 + (52 \\times 0.01\\,\\text{mm}) = 0.52\\,\\text{mm}$.\n3. Convert to centimetres: $0.52\\,\\text{mm} = 0.052\\,\\text{cm}$. Trap: Choosing $0.52\\,\\text{cm}$ without converting $\\text{mm}$ to $\\text{cm}$.",
+      "type": "numerical",
+      "source": "NEET 2021",
+      "year": 2021,
+      "pyq": true
+    },
+    {
+      "id": "q6",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensional consistency",
+      "difficulty": "Easy",
+      "question": "Given below are two statements:\nStatement I: A dimensionally correct equation need not be an actually physically correct equation.\nStatement II: A dimensionally wrong equation must be physically wrong.\n\nIn the light of the above statements, choose the correct answer from the options given below:",
+      "options": [
+        "Both Statement I and Statement II are true",
+        "Both Statement I and Statement II are false",
+        "Statement I is true but Statement II is false",
+        "Statement I is false but Statement II is true"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. According to NCERT Class 11 Ch 2, dimensional consistency is a necessary condition for physical correctness, not a sufficient one.\n2. For example, $s = ut + at^2$ is dimensionally correct ($[L] = [L] + [L]$) but physically wrong because of the missing $\\frac{1}{2}$ factor, making Statement I true.\n3. Any equation with mismatched dimensions on either side cannot describe a valid physical law, making Statement II true.",
+      "type": "statements",
+      "source": "NCERT Class 11 Ch 2",
+      "pyq": false
+    },
+    {
+      "id": "q7",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Significant figures",
+      "difficulty": "Easy",
+      "question": "How many of the following measurements have $4$ significant figures?\n(a) $0.007040\\,\\text{m}$\n(b) $2.640 \\times 10^{24}\\,\\text{kg}$\n(c) $12300\\,\\text{m}$\n(d) $4.700\\,\\text{m}$\n(e) $0.2370\\,\\text{g cm}^{-3}$",
+      "options": [
+        "$2$",
+        "$3$",
+        "$4$",
+        "$5$"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. $0.007040\\,\\text{m}$: Leading zeros are insignificant; trapped zero and trailing zero after decimal are significant $\\rightarrow 4$ sig figs.\n2. $2.640 \\times 10^{24}\\,\\text{kg}$: Power of $10$ is irrelevant; trailing zero after decimal is significant $\\rightarrow 4$ sig figs.\n3. $12300\\,\\text{m}$: Trailing zeros in a whole number without a decimal point are insignificant $\\rightarrow 3$ sig figs.\n4. $4.700\\,\\text{m} \\rightarrow 4$ sig figs; $0.2370\\,\\text{g cm}^{-3} \\rightarrow 4$ sig figs.\n5. Thus, (a), (b), (d), and (e) — a total of $4$ measurements — have $4$ significant figures.",
+      "type": "multi-statement",
+      "source": "NCERT Class 11 Ch 2",
+      "pyq": false
+    },
+    {
+      "id": "q8",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Vernier calipers",
+      "difficulty": "Hard",
+      "question": "In a Vernier calipers, $(N + 1)$ divisions of vernier scale coincide with $N$ divisions of main scale. If $1\\,\\text{MSD}$ represents $0.1\\,\\text{mm}$, the Vernier constant (in $\\text{cm}$) is:",
+      "options": [
+        "$\\frac{1}{10N}$",
+        "$\\frac{1}{100(N+1)}$",
+        "$100N$",
+        "$10(N+1)$"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Given $(N + 1)\\,\\text{VSD} = N\\,\\text{MSD} \\Rightarrow 1\\,\\text{VSD} = \\frac{N}{N+1}\\,\\text{MSD}$.\n2. Vernier constant ($\\text{VC}$) $= 1\\,\\text{MSD} - 1\\,\\text{VSD} = \\left(1 - \\frac{N}{N+1}\\right)\\,\\text{MSD} = \\frac{1}{N+1}\\,\\text{MSD}$.\n3. Substitute $1\\,\\text{MSD} = 0.1\\,\\text{mm} = 0.01\\,\\text{cm} = \\frac{1}{100}\\,\\text{cm}$: $\\text{VC} = \\frac{1}{100(N+1)}\\,\\text{cm}$.",
+      "type": "concept",
+      "source": "NEET 2024",
+      "year": 2024,
+      "pyq": true
+    },
+    {
+      "id": "q9",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensions of physical quantities",
+      "difficulty": "Medium",
+      "question": "The dimensions $[ML^{-1}T^{-2}]$ correspond to which of the following exceptions—i.e., the quantity that does NOT have these dimensions?",
+      "options": [
+        "Modulus of elasticity",
+        "Energy density",
+        "Pressure",
+        "Angular momentum"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. Pressure $= \\frac{\\text{Force}}{\\text{Area}} = \\frac{[MLT^{-2}]}{[L^2]} = [ML^{-1}T^{-2}]$.\n2. Modulus of elasticity $= \\frac{\\text{Stress}}{\\text{Strain}} = [ML^{-1}T^{-2}]$ (since strain is dimensionless).\n3. Energy density $= \\frac{\\text{Energy}}{\\text{Volume}} = \\frac{[ML^2T^{-2}]}{[L^3]} = [ML^{-1}T^{-2}]$.\n4. Angular momentum $L = mvr = [M][LT^{-1}][L] = [ML^2T^{-1}]$, which is the exception.",
+      "type": "exception",
+      "source": "Practice (NEET-style)",
+      "pyq": false
+    },
+    {
+      "id": "q10",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Accuracy, precision and errors",
+      "difficulty": "Easy",
+      "question": "Given below are two statements: one is labelled as Assertion (A) and the other is labelled as Reason (R).\nAssertion (A): A measurement with higher precision is always more accurate than a measurement with lower precision.\nReason (R): Precision tells us to what resolution or limit a quantity is measured, whereas accuracy indicates how close the measured value is to the true value.\n\nIn the light of the above statements, choose the correct answer from the options given below:",
+      "options": [
+        "Both (A) and (R) are true and (R) is the correct explanation of (A)",
+        "Both (A) and (R) are true but (R) is NOT the correct explanation of (A)",
+        "(A) is true but (R) is false",
+        "(A) is false but (R) is true"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. According to NCERT Class 11 Ch 2, a high-resolution instrument (e.g., measuring length as $3.38\\,\\text{cm}$ when true length is $3.678\\,\\text{cm}$) can be very precise yet inaccurate due to systematic error.\n2. Therefore, Assertion (A) is false.\n3. Reason (R) accurately defines precision and accuracy as given in NCERT, so (R) is true.",
+      "type": "assertion-reason",
+      "source": "NCERT Class 11 Ch 2",
+      "pyq": false
+    },
+    {
+      "id": "q11",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensional analysis",
+      "difficulty": "Medium",
+      "question": "The van der Waals equation for $1\\,\\text{mole}$ of a real gas is $\\left(P + \\frac{a}{V^2}\\right)(V - b) = RT$, where $P$ is pressure, $V$ is volume, and $T$ is absolute temperature. The dimensions of $\\frac{a}{b}$ are the same as that of:",
+      "options": [
+        "Pressure",
+        "Work",
+        "Power",
+        "Force"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. By the principle of homogeneity, $\\left[\\frac{a}{V^2}\\right] = [P] \\Rightarrow [a] = [PV^2]$, and $[b] = [V]$.\n2. Dividing the two gives $\\left[\\frac{a}{b}\\right] = \\frac{[PV^2]}{[V]} = [PV]$.\n3. Since Pressure $\\times$ Volume $= \\frac{\\text{Force}}{\\text{Area}} \\times \\text{Area} \\times \\text{Length} = \\text{Force} \\times \\text{Length} = \\text{Work}$ ($[ML^2T^{-2}]$), $\\frac{a}{b}$ has the dimensions of work.",
+      "type": "concept",
+      "source": "Practice (NEET-style)",
+      "pyq": false
+    },
+    {
+      "id": "q12",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Errors in measurement",
+      "difficulty": "Hard",
+      "question": "In a simple pendulum experiment for determination of acceleration due to gravity ($g$), time taken for $20$ oscillations is measured using a stop watch of least count $1\\,\\text{s}$ and found to be $40\\,\\text{s}$. The length of the pendulum is measured using a meter scale of least count $1\\,\\text{mm}$ and found to be $100.0\\,\\text{cm}$. The maximum percentage error in the determination of $g$ is:",
+      "options": [
+        "$2.6\\%$",
+        "$5.1\\%$",
+        "$1.1\\%$",
+        "$3.5\\%$"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. From $T = 2\\pi\\sqrt{\\frac{l}{g}}$, we get $g = \\frac{4\\pi^2 l}{T^2}$.\n2. For $n$ oscillations, $T = \\frac{t}{n}$, so $\\frac{\\Delta T}{T} = \\frac{\\Delta t}{t} = \\frac{1\\,\\text{s}}{40\\,\\text{s}} = 0.025$ ($2.5\\%$). Note: Least count error applies to total measured time $t$, not $T$ directly.\n3. Percentage error in $l$: $\\frac{\\Delta l}{l} \\times 100 = \\frac{0.1\\,\\text{cm}}{100.0\\,\\text{cm}} \\times 100 = 0.1\\%$.\n4. Total percentage error in $g$: $\\frac{\\Delta g}{g}\\times 100 = \\frac{\\Delta l}{l}\\times 100 + 2\\left(\\frac{\\Delta t}{t}\\times 100\\right) = 0.1\\% + 2(2.5\\%) = 5.1\\%$.",
+      "type": "numerical",
+      "source": "NCERT Exemplar",
+      "pyq": false
+    },
+    {
+      "id": "q13",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensions of physical quantities",
+      "difficulty": "Easy",
+      "question": "Arrange the following physical quantities in increasing order of the power of length ($L$) in their dimensional formulae:\n(a) Pressure\n(b) Force\n(c) Work\n(d) Gravitational constant ($G$)",
+      "options": [
+        "(a), (b), (c), (d)",
+        "(b), (a), (c), (d)",
+        "(a), (c), (b), (d)",
+        "(d), (c), (b), (a)"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Pressure: $[ML^{-1}T^{-2}] \\rightarrow$ power of $L$ is $-1$.\n2. Force: $[ML^1T^{-2}] \\rightarrow$ power of $L$ is $+1$.\n3. Work: $[ML^2T^{-2}] \\rightarrow$ power of $L$ is $+2$.\n4. Gravitational constant $G$: $[M^{-1}L^3T^{-2}] \\rightarrow$ power of $L$ is $+3$.\n5. Increasing order of power of $L$: $-1 < 1 < 2 < 3$, which is (a), (b), (c), (d).",
+      "type": "sequence",
+      "source": "Practice (NEET-style)",
+      "pyq": false
+    },
+    {
+      "id": "q14",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Errors in measurement",
+      "difficulty": "Medium",
+      "question": "A student measures the period of oscillation of a simple pendulum in five successive trials and records the readings in a table:\n\n| Trial | $1$ | $2$ | $3$ | $4$ | $5$ |\n|---|---|---|---|---|---|\n| Period ($\\text{s}$) | $2.63$ | $2.56$ | $2.42$ | $2.71$ | $2.80$ |\n\nWhat is the mean absolute error (rounded to the appropriate decimal places as in NCERT) in the period of oscillation?",
+      "options": [
+        "$0.11\\,\\text{s}$",
+        "$0.14\\,\\text{s}$",
+        "$0.09\\,\\text{s}$",
+        "$0.54\\,\\text{s}$"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Mean period $T_{\\text{mean}} = \\frac{2.63 + 2.56 + 2.42 + 2.71 + 2.80}{5} = \\frac{13.12}{5} = 2.624\\,\\text{s} \\approx 2.62\\,\\text{s}$ (NCERT Class 11 Ch 2 Example 2.7).\n2. Absolute errors $|\\Delta T_i|$: $|2.63-2.62|=0.01$, $|2.56-2.62|=0.06$, $|2.42-2.62|=0.20$, $|2.71-2.62|=0.09$, $|2.80-2.62|=0.18$.\n3. Mean absolute error $\\Delta T_{\\text{mean}} = \\frac{0.01 + 0.06 + 0.20 + 0.09 + 0.18}{5} = \\frac{0.54}{5} = 0.108\\,\\text{s} \\approx 0.11\\,\\text{s}$.",
+      "type": "graph-table",
+      "source": "NCERT Class 11 Ch 2",
+      "pyq": false
+    },
+    {
+      "id": "q15",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Vernier calipers",
+      "difficulty": "Hard",
+      "question": "Consider a Vernier calipers diagram where the zero of the vernier scale lies to the left of the zero of the main scale when both jaws are in contact. The main scale has $1\\,\\text{mm}$ divisions, and $10$ vernier divisions equal $9$ main scale divisions. In this closed-jaw position, the $6^{\\text{th}}$ vernier scale division coincides with a main scale mark. When measuring the diameter of a cylinder, the zero of the vernier scale lies between $2.4\\,\\text{cm}$ and $2.5\\,\\text{cm}$, and the $4^{\\text{th}}$ vernier division coincides with a main scale division. The true diameter of the cylinder is:",
+      "options": [
+        "$2.40\\,\\text{cm}$",
+        "$2.48\\,\\text{cm}$",
+        "$2.38\\,\\text{cm}$",
+        "$2.50\\,\\text{cm}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Least count $\\text{LC} = 1\\,\\text{MSD} - 1\\,\\text{VSD} = 0.1\\,\\text{cm} - 0.09\\,\\text{cm} = 0.01\\,\\text{cm}$.\n2. Since the vernier zero is to the left of the main scale zero, there is a negative zero error.\n3. Negative zero error $= -(10 - 6) \\times \\text{LC} = -4 \\times 0.01\\,\\text{cm} = -0.04\\,\\text{cm}$.\n4. Observed reading $= \\text{MSR} + (\\text{VSR} \\times \\text{LC}) = 2.4\\,\\text{cm} + (4 \\times 0.01\\,\\text{cm}) = 2.44\\,\\text{cm}$.\n5. True diameter $= \\text{Observed reading} - (\\text{Zero error}) = 2.44 - (-0.04) = 2.48\\,\\text{cm}$. Trap: Taking negative zero error directly as $-6 \\times \\text{LC}$ instead of $-(N - n)\\times \\text{LC}$.",
+      "type": "diagram",
+      "source": "Practice (NEET-style)",
+      "pyq": false
+    },
+    {
+      "id": "q16",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensions of physical quantities",
+      "difficulty": "Easy",
+      "question": "The dimensions of $\\frac{1}{\\sqrt{\\mu_0 \\varepsilon_0}}$, where $\\mu_0$ is permeability of free space and $\\varepsilon_0$ is permittivity of free space, are:",
+      "options": [
+        "$[LT^{-1}]$",
+        "$[L^2T^{-2}]$",
+        "$[L^{-1}T]$",
+        "$[M^0L^0T^0]$"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. In vacuum, the speed of electromagnetic waves is given by $c = \\frac{1}{\\sqrt{\\mu_0 \\varepsilon_0}}$.\n2. Therefore, $\\frac{1}{\\sqrt{\\mu_0 \\varepsilon_0}}$ has the dimensions of speed/velocity, which is $[LT^{-1}]$.\n3. Trap: Confusing $\\frac{1}{\\sqrt{\\mu_0 \\varepsilon_0}}$ with $\\frac{1}{\\mu_0 \\varepsilon_0}$ (which has dimensions $[L^2T^{-2}]$).",
+      "type": "ncert-line",
+      "source": "NCERT Class 11 Ch 2",
+      "pyq": false
+    },
+    {
+      "id": "q17",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensional analysis and its applications",
+      "difficulty": "Hard",
+      "question": "A small steel ball of radius $r$ is allowed to fall under gravity through a column of a viscous liquid of coefficient of viscosity $\\eta$. After some time, the velocity of the ball attains a constant value known as terminal velocity $v_T$. If $v_T$ depends upon the mass of the ball $m$, acceleration due to gravity $g$, coefficient of viscosity $\\eta$, and radius $r$, which of the following relations is dimensionally correct?",
+      "options": [
+        "$v_T \\propto \\frac{mg}{\\eta r}$",
+        "$v_T \\propto \\frac{\\eta r}{mg}$",
+        "$v_T \\propto \\frac{mgr}{\\eta}$",
+        "$v_T \\propto \\frac{mg}{\\eta r^2}$"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Let $v_T = k\\,m^a g^b \\eta^c r^d$. Writing dimensions: $[LT^{-1}] = [M]^a [LT^{-2}]^b [ML^{-1}T^{-1}]^c [L]^d$.\n2. Equating powers: for $M$: $a + c = 0 \\Rightarrow c = -a$; for $T$: $-2b - c = -1$; for $L$: $b - c + d = 1$.\n3. Since weight $mg$ acts as a single driving force ($a = b = 1$), we get $c = -1$.\n4. Substituting $b = 1, c = -1$ into $b - c + d = 1$: $1 - (-1) + d = 1 \\Rightarrow d = -1$.\n5. Thus, $v_T \\propto m^1 g^1 \\eta^{-1} r^{-1} = \\frac{mg}{\\eta r}$ (Stokes' law).",
+      "type": "case-based",
+      "source": "NCERT Class 11 Ch 2",
+      "pyq": false
+    },
+    {
+      "id": "q18",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Dimensions of physical quantities",
+      "difficulty": "Medium",
+      "question": "If force $[F]$, acceleration $[A]$ and time $[T]$ are chosen as the fundamental physical quantities, find the dimensions of energy:",
+      "options": [
+        "$[F][A][T]$",
+        "$[F][A][T^2]$",
+        "$[F][A][T^{-1}]$",
+        "$[F][A^{-1}][T]$"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Energy $= \\text{Force} \\times \\text{Displacement}$.\n2. For constant acceleration starting from rest, displacement has dimensions of $\\text{acceleration} \\times (\\text{time})^2 = [A][T^2]$.\n3. Therefore, $[\\text{Energy}] = [F][A][T^2]$.",
+      "type": "concept",
+      "source": "NEET 2021",
+      "year": 2021,
+      "pyq": true
+    },
+    {
+      "id": "q19",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Errors in measurement",
+      "difficulty": "Medium",
+      "question": "The errors in the measurement which arise due to unpredictable fluctuations in temperature and voltage supply are:",
+      "options": [
+        "Personal errors",
+        "Least count errors",
+        "Random errors",
+        "Instrumental errors"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Direct NCERT Class 11 Ch 2 definition: Random errors are those errors which occur irregularly and hence are random with respect to sign and size.\n2. They arise due to random and unpredictable fluctuations in experimental conditions (e.g., unpredictable fluctuations in temperature, voltage supply, mechanical vibrations of experimental set-ups, etc.).",
+      "type": "ncert-line",
+      "source": "NEET 2023",
+      "year": 2023,
+      "pyq": true
+    },
+    {
+      "id": "q20",
+      "subject": "Physics",
+      "chapter": "Physics and Measurement",
+      "topic": "Units and dimensions",
+      "difficulty": "Easy",
+      "question": "Which of the following pairs of physical quantities does NOT have the same dimensional formula?",
+      "options": [
+        "Work and torque",
+        "Angular momentum and Planck's constant",
+        "Tension and surface tension",
+        "Impulse and linear momentum"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Work and torque both have dimensions $[ML^2T^{-2}]$.\n2. Angular momentum ($mvr$) and Planck's constant ($E/\\nu$) both have dimensions $[ML^2T^{-1}]$.\n3. Impulse ($F\\Delta t$) and linear momentum ($mv$) both have dimensions $[MLT^{-1}]$.\n4. Tension is a force ($[MLT^{-2}]$), whereas surface tension is force per unit length ($[MT^{-2}]$), so they do NOT have the same dimensions.",
+      "type": "exception",
+      "source": "Practice (NEET-style)",
+      "pyq": false
+    }
+  ]
+}
