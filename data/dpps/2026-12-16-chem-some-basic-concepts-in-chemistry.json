@@ -1,0 +1,301 @@
+{
+  "id": "2026-12-16-chem-some-basic-concepts-in-chemistry",
+  "kind": "dpp",
+  "title": "DPP · Chemistry · Some Basic Concepts in Chemistry",
+  "date": "2026-12-16",
+  "subject": "Chemistry",
+  "chapter": "Some Basic Concepts in Chemistry",
+  "topic": "Whole chapter",
+  "durationMinutes": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Mole concept and molar masses",
+      "difficulty": "Easy",
+      "question": "The number of molecules present in $11.2\\,\\text{L}$ of $\\ce{CO2}$ gas at STP ($273.15\\,\\text{K}$, $1\\,\\text{bar}$) is approximately:",
+      "options": [
+        "$6.022 \\times 10^{23}$",
+        "$3.011 \\times 10^{23}$",
+        "$1.505 \\times 10^{23}$",
+        "$1.204 \\times 10^{24}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. At STP ($273.15\\,\\text{K}$, $1\\,\\text{bar}$), molar volume of an ideal gas is $22.7\\,\\text{L}$ (or $22.4\\,\\text{L}$ at $1\\,\\text{atm}$), so $11.2\\,\\text{L}$ corresponds to approximately $0.5\\,\\text{mol}$.\n2. Number of molecules $= 0.5 \\times 6.022 \\times 10^{23} = 3.011 \\times 10^{23}$.\n3. Trap: Multiplying $0.5$ by $3$ atoms per molecule—the question asks for molecules, not atoms.",
+      "type": "numerical",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q2",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Limiting reagent and stoichiometry",
+      "difficulty": "Medium",
+      "question": "The right option for the mass of $\\ce{CO2}$ produced by heating $20\\,\\text{g}$ of $20\\%$ pure limestone is (Atomic mass of $\\text{Ca} = 40$):\n$$\\ce{CaCO3(s) ->[1200\\,K] CaO(s) + CO2(g)}$$",
+      "options": [
+        "$1.76\\,\\text{g}$",
+        "$2.64\\,\\text{g}$",
+        "$1.32\\,\\text{g}$",
+        "$1.12\\,\\text{g}$"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Mass of pure $\\ce{CaCO3}$ in $20\\,\\text{g}$ of $20\\%$ pure limestone $= 20 \\times \\frac{20}{100} = 4\\,\\text{g}$.\n2. Molar mass of $\\ce{CaCO3} = 40 + 12 + 48 = 100\\,\\text{g mol}^{-1}$, so moles of $\\ce{CaCO3} = \\frac{4}{100} = 0.04\\,\\text{mol}$.\n3. From stoichiometry, $1\\,\\text{mol}$ $\\ce{CaCO3}$ yields $1\\,\\text{mol}$ $\\ce{CO2}$ ($44\\,\\text{g mol}^{-1}$), so mass of $\\ce{CO2} = 0.04 \\times 44 = 1.76\\,\\text{g}$.",
+      "type": "numerical",
+      "source": "NEET 2023",
+      "year": 2023,
+      "pyq": true
+    },
+    {
+      "id": "q3",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Laws of chemical combinations",
+      "difficulty": "Easy",
+      "question": "Match List-I with List-II:\nList-I (Law):\n(a) Law of Conservation of Mass\n(b) Law of Definite Proportions\n(c) Law of Multiple Proportions\n(d) Avogadro's Law\n\nList-II (Scientist):\n(i) Joseph Proust\n(ii) Antoine Lavoisier\n(iii) Amedeo Avogadro\n(iv) John Dalton\n\nChoose the correct answer from the options given below:",
+      "options": [
+        "(a)-(ii), (b)-(i), (c)-(iv), (d)-(iii)",
+        "(a)-(i), (b)-(ii), (c)-(iv), (d)-(iii)",
+        "(a)-(ii), (b)-(iv), (c)-(i), (d)-(iii)",
+        "(a)-(iv), (b)-(i), (c)-(ii), (d)-(iii)"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Law of Conservation of Mass was proposed by Antoine Lavoisier in 1789 $\\rightarrow$ (ii).\n2. Law of Definite Proportions was given by Joseph Proust $\\rightarrow$ (i).\n3. Law of Multiple Proportions was proposed by John Dalton in 1803 $\\rightarrow$ (iv).\n4. Avogadro's Law was proposed by Amedeo Avogadro in 1811 $\\rightarrow$ (iii) (NCERT Class 11 Ch 1).",
+      "type": "match",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q4",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Mole concept and molar masses",
+      "difficulty": "Medium",
+      "question": "$1\\,\\text{gram}$ of sodium hydroxide was treated with $25\\,\\text{mL}$ of $0.75\\,\\text{M}$ $\\ce{HCl}$ solution, the mass of sodium hydroxide left unreacted is equal to:",
+      "options": [
+        "$750\\,\\text{mg}$",
+        "$250\\,\\text{mg}$",
+        "$\\text{Zero}\\,\\text{mg}$",
+        "$200\\,\\text{mg}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Initial moles of $\\ce{NaOH} = \\frac{1\\,\\text{g}}{40\\,\\text{g mol}^{-1}} = 0.025\\,\\text{mol}$ ($25\\,\\text{mmol}$).\n2. Initial moles of $\\ce{HCl} = 0.75\\,\\text{M} \\times 25\\,\\text{mL} = 18.75\\,\\text{mmol} = 0.01875\\,\\text{mol}$.\n3. Since $\\ce{NaOH + HCl -> NaCl + H2O}$ reacts in a $1:1$ molar ratio, unreacted $\\ce{NaOH} = 0.025 - 0.01875 = 0.00625\\,\\text{mol}$.\n4. Mass of unreacted $\\ce{NaOH} = 0.00625 \\times 40 = 0.25\\,\\text{g} = 250\\,\\text{mg}$.",
+      "type": "numerical",
+      "source": "NEET 2024",
+      "year": 2024,
+      "pyq": true
+    },
+    {
+      "id": "q5",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Dalton's atomic theory",
+      "difficulty": "Easy",
+      "question": "Which of the following is NOT a postulate of Dalton's atomic theory as described in NCERT?",
+      "options": [
+        "Matter consists of indivisible atoms.",
+        "All atoms of a given element have identical properties, including identical mass.",
+        "Compounds are formed when atoms of different elements combine in a fixed ratio.",
+        "Atoms of the same element can have different atomic masses (isotopes)."
+      ],
+      "correctIndex": 3,
+      "explanation": "1. According to NCERT Class 11 Ch 1, Dalton's atomic theory stated that all atoms of a given element have identical mass and identical properties.\n2. The existence of isotopes (atoms of the same element with different masses) was discovered later and could not be explained by Dalton's original postulates, making option D the exception.",
+      "type": "exception",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q6",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Concentration terms",
+      "difficulty": "Hard",
+      "question": "The density of a $2\\,\\text{M}$ aqueous solution of $\\ce{NaOH}$ is $1.28\\,\\text{g cm}^{-3}$. The molality of the solution is [Given that molecular mass of $\\ce{NaOH} = 40\\,\\text{g mol}^{-1}$]:",
+      "options": [
+        "$1.20\\,\\text{m}$",
+        "$1.56\\,\\text{m}$",
+        "$1.67\\,\\text{m}$",
+        "$1.32\\,\\text{m}$"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Consider $1\\,\\text{L}$ ($1000\\,\\text{cm}^3$) of $2\\,\\text{M}$ $\\ce{NaOH}$ solution: moles of solute $\\ce{NaOH} = 2\\,\\text{mol}$.\n2. Mass of solute $= 2 \\times 40 = 80\\,\\text{g}$.\n3. Mass of $1000\\,\\text{cm}^3$ solution $= \\text{Volume} \\times \\text{Density} = 1000 \\times 1.28 = 1280\\,\\text{g}$.\n4. Mass of solvent (water) $= 1280 - 80 = 1200\\,\\text{g} = 1.2\\,\\text{kg}$.\n5. Molality $m = \\frac{\\text{moles of solute}}{\\text{mass of solvent in kg}} = \\frac{2}{1.2} = 1.67\\,\\text{m}$.",
+      "type": "numerical",
+      "source": "NEET 2019 (Odisha)",
+      "year": 2019,
+      "pyq": true
+    },
+    {
+      "id": "q7",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Uncertainty in measurement",
+      "difficulty": "Easy",
+      "question": "Given below are two statements: one is labelled as Assertion (A) and the other is labelled as Reason (R).\nAssertion (A): In scientific notation, $0.00016$ is written as $1.6 \\times 10^{-4}$ and has $2$ significant figures.\nReason (R): Zeros preceding to first non-zero digit are not significant; such zero indicates the position of decimal point.\n\nIn the light of the above statements, choose the correct answer from the options given below:",
+      "options": [
+        "Both (A) and (R) are true and (R) is the correct explanation of (A)",
+        "Both (A) and (R) are true but (R) is NOT the correct explanation of (A)",
+        "(A) is true but (R) is false",
+        "(A) is false but (R) is true"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Converting $0.00016$ into $N \\times 10^n$ form shifts the decimal $4$ places to the right, giving $1.6 \\times 10^{-4}$ with $2$ significant figures.\n2. Per NCERT Class 11 Ch 1 rules, leading zeros before the first non-zero digit only locate the decimal point and are never significant, directly explaining Assertion (A).",
+      "type": "assertion-reason",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q8",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Stoichiometry and percentage composition",
+      "difficulty": "Medium",
+      "question": "A hydrocarbon contains $85.7\\%$ carbon and $14.3\\%$ hydrogen by mass. If $42\\,\\text{mg}$ of this hydrocarbon occupies $22.4\\,\\text{mL}$ at STP ($1\\,\\text{atm}, 273\\,\\text{K}$), what is its molecular formula?",
+      "options": [
+        "$\\ce{C2H4}$",
+        "$\\ce{C3H6}$",
+        "$\\ce{C4H8}$",
+        "$\\ce{CH2}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Empirical formula calculation: $\\text{C} : \\text{H} = \\frac{85.7}{12} : \\frac{14.3}{1} = 7.14 : 14.3 = 1 : 2 \\Rightarrow \\text{Empirical formula} = \\ce{CH2}$ (Empirical formula mass $= 14\\,\\text{g mol}^{-1}$).\n2. Molar mass from gas volume: $22.4\\,\\text{mL}$ has mass $42\\,\\text{mg}$, so $22400\\,\\text{mL}$ ($22.4\\,\\text{L}$) has mass $= 42\\,\\text{g mol}^{-1}$.\n3. $n = \\frac{\\text{Molar mass}}{\\text{Empirical formula mass}} = \\frac{42}{14} = 3 \\Rightarrow \\text{Molecular formula} = (\\ce{CH2})_3 = \\ce{C3H6}$.",
+      "type": "case-based",
+      "source": "Practice (NEET-style)",
+      "pyq": false
+    },
+    {
+      "id": "q9",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Atomic and molecular masses",
+      "difficulty": "Medium",
+      "question": "Naturally occurring boron consists of two isotopes $^{10}\\text{B}$ and $^{11}\\text{B}$ whose isotopic masses and fractional abundances are summarized below:\n\n| Isotope | Isotopic Mass ($\\text{u}$) | Relative Abundance ($\\%$) |\n|---|---|---|\n| $^{10}\\text{B}$ | $10.01$ | $20.0$ |\n| $^{11}\\text{B}$ | $11.01$ | $80.0$ |\n\nWhat is the average atomic mass of boron from this data?",
+      "options": [
+        "$10.51\\,\\text{u}$",
+        "$10.21\\,\\text{u}$",
+        "$10.81\\,\\text{u}$",
+        "$10.91\\,\\text{u}$"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Average atomic mass $= \\sum (\\text{fractional abundance}_i \\times \\text{isotopic mass}_i)$ (NCERT Class 11 Ch 1).\n2. Average atomic mass $= (0.20 \\times 10.01) + (0.80 \\times 11.01) = 2.002 + 8.808 = 10.81\\,\\text{u}$.\n3. Trap: Taking the simple arithmetic mean $\\frac{10.01 + 11.01}{2} = 10.51\\,\\text{u}$ without weighting by abundance.",
+      "type": "graph-table",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q10",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Limiting reagent and stoichiometry",
+      "difficulty": "Hard",
+      "question": "A mixture of $2.3\\,\\text{g}$ formic acid and $4.5\\,\\text{g}$ oxalic acid is treated with conc. $\\ce{H2SO4}$. The evolved gaseous mixture is passed through $\\ce{KOH}$ pellets. Weight (in $\\text{g}$) of the remaining product at STP will be:\n$$\\ce{HCOOH ->[Conc.\\,H2SO4] CO(g) + H2O(l)}$$\n$$\\ce{H2C2O4 ->[Conc.\\,H2SO4] CO(g) + CO2(g) + H2O(l)}$$",
+      "options": [
+        "$1.4$",
+        "$3.0$",
+        "$2.8$",
+        "$4.4$"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Moles of $\\ce{HCOOH} = \\frac{2.3}{46} = 0.05\\,\\text{mol}$, producing $0.05\\,\\text{mol}$ $\\ce{CO}$ (water is absorbed by conc. $\\ce{H2SO4}$).\n2. Moles of $\\ce{H2C2O4} = \\frac{4.5}{90} = 0.05\\,\\text{mol}$, producing $0.05\\,\\text{mol}$ $\\ce{CO}$ and $0.05\\,\\text{mol}$ $\\ce{CO2}$.\n3. When passed through $\\ce{KOH}$ pellets, $\\ce{CO2}$ is completely absorbed, leaving only $\\ce{CO}$ gas.\n4. Total moles of remaining $\\ce{CO} = 0.05 + 0.05 = 0.10\\,\\text{mol}$, so mass $= 0.10 \\times 28 = 2.8\\,\\text{g}$.",
+      "type": "concept",
+      "source": "NEET 2018",
+      "year": 2018,
+      "pyq": true
+    },
+    {
+      "id": "q11",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Mole concept and molar masses",
+      "difficulty": "Easy",
+      "question": "Arrange the following in increasing order of mass:\n(a) $1\\,\\text{atom}$ of oxygen\n(b) $1\\,\\text{atom}$ of nitrogen\n(c) $1 \\times 10^{-10}\\,\\text{mole}$ of oxygen gas ($\\ce{O2}$)\n(d) $1 \\times 10^{-10}\\,\\text{mole}$ of copper ($\\text{Cu} = 63.5$)",
+      "options": [
+        "(b) < (a) < (c) < (d)",
+        "(a) < (b) < (c) < (d)",
+        "(b) < (a) < (d) < (c)",
+        "(c) < (d) < (b) < (a)"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. (b) Mass of $1\\,\\text{atom}$ of $\\text{N} = \\frac{14}{6.022 \\times 10^{23}} \\approx 2.32 \\times 10^{-23}\\,\\text{g}$.\n2. (a) Mass of $1\\,\\text{atom}$ of $\\text{O} = \\frac{16}{6.022 \\times 10^{23}} \\approx 2.66 \\times 10^{-23}\\,\\text{g}$.\n3. (c) Mass of $10^{-10}\\,\\text{mol}$ $\\ce{O2} = 10^{-10} \\times 32 = 3.2 \\times 10^{-9}\\,\\text{g}$.\n4. (d) Mass of $10^{-10}\\,\\text{mol}$ $\\text{Cu} = 10^{-10} \\times 63.5 = 6.35 \\times 10^{-9}\\,\\text{g}$.\n5. Increasing order: (b) < (a) < (c) < (d) (NCERT Class 11 Ch 1 Exercise 1.24).",
+      "type": "sequence",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q12",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Concentration terms",
+      "difficulty": "Medium",
+      "question": "Consider the following statements regarding solution concentration terms:\n(a) The sum of mole fractions of all components in a solution is always equal to unity.\n(b) Mass percent of a solute changes when the temperature of the solution is raised from $25\\,^\\circ\\text{C}$ to $60\\,^\\circ\\text{C}$.\n(c) Parts per million ($\\text{ppm}$) is convenient for expressing concentration of trace pollutants in water or atmosphere.\n(d) On diluting a solution from volume $V_1$ to $V_2$, the number of moles of solute remains conserved ($M_1V_1 = M_2V_2$).\n\nHow many of the above statements are correct?",
+      "options": [
+        "$1$",
+        "$2$",
+        "$3$",
+        "$4$"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Statement (a) is true: $\\sum x_i = 1$.\n2. Statement (b) is false: Mass percent depends only on masses, which are independent of temperature.\n3. Statement (c) is true: $\\text{ppm}$ is standard for trace concentrations (NCERT Class 11 Ch 1).\n4. Statement (d) is true: Dilution adds solvent without changing solute moles, so $M_1V_1 = M_2V_2$.\n5. Thus, $3$ statements ((a), (c), and (d)) are correct.",
+      "type": "multi-statement",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q13",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Stoichiometry and reactions in solutions",
+      "difficulty": "Hard",
+      "question": "What volume of $0.1\\,\\text{M}$ $\\ce{KMnO4}$ solution is required to completely oxidize $100\\,\\text{mL}$ of $0.5\\,\\text{M}$ $\\ce{FeC2O4}$ (ferrous oxalate) solution in acidic medium?\n$$\\ce{3MnO4- + 5FeC2O4 + 24H+ -> 3Mn^{2+} + 5Fe^{3+} + 10CO2 + 12H2O}$$",
+      "options": [
+        "$100\\,\\text{mL}$",
+        "$200\\,\\text{mL}$",
+        "$300\\,\\text{mL}$",
+        "$500\\,\\text{mL}$"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Millimoles of $\\ce{FeC2O4} = M \\times V(\\text{mL}) = 0.5 \\times 100 = 50\\,\\text{mmol}$.\n2. From the balanced equation, $5\\,\\text{mol}$ $\\ce{FeC2O4}$ reacts with $3\\,\\text{mol}$ $\\ce{MnO4-}$.\n3. Therefore, millimoles of $\\ce{KMnO4}$ required $= \\frac{3}{5} \\times 50 = 30\\,\\text{mmol}$.\n4. Volume of $0.1\\,\\text{M}$ $\\ce{KMnO4} = \\frac{30\\,\\text{mmol}}{0.1\\,\\text{M}} = 300\\,\\text{mL}$.\n5. Trap: Taking $n$-factor of $\\ce{FeC2O4}$ as $1$ or $2$ instead of $3$ (both $\\ce{Fe^{2+} -> Fe^{3+}}$ and $\\ce{C2O4^{2-} -> 2CO2}$ get oxidized).",
+      "type": "numerical",
+      "source": "Practice (NEET-style)",
+      "pyq": false
+    },
+    {
+      "id": "q14",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Mole concept and molar masses",
+      "difficulty": "Medium",
+      "question": "Given below are two statements:\nStatement I: Both $12\\,\\text{g}$ of carbon ($^{12}\\text{C}$) and $32\\,\\text{g}$ of oxygen gas ($\\ce{O2}$) contain $6.022 \\times 10^{23}$ atoms.\nStatement II: One mole of any substance always contains $6.02214076 \\times 10^{23}$ elementary entities.\n\nIn the light of the above statements, choose the correct answer from the options given below:",
+      "options": [
+        "Both Statement I and Statement II are true",
+        "Both Statement I and Statement II are false",
+        "Statement I is true but Statement II is false",
+        "Statement I is false but Statement II is true"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. $12\\,\\text{g}$ of $^{12}\\text{C}$ is $1\\,\\text{mol}$ of $\\text{C}$ atoms ($N_A$ atoms), whereas $32\\,\\text{g}$ of $\\ce{O2}$ is $1\\,\\text{mol}$ of $\\ce{O2}$ molecules, which contains $2N_A$ oxygen atoms $\\rightarrow$ Statement I is false.\n2. By the revised SI definition in NCERT Class 11 Ch 1, one mole contains exactly $6.02214076 \\times 10^{23}$ elementary entities $\\rightarrow$ Statement II is true.",
+      "type": "statements",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q15",
+      "subject": "Chemistry",
+      "chapter": "Some Basic Concepts in Chemistry",
+      "topic": "Limiting reagent and stoichiometry",
+      "difficulty": "Hard",
+      "question": "A $10.24\\,\\text{g}$ sample of a mixture of $\\ce{CaCO3}$ and $\\ce{Na2CO3}$ is treated with excess dilute $\\ce{HCl}$ to produce $2.24\\,\\text{L}$ of $\\ce{CO2}$ gas at STP ($1\\,\\text{atm}, 273\\,\\text{K}$). What is the mass of $\\ce{CaCO3}$ in the original mixture? (Molar masses: $\\ce{CaCO3} = 100\\,\\text{g mol}^{-1}$, $\\ce{Na2CO3} = 106\\,\\text{g mol}^{-1}$)",
+      "options": [
+        "$5.00\\,\\text{g}$",
+        "$6.00\\,\\text{g}$",
+        "$4.24\\,\\text{g}$",
+        "$5.30\\,\\text{g}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Total moles of $\\ce{CO2}$ evolved $= \\frac{2.24\\,\\text{L}}{22.4\\,\\text{L mol}^{-1}} = 0.10\\,\\text{mol}$.\n2. Both $\\ce{CaCO3 + 2HCl -> CaCl2 + H2O + CO2}$ and $\\ce{Na2CO3 + 2HCl -> 2NaCl + H2O + CO2}$ produce $1\\,\\text{mol}$ $\\ce{CO2}$ per mole of carbonate.\n3. Let mass of $\\ce{CaCO3} = x\\,\\text{g}$, so mass of $\\ce{Na2CO3} = (10.24 - x)\\,\\text{g}$.\n4. Total moles of carbonate $= \\frac{x}{100} + \\frac{10.24 - x}{106} = 0.10$.\n5. Solving: $106x + 1024 - 100x = 1060 \\Rightarrow 6x = 36 \\Rightarrow x = 6.00\\,\\text{g}$ (leaving $4.24\\,\\text{g}$ of $\\ce{Na2CO3}$).",
+      "type": "numerical",
+      "source": "Practice (NEET-style)",
+      "pyq": false
+    }
+  ]
+}
