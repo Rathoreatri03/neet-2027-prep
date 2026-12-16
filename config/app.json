@@ -136,6 +136,16 @@
           "text": "Read NCERT Biology Class 11 Ch 1 (The Living World), first section"
         }
       ]
+    },
+    "2026-12-16": {
+      "title": "Plan for 16 Dec 2026",
+      "message": "You can do it, {nick}! 💜",
+      "items": [
+        {
+          "type": "dpp",
+          "id": "2026-12-16-phy-physics-and-measurement"
+        }
+      ]
     }
   },
   "sync": {
