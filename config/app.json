@@ -145,10 +145,6 @@
         {
           "type": "dpp",
           "id": "2026-12-16-phy-physics-and-measurement"
-        },
-        {
-          "type": "dpp",
-          "id": "2026-12-16-bio-the-living-world"
         }
       ]
     }
@@ -164,7 +160,8 @@
   "papers": {
     "2026-12-15-phy-ch1-t1": {
       "only": [
-        "sonali"
+        "sonali",
+        "test"
       ]
     },
     "2026-12-16-phy-physics-and-measurement": {
