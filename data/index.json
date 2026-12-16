@@ -1,7 +1,29 @@
 {
-  "generatedAt": "2026-12-15",
-  "total": 3,
+  "generatedAt": "2026-12-16",
+  "total": 4,
   "dpps": [
+    {
+      "id": "2026-12-16-phy-physics-and-measurement",
+      "kind": "dpp",
+      "title": "DPP · Physics · Physics and Measurement",
+      "date": "2026-12-16",
+      "subject": "Physics",
+      "subjects": [
+        "Physics"
+      ],
+      "chapter": "Physics and Measurement",
+      "chapters": [
+        "Physics and Measurement"
+      ],
+      "topic": "Whole chapter",
+      "questionCount": 20,
+      "durationMinutes": 26,
+      "difficulty": {
+        "Easy": 7,
+        "Medium": 8,
+        "Hard": 5
+      }
+    },
     {
       "id": "2026-12-15-bio-ch1-t1",
       "kind": "dpp",
