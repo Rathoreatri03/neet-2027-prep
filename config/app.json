@@ -43,7 +43,19 @@
       "hash": "f5492f6bf40f42a3693c3567e64272ecf3f7b6172c427bd119b17a32dda46e00",
       "nickname": "Radhe",
       "theme": "mint",
-      "resetAt": 1797319337535
+      "resetAt": 1797319337535,
+      "greetings": [
+        "Hey {nick}! Ready to crush today? 💪"
+      ],
+      "angry": [
+        "Your medical seat won't wait for \"tomorrow\", {nick}. Do today's DPP now. 😠",
+        "{nick}, one empty day becomes two very fast. Break it today. 🔥",
+        "We're not angry, {nick}… OK, we are a little. 😠 Today's DPP. Right now.",
+        "Missed day, {nick}. NEET 2027 is coming whether you practise or not. Start now. ⏰",
+        "{nick}, a doctor doesn't skip rounds. You skipped a day. Make it up today. 😤",
+        "{nick}, yesterday was empty. NEET won't wait. Do today's DPP now. 😠",
+        "No DPP yesterday, {nick}? Every skipped day is marks you hand to someone else. 😠"
+      ]
     },
     {
       "id": "test",
@@ -140,15 +152,5 @@
         "sonali"
       ]
     }
-  },
-  "notes": {
-    "sonali": [
-      {
-        "id": "n_mxp3w4tr_mh3z",
-        "at": 1797363619695,
-        "text": "⏰ Study time, {nick}! Open today's DPP and start now.",
-        "alarm": true
-      }
-    ]
   }
 }
