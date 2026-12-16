@@ -65,7 +65,8 @@
       "hash": "9cd27159ccc76dbd93349264461ee4d2776234d238d3862507cd116d4ccd8cf9",
       "nickname": "Tester",
       "theme": "mint",
-      "resetAt": 1797339351900
+      "resetAt": 1797339351900,
+      "allPapers": false
     },
     {
       "id": "admin",
@@ -144,10 +145,6 @@
         {
           "type": "dpp",
           "id": "2026-12-16-phy-physics-and-measurement"
-        },
-        {
-          "type": "dpp",
-          "id": "2026-12-16-chem-some-basic-concepts-in-chemistry"
         }
       ]
     }
@@ -164,6 +161,28 @@
     "2026-12-15-phy-ch1-t1": {
       "only": [
         "sonali"
+      ]
+    },
+    "2026-12-16-phy-physics-and-measurement": {
+      "only": [
+        "sonali"
+      ]
+    },
+    "2026-12-16-chem-some-basic-concepts-in-chemistry": {
+      "only": [
+        "sonali"
+      ]
+    },
+    "2026-12-15-bio-ch1-t1": {
+      "only": [
+        "sonali",
+        "test"
+      ]
+    },
+    "2026-12-15-chem-ch1-t1": {
+      "only": [
+        "sonali",
+        "test"
       ]
     }
   }
