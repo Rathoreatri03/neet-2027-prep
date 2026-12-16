@@ -1,7 +1,29 @@
 {
   "generatedAt": "2026-12-16",
-  "total": 4,
+  "total": 5,
   "dpps": [
+    {
+      "id": "2026-12-16-chem-some-basic-concepts-in-chemistry",
+      "kind": "dpp",
+      "title": "DPP · Chemistry · Some Basic Concepts in Chemistry",
+      "date": "2026-12-16",
+      "subject": "Chemistry",
+      "subjects": [
+        "Chemistry"
+      ],
+      "chapter": "Some Basic Concepts in Chemistry",
+      "chapters": [
+        "Some Basic Concepts in Chemistry"
+      ],
+      "topic": "Whole chapter",
+      "questionCount": 15,
+      "durationMinutes": 20,
+      "difficulty": {
+        "Easy": 5,
+        "Medium": 6,
+        "Hard": 4
+      }
+    },
     {
       "id": "2026-12-16-phy-physics-and-measurement",
       "kind": "dpp",
