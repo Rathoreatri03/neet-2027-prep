@@ -1,0 +1,302 @@
+{
+  "id": "2026-12-16-bio-the-living-world",
+  "kind": "dpp",
+  "title": "DPP · Biology · The Living World",
+  "date": "2026-12-16",
+  "subject": "Biology",
+  "chapter": "The Living World",
+  "topic": "Whole chapter",
+  "durationMinutes": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Binomial nomenclature",
+      "difficulty": "Easy",
+      "question": "Select the correctly written scientific name of Mango which was first described by Carolus Linnaeus:",
+      "options": [
+        "Mangifera Indica",
+        "Mangifera indica Car. Linn.",
+        "Mangifera indica Linn.",
+        "Mangifera indica"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. According to ICBN rules cited in NCERT Class 11 Ch 1, the generic name starts with a capital letter ('Mangifera') and the specific epithet starts with a small letter ('indica').\n2. Both words are italicized when printed.\n3. The abbreviated name of the author who first described the species appears at the end in Roman script ('Linn.'), making 'Mangifera indica Linn.' the exact NCERT-endorsed format.",
+      "type": "ncert-line",
+      "source": "NEET 2019",
+      "year": 2019,
+      "pyq": true
+    },
+    {
+      "id": "q2",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomic categories",
+      "difficulty": "Medium",
+      "question": "In the taxonomic categories which hierarchial arrangement in ascending order is correct in case of animals?",
+      "options": [
+        "Kingdom, Phylum, Class, Order, Family, Genus, Species",
+        "Kingdom, Class, Phylum, Family, Order, Genus, Species",
+        "Kingdom, Order, Class, Phylum, Family, Genus, Species",
+        "Kingdom, Order, Phylum, Class, Family, Genus, Species"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Note: In the official NEET 2022 paper, the question used the phrase 'hierarchial arrangement' and the official NTA answer key listed 'Kingdom, Phylum, Class, Order, Family, Genus, Species' (descending from highest to lowest rank).\n2. For animals, the category 'Phylum' is used instead of 'Division' (which is used for plants).\n3. Trap: Confusing the placement of Order and Class, or substituting Division for Phylum.",
+      "type": "sequence",
+      "source": "NEET 2022",
+      "year": 2022,
+      "pyq": true
+    },
+    {
+      "id": "q3",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomic categories",
+      "difficulty": "Medium",
+      "question": "Match List-I with List-II:\nList-I:\n(a) Muscidae\n(b) Anacardiaceae\n(c) Poaceae\n(d) Hominidae\n\nList-II:\n(i) Wheat\n(ii) Housefly\n(iii) Man\n(iv) Mango\n\nChoose the correct answer from the options given below:",
+      "options": [
+        "(a)-(ii), (b)-(i), (c)-(iv), (d)-(iii)",
+        "(a)-(ii), (b)-(iv), (c)-(i), (d)-(iii)",
+        "(a)-(iii), (b)-(iv), (c)-(i), (d)-(ii)",
+        "(a)-(iv), (b)-(ii), (c)-(i), (d)-(iii)"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. From NCERT Class 11 Ch 1 Table 1.1 (Organisms with their Taxonomic Categories):\n2. Housefly (Musca domestica) belongs to family Muscidae $\\rightarrow$ (ii).\n3. Mango (Mangifera indica) belongs to family Anacardiaceae $\\rightarrow$ (iv).\n4. Wheat (Triticum aestivum) belongs to family Poaceae $\\rightarrow$ (i).\n5. Man (Homo sapiens) belongs to family Hominidae $\\rightarrow$ (iii).",
+      "type": "match",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q4",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Diversity in the living world and nomenclature",
+      "difficulty": "Hard",
+      "question": "Which one of the following belongs to the family Muscidae?",
+      "options": [
+        "Fire fly",
+        "Grasshopper",
+        "Cockroach",
+        "House fly"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. According to NCERT Class 11 Ch 1 Table 1.1, Housefly (Musca domestica) belongs to Genus Musca, Family Muscidae, Order Diptera, Class Insecta, Phylum Arthropoda.\n2. Trap: Fire fly is a beetle (Order Coleoptera), while Grasshopper and Cockroach belong to different insect orders/families.",
+      "type": "concept",
+      "source": "NEET 2021",
+      "year": 2021,
+      "pyq": true
+    },
+    {
+      "id": "q5",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomy and systematics",
+      "difficulty": "Easy",
+      "question": "Given below are two statements:\nStatement I: The word 'systematics' is derived from the Latin word 'systema' which means systematic arrangement of organisms.\nStatement II: Linnaeus used 'Systema Naturae' as the title of his publication.\n\nIn the light of the above statements, choose the correct answer from the options given below:",
+      "options": [
+        "Both Statement I and Statement II are true",
+        "Both Statement I and Statement II are false",
+        "Statement I is true but Statement II is false",
+        "Statement I is false but Statement II is true"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Direct NCERT Class 11 Ch 1 lines: 'Systematics' comes from the Latin word 'systema' meaning systematic arrangement of organisms.\n2. Carolus Linnaeus titled his famous publication 'Systema Naturae'.\n3. Systematics also takes into account evolutionary relationships between organisms.",
+      "type": "statements",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q6",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomic categories",
+      "difficulty": "Hard",
+      "question": "Given below are two statements: one is labelled as Assertion (A) and the other is labelled as Reason (R).\nAssertion (A): Higher the taxonomic category, greater is the difficulty of determining the relationship to other taxa at the same level.\nReason (R): As we go higher from species to kingdom, the number of common characteristics goes on increasing.\n\nIn the light of the above statements, choose the correct answer from the options given below:",
+      "options": [
+        "Both (A) and (R) are true and (R) is the correct explanation of (A)",
+        "Both (A) and (R) are true but (R) is NOT the correct explanation of (A)",
+        "(A) is true but (R) is false",
+        "(A) is false but (R) is true"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. According to NCERT Class 11 Ch 1, as we go higher from species to kingdom, the number of common characteristics goes on DECREASING (not increasing), so Reason (R) is false.\n2. Because lower taxa share more characteristics within the taxon and higher taxa have fewer shared traits, classifying relationships at higher categories becomes more complex, making Assertion (A) true.",
+      "type": "assertion-reason",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q7",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomic categories",
+      "difficulty": "Medium",
+      "question": "Examine the partial taxonomic comparison table derived from NCERT Class 11:\n\n| Common Name | Genus | Family | Order | Class |\n|---|---|---|---|---|\n| Man | Homo | Hominidae | Primata | Mammalia |\n| Housefly | Musca | Muscidae | Diptera | X |\n| Mango | Mangifera | Anacardiaceae | Y | Dicotyledonae |\n| Wheat | Triticum | Poaceae | Poales | Z |\n\nIdentify X, Y, and Z respectively:",
+      "options": [
+        "X = Insecta, Y = Sapindales, Z = Monocotyledonae",
+        "X = Arthropoda, Y = Poales, Z = Dicotyledonae",
+        "X = Insecta, Y = Polymoniales, Z = Monocotyledonae",
+        "X = Diptera, Y = Sapindales, Z = Angiospermae"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. From NCERT Table 1.1: Housefly belongs to Class Insecta (Phylum is Arthropoda) $\\rightarrow$ X = Insecta.\n2. Mango belongs to Order Sapindales $\\rightarrow$ Y = Sapindales.\n3. Wheat belongs to Class Monocotyledonae $\\rightarrow$ Z = Monocotyledonae.",
+      "type": "graph-table",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q8",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Binomial nomenclature",
+      "difficulty": "Medium",
+      "question": "Which of the following is NOT a universal rule of binomial nomenclature?",
+      "options": [
+        "Biological names are generally in Latin and written in italics.",
+        "The first word in a biological name represents the genus while the second component denotes the specific epithet.",
+        "Both the words in a biological name, when handwritten, are underlined together as a single continuous line.",
+        "The first word denoting the genus starts with a capital letter while the specific epithet starts with a small letter."
+      ],
+      "correctIndex": 2,
+      "explanation": "1. According to NCERT Class 11 Ch 1, when biological names are handwritten, both words must be SEPARATELY underlined (e.g., $\\underline{\\text{Mangifera}}$ $\\underline{\\text{indica}}$), not underlined together as one continuous line.\n2. Options A, B, and D are exact universal rules of nomenclature, making C the exception.",
+      "type": "exception",
+      "source": "NEET 2019 (Odisha)",
+      "year": 2019,
+      "pyq": true
+    },
+    {
+      "id": "q9",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomic categories",
+      "difficulty": "Hard",
+      "question": "Consider the following groupings of taxa described in NCERT:\n(a) Solanum, Petunia, and Datura are placed in the family Solanaceae.\n(b) Panthera and Felis are placed in the family Felidae.\n(c) Plant families like Convolvulaceae and Solanaceae are included in the order Polymoniales mainly based on vegetative characters.\n(d) Order Carnivora includes families like Felidae and Canidae.\n\nHow many of the above statements are correct?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Statement (a) is true: Solanum, Petunia, and Datura belong to Family Solanaceae.\n2. Statement (b) is true: Panthera (lion, tiger, leopard) and Felis (cats) belong to Family Felidae.\n3. Statement (c) is FALSE: Convolvulaceae and Solanaceae are placed in Order Polymoniales mainly based on FLORAL characters (not vegetative characters) — a classic NCERT trap!\n4. Statement (d) is true: Order Carnivora includes Felidae and Canidae.\n5. Thus, 3 statements ((a), (b), and (d)) are correct.",
+      "type": "multi-statement",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q10",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomic aids",
+      "difficulty": "Easy",
+      "question": "The label of a herbarium sheet does NOT carry information on:",
+      "options": [
+        "Date of collection",
+        "Name of collector",
+        "Local names",
+        "Height of the plant"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. According to NCERT Class 11 Ch 1, herbarium sheets carry a label providing information about date and place of collection, English, local and botanical names, family, and collector's name.\n2. Height of the plant is not recorded on the standard herbarium label.",
+      "type": "exception",
+      "source": "NEET 2016 (Phase II)",
+      "year": 2016,
+      "pyq": true
+    },
+    {
+      "id": "q11",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomic categories",
+      "difficulty": "Easy",
+      "question": "In the standard NCERT diagram illustrating 'Taxonomic categories showing hierarchial arrangement in ascending order', which category sits immediately above 'Family' and immediately below 'Class'?",
+      "options": [
+        "Genus",
+        "Phylum",
+        "Order",
+        "Species"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. In NCERT Class 11 Ch 1 Fig. 1.1, the ascending hierarchy from bottom to top is: Species $\\rightarrow$ Genus $\\rightarrow$ Family $\\rightarrow$ Order $\\rightarrow$ Class $\\rightarrow$ Phylum or Division $\\rightarrow$ Kingdom.\n2. Therefore, 'Order' lies directly between Family (below) and Class (above).",
+      "type": "diagram",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q12",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomic aids",
+      "difficulty": "Medium",
+      "question": "A taxonomist studying the plant biodiversity of a district consults a reference book that provides the actual account of habitat and distribution of plants of that given area, alongside another booklet containing a list of characters and their alternates used for identification. These two taxonomic aids are respectively:",
+      "options": [
+        "Flora and Key",
+        "Manual and Monograph",
+        "Catalogue and Flora",
+        "Monograph and Key"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. According to NCERT Class 11 Ch 1, 'Flora' contains the actual account of habitat and distribution of plants of a given area and provides the index to the plant species found there.\n2. 'Key' is based on contrasting characters generally in a pair called a couplet, where each statement in the key is called a lead.\n3. Trap: Confusing Flora with Manuals (which provide information for identification of names of species found in an area) or Monographs (which contain information on any one taxon).",
+      "type": "case-based",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q13",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomy and systematics",
+      "difficulty": "Easy",
+      "question": "Which of the following processes are basic to taxonomy according to NCERT?",
+      "options": [
+        "Characterisation, identification, classification, and nomenclature",
+        "Phylogeny, ontogeny, embryology, and cytology",
+        "Conservation, preservation, hybridization, and mutation",
+        "Collection, pressing, poisoning, and mounting"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Direct NCERT Class 11 Ch 1 line: 'Characterisation, identification, classification and nomenclature are the processes that are basic to taxonomy.'\n2. Option D describes steps of herbarium preparation, not the four basic processes of taxonomy.",
+      "type": "ncert-line",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q14",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomic aids",
+      "difficulty": "Medium",
+      "question": "Match List-I with List-II:\nList-I:\n(a) Royal Botanical Gardens\n(b) Indian Botanical Garden\n(c) National Botanical Research Institute\n(d) Quick referral systems in taxonomical studies\n\nList-II:\n(i) Howrah (India)\n(ii) Herbarium\n(iii) Kew (England)\n(iv) Lucknow (India)\n\nChoose the correct answer from the options given below:",
+      "options": [
+        "(a)-(iii), (b)-(i), (c)-(iv), (d)-(ii)",
+        "(a)-(i), (b)-(iii), (c)-(iv), (d)-(ii)",
+        "(a)-(iii), (b)-(iv), (c)-(i), (d)-(ii)",
+        "(a)-(iv), (b)-(i), (c)-(iii), (d)-(ii)"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. From NCERT Class 11 Ch 1: Famous botanical gardens are at Kew (England) $\\rightarrow$ (iii), Indian Botanical Garden at Howrah (India) $\\rightarrow$ (i), and National Botanical Research Institute at Lucknow (India) $\\rightarrow$ (iv).\n2. Herbaria serve as quick referral systems in taxonomical studies $\\rightarrow$ (ii).",
+      "type": "match",
+      "source": "NCERT Class 11 Ch 1",
+      "pyq": false
+    },
+    {
+      "id": "q15",
+      "subject": "Biology",
+      "chapter": "The Living World",
+      "topic": "Taxonomic categories",
+      "difficulty": "Hard",
+      "question": "Identify the correct set of species that all belong to the genus Panthera, and also identify the specific epithet of Leopard among them:",
+      "options": [
+        "leo, tigris, melongena; specific epithet of Leopard is tigris",
+        "tigris, pardus, domesticus; specific epithet of Leopard is pardus",
+        "leo, pardus, tuberosum; specific epithet of Leopard is leo",
+        "leo, tigris, pardus; specific epithet of Leopard is pardus"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. According to NCERT Class 11 Ch 1, genus Panthera comprises lion (Panthera leo), leopard (Panthera pardus), and tiger (Panthera tigris), which share several common features.\n2. Trap: melongena (brinjal) and tuberosum (potato) belong to genus Solanum, while domesticus belongs to Musca (housefly).",
+      "type": "concept",
+      "source": "Practice (NEET-style)",
+      "pyq": false
+    }
+  ]
+}
