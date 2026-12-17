@@ -1,0 +1,294 @@
+{
+  "id": "2026-12-17-chem-atomic-structure",
+  "kind": "dpp",
+  "title": "DPP · Chemistry · Atomic Structure",
+  "date": "2026-12-17",
+  "subject": "Chemistry",
+  "chapter": "Atomic Structure",
+  "topic": "Whole chapter",
+  "durationMinutes": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Quantum numbers",
+      "difficulty": "Easy",
+      "question": "Which quantum number determines the orientation of an atomic orbital?",
+      "options": [
+        "Principal quantum number ($n$)",
+        "Azimuthal quantum number ($l$)",
+        "Magnetic quantum number ($m_l$)",
+        "Spin quantum number ($m_s$)"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. The magnetic quantum number specifies the orientation of an orbital in space. 2. The principal quantum number indicates the shell, while the azimuthal quantum number indicates the subshell and shape. 3. Spin quantum number describes electron spin. This is the standard NCERT assignment of the four quantum numbers.",
+      "type": "concept",
+      "source": "AIPMT 2007",
+      "year": 2007,
+      "pyq": true,
+      "sourceUrl": "https://www.neetprep.com/questions/1951-Chemistry-Past-Year-Questions/9156-Structure-Atom"
+    },
+    {
+      "id": "q2",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Maximum electrons in a shell",
+      "difficulty": "Easy",
+      "question": "The maximum number of electrons that can be accommodated in a shell with principal quantum number $n=4$ is:",
+      "options": [
+        "8",
+        "16",
+        "32",
+        "18"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. The maximum number of electrons in a shell is $2n^2$. 2. For $n=4$, this is $2(4)^2=32$. 3. The value 16 is the number of orbitals in this shell, not the number of electrons.",
+      "type": "numerical",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q3",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "de Broglie wavelength",
+      "difficulty": "Medium",
+      "question": "The de Broglie wavelength associated with a particle of mass $m$ moving with velocity $v$ is:",
+      "options": [
+        "$\\frac{mv}{h}$",
+        "$\\frac{h}{mv}$",
+        "$\\frac{hc}{mv}$",
+        "$\\frac{h v}{m}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. The de Broglie relation is $\\lambda=h/p$. 2. For a non-relativistic particle, momentum $p=mv$. 3. Therefore, $\\lambda=h/(mv)$. The wavelength is inversely proportional to momentum.",
+      "type": "ncert-line",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q4",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Hydrogen spectrum",
+      "difficulty": "Medium",
+      "question": "In the hydrogen atom, the transition of an electron from $n=3$ to $n=2$ belongs to which spectral series?",
+      "options": [
+        "Lyman series",
+        "Balmer series",
+        "Paschen series",
+        "Brackett series"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. The Balmer series consists of transitions ending at $n_f=2$. 2. Lyman transitions end at 1, Paschen at 3 and Brackett at 4. 3. Since the final level here is 2, the line belongs to the Balmer series.",
+      "type": "concept",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q5",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Orbitals specified by quantum numbers",
+      "difficulty": "Easy",
+      "question": "How many orbitals are specified by the quantum numbers $n=3$, $l=1$ and $m_l=0$?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "6"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. The values of $n$ and $l$ identify the 3p subshell. 2. A specified value of $m_l$ selects one orientation within that subshell. 3. Thus the three quantum numbers identify exactly one orbital, not all three 3p orbitals.",
+      "type": "numerical",
+      "source": "AIPMT 2014",
+      "year": 2014,
+      "pyq": true,
+      "sourceUrl": "https://egyannidhi.com/neet-previous-year-papers/2014"
+    },
+    {
+      "id": "q6",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Photoelectric effect",
+      "difficulty": "Medium",
+      "question": "For a given metal, light of frequency greater than the threshold frequency causes photoelectric emission. If the frequency of the incident light is increased while its intensity is kept constant, the maximum kinetic energy of emitted electrons:",
+      "options": [
+        "Remains unchanged",
+        "Decreases",
+        "Increases",
+        "Becomes zero"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Einstein's photoelectric equation is $K_{\\max}=h\\nu-\\phi$. 2. For the same metal, the work function $\\phi$ is constant. 3. Increasing frequency $\\nu$ increases the maximum kinetic energy. Intensity primarily affects the photoelectric current, not the maximum kinetic energy.",
+      "type": "case-based",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q7",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Heisenberg uncertainty principle",
+      "difficulty": "Hard",
+      "question": "If the uncertainty in the position of an electron is reduced to half its initial value, the minimum uncertainty in its momentum becomes:",
+      "options": [
+        "Half",
+        "Twice",
+        "Four times",
+        "Unchanged"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Heisenberg's uncertainty relation is $\\Delta x\\,\\Delta p\\geq h/(4\\pi)$. 2. For the minimum uncertainty product, halving $\\Delta x$ requires doubling $\\Delta p$. 3. The uncertainty relation concerns the product of uncertainties, not either uncertainty independently.",
+      "type": "numerical",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q8",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Electronic configuration and Hund's rule",
+      "difficulty": "Medium",
+      "question": "Which is the correct ground-state electronic configuration of chromium ($Z=24$)?",
+      "options": [
+        "$[Ar]\\,3d^4\\,4s^2$",
+        "$[Ar]\\,3d^6\\,4s^0$",
+        "$[Ar]\\,3d^5\\,4s^1$",
+        "$[Ar]\\,3d^3\\,4s^3$"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Chromium is an exception to the simple Aufbau prediction. 2. Its ground-state configuration is $[Ar]\\,3d^5\\,4s^1$. 3. The relatively stable half-filled $3d^5$ subshell accounts for this arrangement. The predicted $3d^4\\,4s^2$ configuration is not the observed ground state.",
+      "type": "exception",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q9",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Quantum number validity",
+      "difficulty": "Medium",
+      "question": "Consider the following sets of quantum numbers $(n,l,m_l,m_s)$:\nI. $(3,0,0,+\\frac12)$\nII. $(2,2,1,+\\frac12)$\nIII. $(4,3,-2,-\\frac12)$\nIV. $(1,0,0,-\\frac12)$\nWhich sets are permissible?",
+      "options": [
+        "I and II only",
+        "II and III only",
+        "I, III and IV only",
+        "I, II, III and IV"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. For a given $n$, $l$ must range from 0 to $n-1$; hence set II is invalid because $l=2$ when $n=2$. 2. For each $l$, $m_l$ ranges from $-l$ to $+l$. 3. Sets I, III and IV satisfy all allowed ranges, and each has $m_s=\\pm\\frac12$. Therefore only I, III and IV are permissible.",
+      "type": "multi-statement",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q10",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Bohr model and hydrogen-like ions",
+      "difficulty": "Hard",
+      "question": "The energy of an electron in the second Bohr orbit of a hydrogen-like ion is $-13.6$ eV. The atomic number of the ion is:",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. For a hydrogen-like species, $E_n=-13.6Z^2/n^2$ eV. 2. Given $E_2=-13.6$ eV, so $-13.6Z^2/4=-13.6$. 3. Hence $Z^2=4$ and $Z=2$. The species is $He^+$.",
+      "type": "numerical",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q11",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Angular momentum of an electron",
+      "difficulty": "Medium",
+      "question": "The magnitude of the orbital angular momentum of an electron in a d-orbital is:",
+      "options": [
+        "$\\sqrt{2}\\,\\frac{h}{2\\pi}$",
+        "$\\sqrt{6}\\,\\frac{h}{2\\pi}$",
+        "$2\\,\\frac{h}{2\\pi}$",
+        "$0$"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. The orbital angular momentum is $\\sqrt{l(l+1)}\\,h/(2\\pi)$. 2. For a d-orbital, $l=2$. 3. Therefore its magnitude is $\\sqrt{2(3)}\\,h/(2\\pi)=\\sqrt6\\,h/(2\\pi)$. This depends on $l$, not on the magnetic quantum number.",
+      "type": "concept",
+      "source": "AIPMT 2015",
+      "year": 2015,
+      "pyq": true,
+      "sourceUrl": "https://www.turron.in/neet/pyq/chemistry/structure-of-atom"
+    },
+    {
+      "id": "q12",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Bohr radius and energy levels",
+      "difficulty": "Hard",
+      "question": "For a hydrogen atom, the ratio of the radius of the third Bohr orbit to that of the first Bohr orbit is:",
+      "options": [
+        "3 : 1",
+        "6 : 1",
+        "9 : 1",
+        "27 : 1"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. In the Bohr model, $r_n\\propto n^2$ for hydrogen. 2. Therefore $r_3/r_1=3^2/1^2=9$. 3. The ratio of radii is not proportional to $n$ itself; the square dependence is essential.",
+      "type": "sequence",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q13",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Number of electrons in a subshell orbital",
+      "difficulty": "Easy",
+      "question": "What is the maximum number of electrons that can have $n=3$, $l=1$ and $m_l=-1$?",
+      "options": [
+        "1",
+        "2",
+        "6",
+        "10"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. The values $n=3$ and $l=1$ identify the 3p subshell. 2. Specifying $m_l=-1$ selects one 3p orbital. 3. By the Pauli exclusion principle, one orbital can hold at most two electrons with opposite spins.",
+      "type": "numerical",
+      "source": "AIPMT 2013",
+      "year": 2013,
+      "pyq": true,
+      "sourceUrl": "https://www.neetprep.com/questions/54-Chemistry/646-Structure-Atom"
+    },
+    {
+      "id": "q14",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Electromagnetic radiation",
+      "difficulty": "Easy",
+      "question": "Which of the following relations correctly connects the speed of electromagnetic radiation ($c$), wavelength ($\\lambda$) and frequency ($\\nu$)?",
+      "options": [
+        "$c=\\lambda/\\nu$",
+        "$c=\\nu/\\lambda$",
+        "$c=\\lambda\\nu$",
+        "$c=h\\lambda\\nu$"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. For electromagnetic radiation, speed equals wavelength multiplied by frequency. 2. Thus $c=\\lambda\\nu$. 3. The relation $E=h\\nu$ gives photon energy and should not be confused with the wave-speed relation.",
+      "type": "ncert-line",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q15",
+      "subject": "Chemistry",
+      "chapter": "Atomic Structure",
+      "topic": "Photoelectric effect and photon energy",
+      "difficulty": "Hard",
+      "question": "Light of wavelength $400$ nm is incident on a metal whose work function is $2.0$ eV. Using $hc=1240$ eV nm, the maximum kinetic energy of the emitted photoelectrons is:",
+      "options": [
+        "$0.50$ eV",
+        "$1.10$ eV",
+        "$2.00$ eV",
+        "$3.10$ eV"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Photon energy is $E=hc/\\lambda=1240/400=3.10$ eV. 2. Einstein's equation gives $K_{\\max}=E-\\phi$. 3. Hence $K_{\\max}=3.10-2.00=1.10$ eV. The work function is subtracted from photon energy; it is not the emitted electron's kinetic energy.",
+      "type": "case-based",
+      "source": "Practice (NEET-style)"
+    }
+  ]
+}
