@@ -218,5 +218,15 @@
         "test"
       ]
     }
+  },
+  "alarms": {
+    "sonali": [
+      {
+        "id": "a_mxr06meg_ud2",
+        "time": "13:00",
+        "days": [],
+        "text": "📚 {nick}, 45 focused minutes. Phone face down, books open."
+      }
+    ]
   }
 }
