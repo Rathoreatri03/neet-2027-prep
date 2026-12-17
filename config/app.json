@@ -169,6 +169,10 @@
         {
           "type": "dpp",
           "id": "2026-12-17-phy-kinematics"
+        },
+        {
+          "type": "dpp",
+          "id": "2026-12-17-chem-atomic-structure"
         }
       ]
     }
