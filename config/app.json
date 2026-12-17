@@ -173,6 +173,10 @@
         {
           "type": "dpp",
           "id": "2026-12-17-chem-atomic-structure"
+        },
+        {
+          "type": "dpp",
+          "id": "2026-12-17-bio-biological-classification"
         }
       ]
     }
