@@ -1,0 +1,290 @@
+{
+  "id": "2026-12-17-phy-kinematics",
+  "kind": "dpp",
+  "title": "DPP · Physics · Kinematics",
+  "date": "2026-12-17",
+  "subject": "Physics",
+  "chapter": "Kinematics",
+  "topic": "Whole chapter",
+  "durationMinutes": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Average speed",
+      "difficulty": "Easy",
+      "question": "A vehicle travels half the distance with speed $v$ and the remaining half with speed $2v$. Its average speed is:",
+      "options": [
+        "$\\frac{3v}{4}$",
+        "$\\frac{4v}{3}$",
+        "$\\frac{2v}{3}$",
+        "$\\frac{3v}{2}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "Let the total distance be $2d$. Total time is $d/v+d/(2v)=3d/(2v)$. Average speed is $2d/[3d/(2v)]=4v/3$. The arithmetic mean is incorrect because the two speeds apply over equal distances, not equal times.",
+      "type": "numerical",
+      "source": "NEET 2023",
+      "year": 2023,
+      "pyq": true
+    },
+    {
+      "id": "q2",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Displacement and distance",
+      "difficulty": "Easy",
+      "question": "A particle moves 3 m east and then 4 m north. The magnitude of its displacement is:",
+      "options": [
+        "1 m",
+        "5 m",
+        "7 m",
+        "$\\sqrt{7}$ m"
+      ],
+      "correctIndex": 1,
+      "explanation": "The two displacements are perpendicular. The resultant magnitude is $\\sqrt{3^2+4^2}=5$ m. The distance travelled is 7 m, which is not the displacement.",
+      "type": "concept",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q3",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Equations of uniformly accelerated motion",
+      "difficulty": "Medium",
+      "question": "A body starts from rest and moves with constant acceleration. The distances covered in the first, second and third seconds are in the ratio:",
+      "options": [
+        "1 : 2 : 3",
+        "1 : 3 : 5",
+        "1 : 4 : 9",
+        "1 : 5 : 7"
+      ],
+      "correctIndex": 1,
+      "explanation": "For motion from rest with constant acceleration, distance in the $n$th second is $s_n=\\frac{a}{2}(2n-1)$. For $n=1,2,3$, the ratio is $1:3:5$. The total distances from the start would instead follow square-number values.",
+      "type": "sequence",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q4",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Position-time graph",
+      "difficulty": "Medium",
+      "question": "The position-time graph of a particle is a straight line with a constant negative slope. Which statement is correct?",
+      "options": [
+        "The particle has constant positive velocity.",
+        "The particle is at rest.",
+        "The particle has constant negative velocity.",
+        "The particle has increasing speed."
+      ],
+      "correctIndex": 2,
+      "explanation": "The slope of a position-time graph gives velocity. A straight line has constant slope, and a negative slope indicates negative velocity. A constant slope does not indicate increasing speed.",
+      "type": "graph-table",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q5",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Relative velocity",
+      "difficulty": "Easy",
+      "question": "Two cities X and Y are connected by a regular bus service, with a bus leaving in either direction every $T$ minutes. A girl drives a scooty at 60 km h$^{-1}$ from X to Y. A bus going in her direction passes her every 30 minutes, while a bus travelling in the opposite direction meets her every 10 minutes. The bus speed and $T$ are respectively:",
+      "options": [
+        "40 km h$^{-1}$ and 9 min",
+        "100 km h$^{-1}$ and 25 min",
+        "90 km h$^{-1}$ and 10 min",
+        "120 km h$^{-1}$ and 15 min"
+      ],
+      "correctIndex": 3,
+      "explanation": "Let bus speed be $v$. The spacing between consecutive buses is the same in both directions. Thus $(v-60)\\times30=(v+60)\\times10$, giving $v=120$ km h$^{-1}$. The bus spacing is $120\\times15/60=30$ km, and the headway is $30/120$ h = 15 min. This is the relative-speed method.",
+      "type": "case-based",
+      "source": "NEET 2025 (4 May), Code 45, Q21",
+      "year": 2025,
+      "pyq": true
+    },
+    {
+      "id": "q6",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Projectile motion",
+      "difficulty": "Medium",
+      "question": "A projectile is fired with speed $u$ at an angle $\\theta$ to the horizontal. Neglecting air resistance, its time of flight is:",
+      "options": [
+        "$\\frac{u\\cos\\theta}{g}$",
+        "$\\frac{2u\\sin\\theta}{g}$",
+        "$\\frac{u^2\\sin 2\\theta}{g}$",
+        "$\\frac{2u\\cos\\theta}{g}$"
+      ],
+      "correctIndex": 1,
+      "explanation": "The initial vertical component is $u\\sin\\theta$. For landing at the launch level, vertical displacement is zero: $0=u\\sin\\theta\\,T-\\frac12gT^2$. The non-zero solution is $T=2u\\sin\\theta/g$. Option C is the horizontal range.",
+      "type": "concept",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q7",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Assertion and reason: acceleration",
+      "difficulty": "Medium",
+      "question": "Assertion (A): A body moving with uniform speed in a circular path has acceleration. Reason (R): The direction of its velocity changes continuously.",
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "correctIndex": 0,
+      "explanation": "Acceleration is the rate of change of velocity, and velocity changes if either its magnitude or direction changes. In uniform circular motion, speed is constant but direction changes continuously. Hence the reason correctly explains the assertion.",
+      "type": "assertion-reason",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q8",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Vector components",
+      "difficulty": "Easy",
+      "question": "A vector of magnitude 10 units makes an angle of $30^\\circ$ with the positive x-axis. Its y-component is:",
+      "options": [
+        "$5\\sqrt{3}$ units",
+        "5 units",
+        "10 units",
+        "$5/\\sqrt{3}$ units"
+      ],
+      "correctIndex": 1,
+      "explanation": "The y-component is $A_y=A\\sin\\theta=10\\sin30^\\circ=5$. The x-component is $10\\cos30^\\circ=5\\sqrt3$, so option A is the horizontal component.",
+      "type": "numerical",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q9",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Free fall",
+      "difficulty": "Medium",
+      "question": "Consider the following statements about a body dropped from rest, with air resistance neglected:\nStatement I: The distance travelled in the $n$th second is proportional to $(2n-1)$.\nStatement II: The distances travelled in successive one-second intervals are in the ratio $1:3:5:7:\\ldots$.",
+      "options": [
+        "Both Statement I and Statement II are true.",
+        "Both Statement I and Statement II are false.",
+        "Statement I is true, but Statement II is false.",
+        "Statement I is false, but Statement II is true."
+      ],
+      "correctIndex": 0,
+      "explanation": "For motion from rest with constant acceleration $g$, the distance in the $n$th second is $s_n=\\frac{g}{2}(2n-1)$. Hence Statement I is true. Substituting $n=1,2,3,4$ gives the ratio $1:3:5:7$, so Statement II is also true. This is the standard successive-second result for uniformly accelerated motion.",
+      "type": "statements",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q10",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Projectile range",
+      "difficulty": "Hard",
+      "question": "The horizontal range and the maximum height of a projectile are equal. The angle of projection with the horizontal is:",
+      "options": [
+        "$\\tan^{-1}(1/4)$",
+        "$\\tan^{-1}(4)$",
+        "$\\tan^{-1}(2)$",
+        "$45^\\circ$"
+      ],
+      "correctIndex": 1,
+      "explanation": "For projection speed $u$, $R=u^2\\sin2\\theta/g$ and $H=u^2\\sin^2\\theta/(2g)$. Setting $R=H$ gives $2\\sin\\theta\\cos\\theta=\\sin^2\\theta/2$, hence $\\tan\\theta=4$. Therefore $\\theta=\\tan^{-1}(4)$. The correct option is B.",
+      "type": "concept",
+      "source": "AIPMT 2012",
+      "year": 2012,
+      "pyq": true
+    },
+    {
+      "id": "q11",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Relative motion in a river",
+      "difficulty": "Hard",
+      "question": "A swimmer can swim at 5 m s$^{-1}$ relative to water. A river flows east at 3 m s$^{-1}$. The swimmer wants to reach a point directly opposite the starting point. In which direction should the swimmer head, measured from the northward direction towards the west?",
+      "options": [
+        "$\\sin^{-1}(3/5)$",
+        "$\\cos^{-1}(3/5)$",
+        "$\\sin^{-1}(4/5)$",
+        "$45^\\circ$"
+      ],
+      "correctIndex": 0,
+      "explanation": "To have zero east-west ground velocity, the swimmer's westward component must be 3 m s$^{-1}$. If the heading angle is $\\theta$ west of north, $5\\sin\\theta=3$. Thus $\\theta=\\sin^{-1}(3/5)$. The northward component is then 4 m s$^{-1}$.",
+      "type": "case-based",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q12",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Acceleration from velocity-time graph",
+      "difficulty": "Hard",
+      "question": "A particle's velocity increases uniformly from 0 to 20 m s$^{-1}$ during the first 4 s and then remains constant at 20 m s$^{-1}$ for the next 2 s. The total displacement in 6 s is:",
+      "options": [
+        "40 m",
+        "60 m",
+        "80 m",
+        "100 m"
+      ],
+      "correctIndex": 2,
+      "explanation": "Displacement equals the area under the velocity-time graph. The first interval gives a triangle of area $\\frac12\\times4\\times20=40$ m. The next interval gives a rectangle of area $2\\times20=40$ m. Total displacement is 80 m.",
+      "type": "graph-table",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q13",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Vector addition",
+      "difficulty": "Hard",
+      "question": "A body moves with velocity $30$ m s$^{-1}$ east. After 10 s, its velocity becomes $40$ m s$^{-1}$ north. The magnitude of its average acceleration is:",
+      "options": [
+        "$7$ m s$^{-2}$",
+        "$\\sqrt{7}$ m s$^{-2}$",
+        "$5$ m s$^{-2}$",
+        "$1$ m s$^{-2}$"
+      ],
+      "correctIndex": 2,
+      "explanation": "The change in velocity has perpendicular components $-30$ m s$^{-1}$ east-west and $+40$ m s$^{-1}$ north-south. Its magnitude is $\\sqrt{30^2+40^2}=50$ m s$^{-1}$. Average acceleration magnitude is $50/10=5$ m s$^{-2}$. The direction change means subtracting scalar speeds is invalid.",
+      "type": "numerical",
+      "source": "AIPMT 2012",
+      "year": 2012,
+      "pyq": true
+    },
+    {
+      "id": "q14",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Instantaneous velocity and acceleration",
+      "difficulty": "Medium",
+      "question": "For one-dimensional motion, the position of a particle is $x(t)=t^3-6t^2+9t$ m, where $t$ is in seconds. Its acceleration at $t=2$ s is:",
+      "options": [
+        "$-6$ m s$^{-2}$",
+        "$0$ m s$^{-2}$",
+        "$6$ m s$^{-2}$",
+        "$12$ m s$^{-2}$"
+      ],
+      "correctIndex": 0,
+      "explanation": "Velocity is $v=dx/dt=3t^2-12t+9$. Acceleration is $a=dv/dt=6t-12$. At $t=2$ s, $a=12-12=0$ m s$^{-2}$. Therefore option B is correct.",
+      "type": "numerical",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q15",
+      "subject": "Physics",
+      "chapter": "Kinematics",
+      "topic": "Uniform circular motion",
+      "difficulty": "Easy",
+      "question": "A particle moves in a circle of radius $r$ with constant speed $v$. The magnitude of its centripetal acceleration is:",
+      "options": [
+        "$vr$",
+        "$v/r$",
+        "$v^2/r$",
+        "$r/v^2$"
+      ],
+      "correctIndex": 2,
+      "explanation": "In uniform circular motion, acceleration is directed towards the centre and has magnitude $a=v^2/r$. The expression $v/r$ does not have the dimensions of acceleration.",
+      "type": "concept",
+      "source": "Practice (NEET-style)"
+    }
+  ]
+}
