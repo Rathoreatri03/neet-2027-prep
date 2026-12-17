@@ -45,7 +45,11 @@
       "theme": "mint",
       "resetAt": 1797319337535,
       "greetings": [
-        "Hey {nick}! Ready to crush today? 💪"
+        "Hey {nick}! Ready to crush today? 💪",
+        "{time}, {nick} 💜",
+        "{time}, future Dr. {nick} 🩺",
+        "Welcome back, {nick}! One step closer to NEET 🌟",
+        "{nick}, you've got this! 🔥"
       ],
       "angry": [
         "Your medical seat won't wait for \"tomorrow\", {nick}. Do today's DPP now. 😠",
