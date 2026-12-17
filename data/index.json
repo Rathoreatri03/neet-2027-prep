@@ -1,7 +1,29 @@
 {
-  "generatedAt": "2026-12-16",
-  "total": 6,
+  "generatedAt": "2026-12-17",
+  "total": 7,
   "dpps": [
+    {
+      "id": "2026-12-17-chem-atomic-structure",
+      "kind": "dpp",
+      "title": "DPP · Chemistry · Atomic Structure",
+      "date": "2026-12-17",
+      "subject": "Chemistry",
+      "subjects": [
+        "Chemistry"
+      ],
+      "chapter": "Atomic Structure",
+      "chapters": [
+        "Atomic Structure"
+      ],
+      "topic": "Whole chapter",
+      "questionCount": 15,
+      "durationMinutes": 20,
+      "difficulty": {
+        "Easy": 5,
+        "Medium": 6,
+        "Hard": 4
+      }
+    },
     {
       "id": "2026-12-16-bio-the-living-world",
       "kind": "dpp",
