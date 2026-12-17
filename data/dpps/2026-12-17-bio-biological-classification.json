@@ -1,0 +1,284 @@
+{
+  "id": "2026-12-17-bio-biological-classification",
+  "kind": "dpp",
+  "title": "DPP · Biology · Biological Classification",
+  "date": "2026-12-17",
+  "subject": "Biology",
+  "chapter": "Biological Classification",
+  "topic": "Whole chapter",
+  "durationMinutes": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Five-kingdom classification",
+      "difficulty": "Easy",
+      "question": "Who proposed the five-kingdom classification system?",
+      "options": [
+        "Carolus Linnaeus",
+        "R. H. Whittaker",
+        "Ernst Haeckel",
+        "Carl Woese"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. R. H. Whittaker proposed the five-kingdom classification in 1969. 2. The kingdoms are Monera, Protista, Fungi, Plantae and Animalia. 3. His classification considered cell structure, body organisation, mode of nutrition, reproduction and phylogenetic relationships.",
+      "type": "ncert-line",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q2",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Archaebacteria",
+      "difficulty": "Medium",
+      "question": "Which feature is characteristic of archaebacteria and helps them survive in extreme environments?",
+      "options": [
+        "Cellulose cell wall",
+        "Peptidoglycan in the cell wall",
+        "Distinctive cell wall structure lacking peptidoglycan",
+        "Membrane-bound nucleus"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Archaebacteria have a cell wall structure different from that of eubacteria and lack peptidoglycan. 2. This distinctive wall organisation is associated with their ability to live in extreme habitats. 3. They are prokaryotes, so they do not possess a membrane-bound nucleus.",
+      "type": "concept",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q3",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Lichens",
+      "difficulty": "Easy",
+      "question": "A lichen is an association between:",
+      "options": [
+        "A bacterium and a virus",
+        "An alga and a fungus",
+        "A fungus and a bryophyte",
+        "Two species of fungi"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Lichens are symbiotic associations between algae (or cyanobacteria) and fungi. 2. The photosynthetic partner prepares food. 3. The fungal partner provides shelter and absorbs water and minerals.",
+      "type": "concept",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q4",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Viruses",
+      "difficulty": "Medium",
+      "question": "Which statement about viruses is correct?",
+      "options": [
+        "They contain both DNA and RNA as genetic material.",
+        "They can reproduce independently in a nutrient medium.",
+        "They are obligate parasites that multiply inside living host cells.",
+        "They possess a cellular organisation with ribosomes."
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Viruses are acellular and contain either DNA or RNA as genetic material. 2. They lack independent metabolic and protein-synthesising machinery. 3. They multiply only inside living host cells, which is why they are obligate intracellular parasites.",
+      "type": "exception",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q5",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Protista",
+      "difficulty": "Easy",
+      "question": "Which group of protists is commonly called the slime moulds?",
+      "options": [
+        "Chrysophytes",
+        "Dinoflagellates",
+        "Euglenoids",
+        "Slime moulds (myxomycetes)"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. Slime moulds are saprophytic protists. 2. Under suitable conditions they form an aggregation called a plasmodium. 3. The plasmodium may form fruiting bodies bearing spores with true walls.",
+      "type": "ncert-line",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q6",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Bacterial reproduction",
+      "difficulty": "Medium",
+      "question": "Under unfavourable conditions, many bacteria form a thick-walled resistant structure called an:",
+      "options": [
+        "Ascus",
+        "Endospore",
+        "Basidium",
+        "Conidium"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Many bacteria form spores under unfavourable conditions. 2. The resistant bacterial structure is an endospore. 3. Asci and basidia are fungal reproductive structures, while conidia are asexual spores in certain fungi.",
+      "type": "concept",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q7",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Fungal reproduction",
+      "difficulty": "Hard",
+      "question": "Which of the following correctly matches the fungal group with its characteristic sexual reproductive structure?",
+      "options": [
+        "Phycomycetes — basidium",
+        "Ascomycetes — ascus",
+        "Basidiomycetes — zygospore",
+        "Deuteromycetes — ascocarp"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Ascomycetes produce sexual spores called ascospores inside sac-like asci. 2. Basidiomycetes produce basidiospores externally on basidia. 3. Phycomycetes form zygospores, while sexual stages are not known in deuteromycetes in the NCERT account.",
+      "type": "match",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q8",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Kingdom Monera",
+      "difficulty": "Medium",
+      "question": "Consider the following statements about cyanobacteria:\nI. They are photosynthetic autotrophs.\nII. They possess chlorophyll a.\nIII. Some forms can fix atmospheric nitrogen in specialised cells called heterocysts.\nWhich statements are correct?",
+      "options": [
+        "I only",
+        "I and II only",
+        "II and III only",
+        "I, II and III"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. Cyanobacteria are photosynthetic autotrophs and contain chlorophyll a. 2. Some, such as Nostoc and Anabaena, fix atmospheric nitrogen. 3. In these forms, nitrogen fixation occurs in specialised cells called heterocysts. Hence all three statements are correct.",
+      "type": "multi-statement",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q9",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Protistan nutrition",
+      "difficulty": "Medium",
+      "question": "Euglena is described as mixotrophic because it:",
+      "options": [
+        "Obtains nutrients only by photosynthesis",
+        "Obtains nutrients only by ingesting bacteria",
+        "Photosynthesises in sunlight but can behave heterotrophically in its absence",
+        "Lives only as a parasite"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Euglena has photosynthetic pigments and can photosynthesise in sunlight. 2. In the absence of sunlight, it can behave like a heterotroph by obtaining nutrients from its surroundings. 3. This combination of nutritional modes is called mixotrophy.",
+      "type": "concept",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q10",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Fungal cell wall",
+      "difficulty": "Hard",
+      "question": "The cell wall of fungi is mainly composed of:",
+      "options": [
+        "Cellulose and pectin",
+        "Chitin and polysaccharides",
+        "Peptidoglycan",
+        "Silica"
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Fungal cell walls are made of chitin and other polysaccharides. 2. Peptidoglycan is characteristic of eubacterial cell walls. 3. Cellulose is typical of plant cell walls, while silica is deposited in the walls of diatoms.",
+      "type": "exception",
+      "source": "NEET 2019",
+      "year": 2019,
+      "pyq": true
+    },
+    {
+      "id": "q11",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Diatoms",
+      "difficulty": "Easy",
+      "question": "The cell walls of diatoms are chiefly impregnated with:",
+      "options": [
+        "Calcium carbonate",
+        "Chitin",
+        "Silica",
+        "Lignin"
+      ],
+      "correctIndex": 2,
+      "explanation": "1. Diatom walls form two overlapping shells that fit together like a soap box. 2. These walls are impregnated with silica. 3. Their siliceous deposits accumulate over time and form diatomaceous earth.",
+      "type": "ncert-line",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q12",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Kingdom classification",
+      "difficulty": "Hard",
+      "question": "Which of the following sets contains only organisms placed in Kingdom Protista in the five-kingdom classification?",
+      "options": [
+        "Amoeba, Paramecium, Euglena",
+        "Nostoc, Anabaena, Oscillatoria",
+        "Rhizopus, Mucor, Agaricus",
+        "Chlamydomonas, Spirogyra, Marchantia"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. Amoeba, Paramecium and Euglena are unicellular eukaryotic protists. 2. Nostoc, Anabaena and Oscillatoria are cyanobacteria in Monera. 3. Rhizopus, Mucor and Agaricus are fungi, while Spirogyra and Marchantia are placed in Plantae in this classification.",
+      "type": "multi-statement",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q13",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Mycoplasma",
+      "difficulty": "Hard",
+      "question": "Which statement about Mycoplasma is correct?",
+      "options": [
+        "They have a rigid cell wall containing peptidoglycan.",
+        "They are the smallest cells known and can survive without oxygen.",
+        "They are multicellular prokaryotes.",
+        "They possess a membrane-bound nucleus."
+      ],
+      "correctIndex": 1,
+      "explanation": "1. Mycoplasmas are the smallest living cells known. 2. They lack a cell wall, show pleomorphism and many can survive without oxygen. 3. They are prokaryotic, so they do not have a membrane-bound nucleus.",
+      "type": "concept",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q14",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Virus structure",
+      "difficulty": "Easy",
+      "question": "The protein coat surrounding the genetic material of a virus is called the:",
+      "options": [
+        "Capsid",
+        "Envelope",
+        "Cell wall",
+        "Nucleoid"
+      ],
+      "correctIndex": 0,
+      "explanation": "1. The viral genome is enclosed in a protein coat called the capsid. 2. The capsid is made of smaller protein subunits called capsomeres. 3. An envelope, when present, is an additional outer covering and is not the name of the protein coat.",
+      "type": "diagram",
+      "source": "Practice (NEET-style)"
+    },
+    {
+      "id": "q15",
+      "subject": "Biology",
+      "chapter": "Biological Classification",
+      "topic": "Kingdom Fungi",
+      "difficulty": "Medium",
+      "question": "Consider the following statements about basidiomycetes:\nI. The mycelium is branched and septate.\nII. Asexual spores are generally absent.\nIII. Sex organs are absent, and plasmogamy occurs by fusion of vegetative or somatic cells.\nIV. Basidiospores are produced exogenously on basidia.\nWhich of the above statements are correct?",
+      "options": [
+        "I and II only",
+        "I, II and IV only",
+        "II, III and IV only",
+        "I, II, III and IV"
+      ],
+      "correctIndex": 3,
+      "explanation": "1. Basidiomycetes have branched, septate mycelia and asexual spores are generally absent. 2. Their sex organs are absent; plasmogamy occurs through fusion of vegetative or somatic cells. 3. Karyogamy and meiosis occur in the basidium, producing basidiospores exogenously. 4. All four statements agree with the NCERT description.",
+      "type": "statements",
+      "source": "Practice (NEET-style)"
+    }
+  ]
+}
