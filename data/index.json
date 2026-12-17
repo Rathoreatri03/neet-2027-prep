@@ -1,7 +1,29 @@
 {
   "generatedAt": "2026-12-17",
-  "total": 7,
+  "total": 8,
   "dpps": [
+    {
+      "id": "2026-12-17-bio-biological-classification",
+      "kind": "dpp",
+      "title": "DPP · Biology · Biological Classification",
+      "date": "2026-12-17",
+      "subject": "Biology",
+      "subjects": [
+        "Biology"
+      ],
+      "chapter": "Biological Classification",
+      "chapters": [
+        "Biological Classification"
+      ],
+      "topic": "Whole chapter",
+      "questionCount": 15,
+      "durationMinutes": 20,
+      "difficulty": {
+        "Easy": 5,
+        "Medium": 6,
+        "Hard": 4
+      }
+    },
     {
       "id": "2026-12-17-chem-atomic-structure",
       "kind": "dpp",
