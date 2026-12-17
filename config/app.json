@@ -228,5 +228,15 @@
         "text": "📚 {nick}, 45 focused minutes. Phone face down, books open."
       }
     ]
+  },
+  "notes": {
+    "sonali": [
+      {
+        "id": "n_mxr07utj_zawb",
+        "at": 1797478380487,
+        "text": "⏰ Study time, {nick}! Open today's DPP and start now.",
+        "alarm": true
+      }
+    ]
   }
 }
